@@ -92,6 +92,42 @@ part of the project, and the model is rebuilt from it. Confidence around 100
 means a clear match, single digits mean the examples were not close enough —
 which is exactly the lesson about data quality the category is meant to teach.
 
+### Camera · الكاميرا
+
+The same category has a camera half (`src/lib/extensions/ng-vision.js`), so a
+project sees, follows and recognises what is in front of the webcam. It uses the
+editor's own camera stream (`runtime.ioDevices.video`), which means one camera,
+the usual preview behind the stage, and no second permission prompt.
+
+![The camera blocks in the palette](docs/ng-ai-camera-blocks.png)
+
+| Group | Blocks |
+| --- | --- |
+| الكاميرا | `شغّل الكاميرا` · `أوقف الكاميرا` · `هل الكاميرا تعمل؟` · `أظهر ما ترى الكاميرا` · `أخفِ ما ترى الكاميرا` |
+| الحركة | `عندما تبدأ الحركة` (قبعة) · `عندما تتوقف الحركة` (قبعة) · `نسبة الحركة` · `موضع الحركة [س/ص]` · `اتبع الحركة` |
+| الألوان | `عندما يظهر اللون [أحمر]` (قبعة) · `هل يظهر اللون [أحمر]؟` · `حجم اللون [أحمر]` · `موضع اللون [أحمر] [س/ص]` · `اتبع اللون [أحمر]` |
+| التعلّم من الصور | `عندما تتعرّف الكاميرا على [قلم]` (قبعة) · `التقط مثالًا للتصنيف [قلم]` · `صنّف الصورة الآن` · `نسبة تأكد الصورة` |
+
+How it works, and why it is cheap enough for a classroom laptop:
+
+- the frame is read at **96×72** about **14 times a second**, in the same tab;
+- **motion** is frame differencing: a percentage plus the centre of the moving
+  area, which is what `اتبع الحركة` uses (`اتبع اللون` uses the centre of that
+  colour);
+- **colour** is one HSV pass that sorts every pixel into the nine colours a
+  child can name, with a size and a centre for each;
+- **picture training** reuses the very same k-nearest-neighbours classifier as
+  the text blocks: the frame becomes a 4×4 grid of colour shares, so
+  «قلم أحمر» and «قلم أزرق» land in different classes without any model file.
+
+Privacy, by construction: nothing is uploaded, no frame is ever stored — only
+the last down-scaled frame lives in memory and it is overwritten in place. The
+camera is only opened by `شغّل الكاميرا` (the browser asks the child first) and
+`أوقف الكاميرا` releases it immediately. Face **identity** recognition is
+deliberately not offered. Face detection (BlazeFace) and 80-class object
+detection (COCO-SSD) are the next stage and need a bundled model, so they are
+not part of this commit.
+
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
 language picker in Settings still lets anyone switch.

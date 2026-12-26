@@ -18,6 +18,7 @@
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
+import NgVision from './ng-vision';
 
 // A whole class of 30 students writing sentences by hand will not go past this.
 // The cap keeps the per-frame cost of the «عندما يُصنَّف» hat negligible.
@@ -91,7 +92,10 @@ const similarity = (a, b) => {
 };
 
 class NgAiExtension {
-    constructor () {
+    constructor (runtime) {
+        // The camera half of the category: motion and colour sensing that share
+        // the editor's own camera stream (see ng-vision.js).
+        this.vision = new NgVision(runtime);
         this.classes = new Map(); // normalized name -> {name, examples}
         this.examples = []; // {classKey, features}
         this.version = 0; // bumped on every change, used to invalidate the cache
@@ -187,8 +191,176 @@ class NgAiExtension {
                     opcode: 'clearTraining',
                     blockType: BlockType.COMMAND,
                     text: 'امسح كل التدريب'
+                },
+                '---',
+                {
+                    opcode: 'cameraOn',
+                    blockType: BlockType.COMMAND,
+                    text: 'شغّل الكاميرا'
+                },
+                {
+                    opcode: 'cameraOff',
+                    blockType: BlockType.COMMAND,
+                    text: 'أوقف الكاميرا'
+                },
+                {
+                    opcode: 'cameraIsOn',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل الكاميرا تعمل؟'
+                },
+                {
+                    opcode: 'showCamera',
+                    blockType: BlockType.COMMAND,
+                    text: 'أظهر ما ترى الكاميرا'
+                },
+                {
+                    opcode: 'hideCamera',
+                    blockType: BlockType.COMMAND,
+                    text: 'أخفِ ما ترى الكاميرا'
+                },
+                '---',
+                {
+                    opcode: 'whenMotionStarts',
+                    blockType: BlockType.HAT,
+                    text: 'عندما تبدأ الحركة'
+                },
+                {
+                    opcode: 'whenMotionStops',
+                    blockType: BlockType.HAT,
+                    text: 'عندما تتوقف الحركة'
+                },
+                {
+                    opcode: 'motionAmount',
+                    blockType: BlockType.REPORTER,
+                    text: 'نسبة الحركة'
+                },
+                {
+                    opcode: 'motionPosition',
+                    blockType: BlockType.REPORTER,
+                    text: 'موضع الحركة [AXIS]',
+                    arguments: {
+                        AXIS: {
+                            type: ArgumentType.STRING,
+                            menu: 'axis',
+                            defaultValue: 'س'
+                        }
+                    }
+                },
+                {
+                    opcode: 'followMotion',
+                    blockType: BlockType.COMMAND,
+                    text: 'اتبع الحركة'
+                },
+                '---',
+                {
+                    opcode: 'whenColorAppears',
+                    blockType: BlockType.HAT,
+                    text: 'عندما يظهر اللون [COLOR]',
+                    arguments: {
+                        COLOR: {
+                            type: ArgumentType.STRING,
+                            menu: 'color',
+                            defaultValue: 'أحمر'
+                        }
+                    }
+                },
+                {
+                    opcode: 'colorSeen',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل يظهر اللون [COLOR]؟',
+                    arguments: {
+                        COLOR: {
+                            type: ArgumentType.STRING,
+                            menu: 'color',
+                            defaultValue: 'أحمر'
+                        }
+                    }
+                },
+                {
+                    opcode: 'colorSize',
+                    blockType: BlockType.REPORTER,
+                    text: 'حجم اللون [COLOR]',
+                    arguments: {
+                        COLOR: {
+                            type: ArgumentType.STRING,
+                            menu: 'color',
+                            defaultValue: 'أحمر'
+                        }
+                    }
+                },
+                {
+                    opcode: 'colorPosition',
+                    blockType: BlockType.REPORTER,
+                    text: 'موضع اللون [COLOR] [AXIS]',
+                    arguments: {
+                        COLOR: {
+                            type: ArgumentType.STRING,
+                            menu: 'color',
+                            defaultValue: 'أحمر'
+                        },
+                        AXIS: {
+                            type: ArgumentType.STRING,
+                            menu: 'axis',
+                            defaultValue: 'س'
+                        }
+                    }
+                },
+                {
+                    opcode: 'followColor',
+                    blockType: BlockType.COMMAND,
+                    text: 'اتبع اللون [COLOR]',
+                    arguments: {
+                        COLOR: {
+                            type: ArgumentType.STRING,
+                            menu: 'color',
+                            defaultValue: 'أحمر'
+                        }
+                    }
+                },
+                '---',
+                {
+                    opcode: 'whenCameraSees',
+                    blockType: BlockType.HAT,
+                    text: 'عندما تتعرّف الكاميرا على [CLASS]',
+                    arguments: {
+                        CLASS: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'قلم'
+                        }
+                    }
+                },
+                {
+                    opcode: 'trainImage',
+                    blockType: BlockType.COMMAND,
+                    text: 'التقط مثالًا للتصنيف [CLASS]',
+                    arguments: {
+                        CLASS: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'قلم'
+                        }
+                    }
+                },
+                {
+                    opcode: 'classifyImage',
+                    blockType: BlockType.REPORTER,
+                    text: 'صنّف الصورة الآن'
+                },
+                {
+                    opcode: 'imageConfidence',
+                    blockType: BlockType.REPORTER,
+                    text: 'نسبة تأكد الصورة'
                 }
-            ]
+            ],
+            menus: {
+                axis: {
+                    acceptReporters: false,
+                    items: ['س', 'ص']
+                },
+                color: {
+                    acceptReporters: false,
+                    items: NgVision.COLOR_NAMES
+                }
+            }
         };
     }
 
@@ -241,7 +413,8 @@ class NgAiExtension {
      */
     countExamples (args) {
         const classInfo = this.classes.get(normalizeText(args.CLASS));
-        return classInfo ? classInfo.examples.length : 0;
+        if (!classInfo) return 0;
+        return classInfo.examples.length + classInfo.imageExamples.length;
     }
 
     clearTraining () {
@@ -261,12 +434,181 @@ class NgAiExtension {
         return result.key !== '' && result.key === normalizeText(args.CLASS);
     }
 
+    /**
+     * Ask for the camera; the browser may prompt for permission here.
+     * @returns {void}
+     */
+    cameraOn () {
+        this.vision.start();
+    }
+
+    /**
+     * @returns {void}
+     */
+    cameraOff () {
+        this.vision.stop();
+    }
+
+    /**
+     * @returns {boolean} whether frames are arriving right now
+     */
+    cameraIsOn () {
+        return this.vision.isOn();
+    }
+
+    /**
+     * @returns {void}
+     */
+    showCamera () {
+        this.vision.setPreviewVisible(true);
+    }
+
+    /**
+     * @returns {void}
+     */
+    hideCamera () {
+        this.vision.setPreviewVisible(false);
+    }
+
+    /**
+     * @returns {number} 0..100
+     */
+    motionAmount () {
+        this.vision.analyse();
+        return this.vision.motion;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} stage coordinate of the movement
+     */
+    motionPosition (args) {
+        return this.vision.motionPosition(args.AXIS);
+    }
+
+    /**
+     * Move the sprite to where the movement is.
+     * @param {object} args block arguments
+     * @param {object} util block utility
+     * @returns {void}
+     */
+    followMotion (args, util) {
+        this.vision.analyse();
+        if (this.vision.motion <= 2) return;
+        NgVision.follow(util.target, this.vision.motionX, this.vision.motionY);
+    }
+
+    /**
+     * @returns {boolean} true while something in front of the camera moves
+     */
+    whenMotionStarts () {
+        this.vision.analyse();
+        return this.vision.motion >= 6;
+    }
+
+    /**
+     * @returns {boolean} true while the picture is still
+     */
+    whenMotionStops () {
+        this.vision.analyse();
+        return this.vision.motion <= 1;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {boolean} whether that colour covers enough of the frame
+     */
+    colorSeen (args) {
+        return this.vision.colorInfo(args.COLOR).size >= NgVision.COLOR_MIN_SIZE;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} 0..100: how much of the frame that colour covers
+     */
+    colorSize (args) {
+        return this.vision.colorInfo(args.COLOR).size;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} stage coordinate of that colour
+     */
+    colorPosition (args) {
+        const info = this.vision.colorInfo(args.COLOR);
+        return args.AXIS === 'ص' ? Math.round(info.y) : Math.round(info.x);
+    }
+
+    /**
+     * Move the sprite to that colour.
+     * @param {object} args block arguments
+     * @param {object} util block utility
+     * @returns {void}
+     */
+    followColor (args, util) {
+        const info = this.vision.colorInfo(args.COLOR);
+        if (info.size < NgVision.COLOR_MIN_SIZE) return;
+        NgVision.follow(util.target, info.x, info.y);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {boolean} whether that colour is visible right now
+     */
+    whenColorAppears (args) {
+        return this.vision.colorInfo(args.COLOR).size >= NgVision.COLOR_MIN_SIZE;
+    }
+
+    /**
+     * Keep one picture as an example of a class.
+     * @param {object} args block arguments
+     * @returns {string} the class the picture went into
+     */
+    trainImage (args) {
+        const classInfo = this._ensureClass(args.CLASS);
+        const features = this.vision.features();
+        if (!features || features.size === 0) return classInfo.name;
+        if (this.imageExamples().length >= MAX_EXAMPLES) return classInfo.name;
+        // Two captures of a still object are the same example, not two: keep the
+        // training set honest so «عدد الأمثلة» means something.
+        const signature = Array.from(features.entries())
+            .map(([key, value]) => `${key}=${Math.round(value * 20)}`)
+            .join(',');
+        if (classInfo.imageExamples.some(example => example.signature === signature)) return classInfo.name;
+        classInfo.imageExamples.push({classKey: classInfo.key, signature, features});
+        this._changed();
+        return classInfo.name;
+    }
+
+    /**
+     * @returns {string} the class the camera picture belongs to
+     */
+    classifyImage () {
+        return this._classifyPicture().name;
+    }
+
+    /**
+     * @returns {number} 0..100
+     */
+    imageConfidence () {
+        return this._classifyPicture().confidence;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {boolean} whether the camera picture is that class right now
+     */
+    whenCameraSees (args) {
+        const result = this._classifyPicture();
+        return result.key !== '' && result.key === normalizeText(args.CLASS);
+    }
+
     _ensureClass (rawName) {
         const name = String(rawName === undefined || rawName === null ? '' : rawName).trim() || 'بدون اسم';
         const key = normalizeText(name) || 'بدون اسم';
         let classInfo = this.classes.get(key);
         if (!classInfo) {
-            classInfo = {key, name, examples: []};
+            classInfo = {key, name, examples: [], imageExamples: []};
             this.classes.set(key, classInfo);
             this._changed();
         }
@@ -285,16 +627,49 @@ class NgAiExtension {
      */
     _classify (rawText) {
         const text = normalizeText(rawText);
-        if (!text || this.examples.length === 0) return {key: '', name: '', confidence: 0};
+        if (!text) return {key: '', name: '', confidence: 0};
+        return this._classifyQuery(featuresOf(text), this.examples, `${this.version}|${text}`);
+    }
 
-        const cacheKey = `${this.version}|${text}`;
-        const cached = this.cache.get(cacheKey);
-        if (cached) return cached;
+    /**
+     * Classify one picture taken from the camera, using the examples the child
+     * captured with «التقط مثالًا».
+     * @returns {{key: string, name: string, confidence: number}} result
+     */
+    _classifyPicture () {
+        const features = this.vision.features();
+        return this._classifyQuery(features, this.imageExamples(), null);
+    }
 
-        const query = featuresOf(text);
+    /**
+     * @returns {Array} every picture example, in capture order
+     */
+    imageExamples () {
+        const all = [];
+        for (const classInfo of this.classes.values()) {
+            for (const example of classInfo.imageExamples) all.push(example);
+        }
+        return all;
+    }
+
+    /**
+     * Nearest-neighbour vote over a set of examples.
+     * @param {Map<string, number>|null} query features of what to classify
+     * @param {Array} examples examples to compare against
+     * @param {?string} cacheKey key to reuse a previous answer, or null
+     * @returns {{key: string, name: string, confidence: number}} result
+     */
+    _classifyQuery (query, examples, cacheKey) {
+        if (!query || query.size === 0 || examples.length === 0) return {key: '', name: '', confidence: 0};
+
+        if (cacheKey) {
+            const cached = this.cache.get(cacheKey);
+            if (cached) return cached;
+        }
+
         const scores = new Map();
         let bestSimilarity = 0;
-        for (const example of this.examples) {
+        for (const example of examples) {
             const score = similarity(query, example.features);
             if (score <= 0) continue;
             if (score > bestSimilarity) bestSimilarity = score;
@@ -323,9 +698,11 @@ class NgAiExtension {
             };
         }
 
-        // Keep the cache from growing without bound in a long lesson.
-        if (this.cache.size > 200) this.cache.clear();
-        this.cache.set(cacheKey, result);
+        if (cacheKey) {
+            // Keep the cache from growing without bound in a long lesson.
+            if (this.cache.size > 200) this.cache.clear();
+            this.cache.set(cacheKey, result);
+        }
         return result;
     }
 }
