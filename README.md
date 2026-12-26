@@ -59,6 +59,39 @@ stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stag
 units tall at 100 %. Details and regeneration notes are in
 [`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
+### AI blocks · الذكاء الاصطناعي
+
+The palette has a tenth category, «الذكاء الاصطناعي», for classroom machine
+learning: the student gives examples and the editor works out the rule. It is a
+builtin extension (`src/lib/extensions/ng-ai.js`, registered in
+`src/reducers/vm.js`), so it is always in the palette, it needs no internet, no
+account and no model download, and a saved project stores only the extension id
+(`"extensions": ["ngAI"]`), never a URL.
+
+![The AI category in the palette](docs/ng-ai-blocks.png)
+
+| Block | What it does |
+| --- | --- |
+| `عندما يُصنَّف [نص] كـ [تصنيف]` | hat: runs its script when `[نص]` starts being classified as that class |
+| `أضف تصنيفًا [اسم]` | declares a class («مهذب», «فاكهة», …) |
+| `درّب على [نص] في التصنيف [اسم]` | adds one training example (creates the class if needed) |
+| `صنّف [نص]` | reports the closest class name, or empty when nothing is trained |
+| `نسبة التأكد من [نص]` | reports 0–100: how dominant the winner is, scaled by how close the nearest example was |
+| `عدد الأمثلة في التصنيف [اسم]` | reports how many examples that class has |
+| `امسح كل التدريب` | forgets everything, ready for a new experiment |
+
+Under the hood it is a small k-nearest-neighbours classifier in plain
+JavaScript: Arabic text is normalized first (no tashkeel, no tatweel, one shape
+of alef/ya/ta-marbuta, no punctuation), then compared as whole words plus
+three-letter fragments, so «كتاب» and «الكتاب» help each other. Everything stays
+in the browser tab; nothing is uploaded anywhere.
+
+Because training lives in memory, a project teaches itself each time it runs:
+the training script («امسح كل التدريب» → loop of «اسأل وانتظر» + «درّب على») is
+part of the project, and the model is rebuilt from it. Confidence around 100
+means a clear match, single digits mean the examples were not close enough —
+which is exactly the lesson about data quality the category is meant to teach.
+
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
 language picker in Settings still lets anyone switch.
