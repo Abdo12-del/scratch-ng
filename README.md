@@ -17,15 +17,38 @@ below and `credits.html` inside the editor).
 | Sunny yellow | `#FFD91F` | small accents only: primary CTA, focus ring, splash tassel |
 | Surface | `#FFFFFF` | panels, dialogs, popovers |
 
-The academy owl badge lives in `static/images/ng-academy-logo.png` (transparent
-circular badge for the blue surfaces) and `static/favicon.svg` (app icon, also
-available as `favicon.ico` and the PNG icons in `static/images/`). The theme is
-defined in `src/lib/themes/accent/brand.js`, `src/lib/themes/gui/light.js` and
-`src/lib/themes/blocks/three.js`.
+The theme is defined in `src/lib/themes/accent/brand.js`,
+`src/lib/themes/gui/light.js` and `src/lib/themes/blocks/three.js`.
 
-The default sprite (the owl in `src/lib/libraries/ng-academy/`, wired up by
-`src/lib/default-project/`) and the academy characters in the sprite library use
-the same artwork.
+### Where the artwork lives
+
+Every academy image has one official home — nothing here is decorative or unused:
+
+| Asset | Files | Official placement |
+| --- | --- | --- |
+| Owl badge (transparent, 512×512) | `static/images/ng-academy-logo.png` | menu bar (32 px, next to the wordmark), loading splash (150 px, above the stacked wordmark), credits header (96 px) |
+| Favicon (badge on white) | `static/favicon.svg`, `static/favicon.ico` | browser tab and bookmarks |
+| App icon (badge on sky blue) | `static/images/192.png`, `static/images/512.png`, `static/images/apple-touch-icon.png` | installed app icon (192/512) and iOS home screen |
+| Maskable app icon | `static/images/maskable-512.png` | Android adaptive icon; the badge is kept inside the 80 % safe zone |
+| Characters | `src/lib/libraries/ng-academy/{girl,boy,owl}.png` | sprite library cards (the three at the top) and, for the owl, the default project sprite |
+| Character poses | `src/lib/libraries/ng-academy/` (see below) | costumes of the corresponding sprite |
+
+### Character poses
+
+The three academy sprites ship with a full costume set, so children can animate
+them by switching costumes instead of drawing new ones:
+
+| Sprite | Costumes (name in the editor) |
+| --- | --- |
+| طالبة (girl) | فتاة (standing) · تحية (wave) · تشير (point) · تفكر (think) |
+| طالب (boy) | ولد (standing) · تحية (wave) · ممتاز (thumbs up) |
+| بومة (owl) | بومة (standing) · تحية (wave) · تحلق (fly) · تقرأ (read) |
+
+Every costume of a character shares the same canvas and is aligned on the same
+feet baseline, so switching costumes does not make the sprite jump. They are
+stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stage
+units tall at 100 %. Details and regeneration notes are in
+[`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
