@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <g>
+    <!-- tassel -->
+    <path d="M112 26 C 120 34 118 46 116 54" fill="none" stroke="#FFD91F" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="116" cy="56" r="7" fill="#FFD91F"/>
+    <circle cx="116" cy="56" r="3" fill="#075FAD" opacity="0.25"/>
+    <!-- ear tufts -->
+    <path d="M34 50 L22 18 L50 32 Z" fill="#FFFFFF" stroke="#075FAD" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M94 50 L106 18 L78 32 Z" fill="#FFFFFF" stroke="#075FAD" stroke-width="5" stroke-linejoin="round"/>
+    <!-- body -->
+    <path d="M64 34 C 44 34 28 51 28 75 C 28 97 43 111 64 111 C 85 111 100 97 100 75 C 100 51 84 34 64 34 Z" fill="#FFFFFF" stroke="#075FAD" stroke-width="5"/>
+    <!-- feet -->
+    <ellipse cx="51" cy="112" rx="9" ry="4.5" fill="#FFD91F" stroke="#075FAD" stroke-width="3.5"/>
+    <ellipse cx="77" cy="112" rx="9" ry="4.5" fill="#FFD91F" stroke="#075FAD" stroke-width="3.5"/>
+    <!-- eyes -->
+    <circle cx="47" cy="67" r="16" fill="#E6F7FD" stroke="#075FAD" stroke-width="4.5"/>
+    <circle cx="81" cy="67" r="16" fill="#E6F7FD" stroke="#075FAD" stroke-width="4.5"/>
+    <circle cx="49" cy="70" r="7" fill="#075FAD"/>
+    <circle cx="79" cy="70" r="7" fill="#075FAD"/>
+    <circle cx="51.5" cy="66.5" r="2.6" fill="#FFFFFF"/>
+    <circle cx="81.5" cy="66.5" r="2.6" fill="#FFFFFF"/>
+    <!-- beak -->
+    <path d="M57 83 L71 83 L64 95 Z" fill="#FFD91F" stroke="#075FAD" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- cap board -->
+    <path d="M64 4 L117 27 L64 50 L11 27 Z" fill="#FFFFFF" stroke="#075FAD" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M64 18 L95 32 L64 46 L33 32 Z" fill="#00A9E6" opacity="0.18"/>
+  </g>
+</svg>

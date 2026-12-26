@@ -57,7 +57,7 @@ const handleClickAddonSettings = addonId => {
 
 const messages = defineMessages({
     defaultTitle: {
-        defaultMessage: 'Run Scratch projects faster',
+        defaultMessage: 'Scratch editor',
         description: 'Title of homepage',
         id: 'tw.guiDefaultTitle'
     }
@@ -85,6 +85,34 @@ runAddons();
 const Footer = () => (
     <footer className={styles.footer}>
         <div className={styles.footerContent}>
+            <div className={styles.footerText}>
+                {/* GPL credit line: the academy editor is a rebranded TurboWarp/Scratch. */}
+                <FormattedMessage
+                    defaultMessage="Based on {turboWarp} / {scratch}"
+                    description="Small credit line in the footer, linking to the projects this editor is based on"
+                    id="tw.footer.basedOn"
+                    values={{
+                        turboWarp: (
+                            <a
+                                href="https://turbowarp.org/"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                {'TurboWarp'}
+                            </a>
+                        ),
+                        scratch: (
+                            <a
+                                href="https://scratch.mit.edu/"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                {'Scratch'}
+                            </a>
+                        )
+                    }}
+                />
+            </div>
             <div className={styles.footerText}>
                 <FormattedMessage
                     defaultMessage="{APP_NAME} is not affiliated with Scratch, the Scratch Team, or the Scratch Foundation."

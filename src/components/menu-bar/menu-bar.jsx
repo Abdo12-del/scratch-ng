@@ -102,7 +102,8 @@ import sharedMessages from '../../lib/shared-messages';
 
 import SeeInsideButton from './tw-see-inside.jsx';
 import {notScratchDesktop} from '../../lib/isScratchDesktop.js';
-import {APP_NAME} from '../../lib/brand.js';
+import {APP_NAME, APP_NAME_AR} from '../../lib/brand.js';
+import ngAcademyLogo from '../../../static/images/ng-academy-logo.svg';
 
 const twMessages = defineMessages({
     compileError: {
@@ -312,7 +313,7 @@ class MenuBar extends React.Component {
             } else if (mode === '220022BC') {
                 document.getElementById('logo_img').src = prehistoricLogo;
             } else {
-                document.getElementById('logo_img').src = this.props.logo;
+                document.getElementById('logo_img').src = ngAcademyLogo;
             }
 
             this.props.onSetTimeTravelMode(mode);
@@ -479,6 +480,34 @@ class MenuBar extends React.Component {
                 )}
             >
                 <div className={styles.mainMenu}>
+                    {/* Ng academy brand lockup: owl mark + name (Arabic subtitle) */}
+                    <div
+                        className={classNames(
+                            styles.academyBrand,
+                            {[styles.clickable]: this.props.onClickLogo}
+                        )}
+                        onClick={this.props.onClickLogo}
+                    >
+                        <img
+                            id="logo_img"
+                            className={styles.academyLogo}
+                            src={ngAcademyLogo}
+                            draggable={false}
+                            alt=""
+                        />
+                        <div className={styles.academyName}>
+                            <span className={styles.academyNameEn}>
+                                {APP_NAME}
+                            </span>
+                            <span
+                                className={styles.academyNameAr}
+                                dir="rtl"
+                                lang="ar"
+                            >
+                                {APP_NAME_AR}
+                            </span>
+                        </div>
+                    </div>
                     <div className={styles.fileGroup}>
                         {this.props.errors.length > 0 && <div>
                             <MenuLabel
@@ -986,23 +1015,18 @@ class MenuBar extends React.Component {
                             />
                         ) : []))}
                     </div>
-                    {/* tw: add a feedback button */}
+                    {/* Ng academy: credits / about page (keeps the GPL credit line one click away) */}
                     <div className={styles.menuBarItem}>
                         <a
                             className={styles.feedbackLink}
-                            href="https://scratch.mit.edu/users/GarboMuffin/#comments"
-                            rel="noopener noreferrer"
-                            target="_blank"
+                            href="credits.html"
+                            rel="noreferrer"
                         >
-                            {/* todo: icon */}
                             <Button className={styles.feedbackButton}>
                                 <FormattedMessage
-                                    defaultMessage="{APP_NAME} Feedback"
-                                    description="Button to give feedback in the menu bar"
-                                    id="tw.feedbackButton"
-                                    values={{
-                                        APP_NAME
-                                    }}
+                                    defaultMessage="Credits"
+                                    description="Button in the menu bar that opens the credits and about page"
+                                    id="tw.menuBar.credits"
                                 />
                             </Button>
                         </a>
@@ -1092,6 +1116,7 @@ MenuBar.propTypes = {
     onClickRestorePoints: PropTypes.func,
     onClickEdit: PropTypes.func,
     onClickFile: PropTypes.func,
+    onClickLogo: PropTypes.func,
     onClickLogin: PropTypes.func,
     onClickMode: PropTypes.func,
     onClickNew: PropTypes.func,

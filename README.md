@@ -1,10 +1,46 @@
-scratch-gui modified for use in [TurboWarp](https://turbowarp.org/)
+# Ng academy editor · الجيل الجديد
+
+Kid-friendly Scratch editor for **Ng academy**. This is a branding-only fork of
+[TurboWarp](https://turbowarp.org/)'s `scratch-gui`: the project format, the VM,
+the compiler and the addons are untouched.
+
+Based on TurboWarp / Scratch. Distributed under the GNU General Public License
+v3.0 — all original license and credit notices are kept (see [License](#license)
+below and `credits.html` inside the editor).
+
+## Brand
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| Sky blue | `#00A9E6` | menu bar, primary buttons, motion category chrome |
+| Deep blue | `#075FAD` | text, borders, selected states, modal headers |
+| Sunny yellow | `#FFD91F` | small accents only: primary CTA, focus ring, splash tassel |
+| Surface | `#FFFFFF` | panels, dialogs, popovers |
+
+The academy owl logo lives in `static/images/ng-academy-logo.svg` (white mark for
+the blue surfaces) and `static/favicon.svg` (app icon). The theme is defined in
+`src/lib/themes/accent/brand.js`, `src/lib/themes/gui/light.js` and
+`src/lib/themes/blocks/three.js`.
+
+Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
+— see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
+language picker in Settings still lets anyone switch.
 
 ## Setup
 
 See https://docs.turbowarp.org/development/getting-started to setup the complete TurboWarp environment.
 
-If you just want to play with the GUI then it's the same process as upstream scratch-gui.
+If you just want to play with the GUI then it's the same process as upstream scratch-gui:
+
+```
+npm ci
+npm start   # editor on http://localhost:8601
+npm run build
+```
+
+`npm ci` also runs `scripts/patch-brand-deps.js`, which recolors the hardcoded
+accent icons inside the `scratch-paint` dependency to the academy blue (the rest
+of scratch-paint already follows the GUI's `--paint-*` theme variables).
 
 ## License
 

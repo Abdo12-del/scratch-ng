@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google" value="notranslate">
-    <meta name="description" content="<%= htmlWebpackPlugin.options.APP_NAME %> is a Scratch mod with a compiler to run projects faster, dark mode for your eyes, a bunch of addons to improve the editor, and more." />
+    <meta name="description" content="<%= htmlWebpackPlugin.options.APP_NAME %> (الجيل الجديد) is a kid-friendly Scratch editor for learning to code." />
     <title><%= htmlWebpackPlugin.options.title %></title>
+    <link rel="icon" type="image/svg+xml" href="<%= htmlWebpackPlugin.options.root %>favicon.svg">
+    <link rel="icon" type="image/x-icon" href="<%= htmlWebpackPlugin.options.root %>favicon.ico">
     <link rel="apple-touch-icon" href="<%= htmlWebpackPlugin.options.root %>images/apple-touch-icon.png">
     <% if (htmlWebpackPlugin.options.root === "/" || htmlWebpackPlugin.options.root === "") { %>
       <link rel="manifest" href="<%= htmlWebpackPlugin.options.root %>manifest.webmanifest">
@@ -23,17 +25,42 @@
         align-items: center;
         justify-content: center;
         text-align: center;
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        padding: 2rem;
+        box-sizing: border-box;
+        /* Ng academy splash: bright sky blue, white owl, academy name */
+        background-color: #00A9E6;
+        color: #ffffff;
+        font-family: "Cairo", "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
       .splash-screen[hidden] {
         display: none;
       }
       .splash-screen[data-theme="dark"] {
-        background-color: #333;
-        color: white;
+        /* The academy splash is always the same brand color, in both themes. */
+        background-color: #00A9E6;
       }
       .splash-screen > * {
         max-width: 80%;
+      }
+      .splash-logo {
+        width: 10.5rem;
+        height: 10.5rem;
+        max-width: 46vw;
+        max-height: 46vw;
+        object-fit: contain;
+      }
+      .splash-name {
+        margin-top: 0.25rem;
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        line-height: 1.1;
+      }
+      .splash-name-ar {
+        margin-top: 0.25rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        line-height: 1.4;
       }
       .splash-spinner:after {
         content: " ";
@@ -78,17 +105,24 @@
   <body>
     <noscript>
       <div class="splash-screen">
+        <img class="splash-logo" src="<%= htmlWebpackPlugin.options.root %>images/ng-academy-logo.svg" alt="">
+        <div class="splash-name"><%= htmlWebpackPlugin.options.APP_NAME %></div>
+        <div class="splash-name-ar" lang="ar" dir="rtl"><%= htmlWebpackPlugin.options.APP_NAME_AR %></div>
         <div>
           <h1><%= htmlWebpackPlugin.options.APP_NAME %> requires JavaScript</h1>
-          <p>Consider using <a href="https://desktop.turbowarp.org/">TurboWarp Desktop</a> if you are afraid of remote JavaScript.</p>
+          <p>Please enable JavaScript to use the editor.</p>
         </div>
       </div>
     </noscript>
 
     <div class="splash-screen spash-waiting-for-js" hidden>
+      <img class="splash-logo" src="<%= htmlWebpackPlugin.options.root %>images/ng-academy-logo.svg" alt="">
+      <div class="splash-name"><%= htmlWebpackPlugin.options.APP_NAME %></div>
+      <div class="splash-name-ar" lang="ar" dir="rtl"><%= htmlWebpackPlugin.options.APP_NAME_AR %></div>
+
       <div class="splash-spinner"></div>
 
-      <div class="splash-error-title" hidden>Something went wrong. <a href="https://scratch.mit.edu/users/GarboMuffin/#comments" target="_blank" rel="noreferrer">Please report</a> with the information below.</div>
+      <div class="splash-error-title" hidden>Something went wrong. Please take a screenshot of the information below and share it with your teacher.</div>
       <div class="splash-errors" hidden></div>
       <button class="splash-reset" hidden>Click here to reset caches (can fix some errors)</button>
     </div>
@@ -97,48 +131,7 @@
       (function () {
         'use strict';
 
-        var theme = '';
-        var accent = '#ff4c4c';
-
-        try {
-          var themeSetting = localStorage.getItem('tw:theme');
-        } catch (e) {
-          // ignore
-        }
-        if (themeSetting === 'light') {
-          theme = 'light';
-        } else if (themeSetting === 'dark') {
-          theme = 'dark';
-        } else if (themeSetting) {
-          try {
-            var parsed = JSON.parse(themeSetting);
-            if (parsed.accent === 'purple') {
-              accent = '#855cd6';
-            } else if (parsed.accent === 'blue') {
-              accent = '#4c97ff';
-            }
-            if (parsed.gui === 'dark' || parsed.gui === 'light') {
-              theme = parsed.gui;
-            }
-          } catch (e) {
-            // ignore
-          }
-        }
-
-        if (!theme) {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-
         var splash = document.querySelector('.spash-waiting-for-js');
-        splash.setAttribute('data-theme', theme);
-        if (theme !== 'dark') {
-          <% if (htmlWebpackPlugin.options.isEditor) { %>
-            splash.style.backgroundColor = accent;
-            splash.style.color = 'white';
-          <% } else { %>
-            splash.style.color = accent;
-          <% } %>
-        }
         splash.hidden = false;
 
         var splashErrorTitle = document.querySelector('.splash-error-title');
