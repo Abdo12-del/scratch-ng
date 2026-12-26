@@ -7,7 +7,7 @@ import {connect} from 'react-redux';
 import check from './check.svg';
 import dropdownCaret from './dropdown-caret.svg';
 import {MenuItem, Submenu} from '../menu/menu.jsx';
-import {ACCENT_BLUE, ACCENT_MAP, ACCENT_PURPLE, ACCENT_RED, ACCENT_RAINBOW, Theme} from '../../lib/themes/index.js';
+import {ACCENT_BLUE, ACCENT_BRAND, ACCENT_MAP, ACCENT_PURPLE, ACCENT_RED, ACCENT_RAINBOW, Theme} from '../../lib/themes/index.js';
 import {openAccentMenu, accentMenuOpen, closeSettingsMenu} from '../../reducers/menus.js';
 import {setTheme} from '../../reducers/theme.js';
 import {persistTheme} from '../../lib/themes/themePersistance.js';
@@ -15,9 +15,14 @@ import rainbowIcon from './tw-accent-rainbow.svg';
 import styles from './settings-menu.css';
 
 const options = defineMessages({
+    [ACCENT_BRAND]: {
+        defaultMessage: 'Academy',
+        description: 'Name of the default sky blue color scheme of the Ng academy editor.',
+        id: 'tw.accent.brand'
+    },
     [ACCENT_RED]: {
         defaultMessage: 'Red',
-        description: 'Name of the red color scheme, used by TurboWarp by default.',
+        description: 'Name of the red color scheme.',
         id: 'tw.accent.red'
     },
     [ACCENT_PURPLE]: {
@@ -55,7 +60,9 @@ const ColorIcon = props => (
             className={styles.accentIconOuter}
             style={{
                 // menu-bar-background is var(...), don't want to evaluate with the current values
-                backgroundColor: ACCENT_MAP[props.id].guiColors['looks-secondary'],
+                backgroundColor: props.id === ACCENT_BRAND ?
+                    ACCENT_MAP[props.id].guiColors['menu-bar-background'] :
+                    ACCENT_MAP[props.id].guiColors['looks-secondary'],
                 backgroundImage: ACCENT_MAP[props.id].guiColors['menu-bar-background-image']
             }}
         />
@@ -104,7 +111,7 @@ const AccentThemeMenu = ({
             <span className={styles.submenuLabel}>
                 <FormattedMessage
                     defaultMessage="Accent"
-                    description="Label for menu to choose accent color (eg. TurboWarp's red, Scratch's purple)"
+                    description="Label for menu to choose accent color (eg. the academy's sky blue, Scratch's purple)"
                     id="tw.menuBar.accent"
                 />
             </span>

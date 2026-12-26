@@ -1,5 +1,6 @@
 import defaultsDeep from 'lodash.defaultsdeep';
 
+import * as accentBrand from './accent/brand';
 import * as accentPurple from './accent/purple';
 import * as accentBlue from './accent/blue';
 import * as accentRed from './accent/red';
@@ -12,17 +13,20 @@ import * as blocksThree from './blocks/three';
 import * as blocksHighContrast from './blocks/high-contrast';
 import * as blocksDark from './blocks/dark';
 
+const ACCENT_BRAND = 'brand';
 const ACCENT_PURPLE = 'purple';
 const ACCENT_BLUE = 'blue';
 const ACCENT_RED = 'red';
 const ACCENT_RAINBOW = 'rainbow';
 const ACCENT_MAP = {
+    [ACCENT_BRAND]: accentBrand,
     [ACCENT_PURPLE]: accentPurple,
     [ACCENT_BLUE]: accentBlue,
     [ACCENT_RED]: accentRed,
     [ACCENT_RAINBOW]: accentRainbow
 };
-const ACCENT_DEFAULT = ACCENT_RED;
+// Ng academy: the brand accent is the default for first-time visitors.
+const ACCENT_DEFAULT = ACCENT_BRAND;
 
 const GUI_LIGHT = 'light';
 const GUI_DARK = 'dark';
@@ -158,6 +162,7 @@ export {
     Theme,
     defaultBlockColors,
 
+    ACCENT_BRAND,
     ACCENT_RED,
     ACCENT_PURPLE,
     ACCENT_BLUE,

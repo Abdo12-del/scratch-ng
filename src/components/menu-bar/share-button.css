@@ -1,7 +1,10 @@
 @import "../../css/colors.css";
 
 .share-button {
-    background: $data-primary;
+    background: $brand-sunny-yellow;
+    color: $brand-deep-blue;
+    border-radius: 999px;
+    padding: 0 1rem;
 }
 
 .share-button-is-shared {

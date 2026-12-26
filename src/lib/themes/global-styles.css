@@ -35,3 +35,23 @@
     --editorDarkMode-page: $ui-primary;
     --editorDarkMode-highlightText: $looks-secondary;
 }
+
+/* ---------------------------------------------------------------
+   Ng academy brand touches shared by every part of the editor
+   --------------------------------------------------------------- */
+
+/* Sunny yellow is a small accent: selection + keyboard focus only */
+:global(::selection) {
+    background: hsla(51, 100%, 56%, 0.65);
+    color: #075FAD;
+}
+
+:global(:focus-visible) {
+    outline: 3px solid #FFD91F;
+    outline-offset: 2px;
+}
+
+/* Blockly draws focus rings on its own; don't double up inside the workspace */
+:global(.blocklySvg :focus-visible) {
+    outline: none;
+}

@@ -5,7 +5,7 @@
 }
 
 body {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: "Cairo", "Cairo", "Helvetica Neue", Helvetica, Arial, sans-serif;
     margin: 0;
     padding: 0;
     background: $page-background;
@@ -24,13 +24,28 @@ a {
 
 .header-container {
     color: white;
-    background-color: $looks-secondary;
-    padding: 20px 0;
+    background-color: $brand-sky-blue;
+    padding: 28px 16px 24px;
     text-align: center;
     margin-bottom: 30px;
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 8px 24px $shadow;
+}
+.header-logo {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 8px;
+    object-fit: contain;
 }
 .header-text {
-
+    font-size: 2.25rem;
+    line-height: 1.2;
+}
+.header-text-ar {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-top: 4px;
 }
 
 .users {

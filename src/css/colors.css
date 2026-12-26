@@ -1,4 +1,19 @@
-/* overridden by src/lib/themes/guiHelpers.js */
+/*
+ * Ng academy brand palette.
+ *
+ * These are CSS custom properties, not literal colors: the actual values are
+ * injected at runtime by src/lib/themes/guiHelpers.js from the theme in
+ * src/lib/themes/gui/light.js and the default "brand" accent in
+ * src/lib/themes/accent/brand.js.
+ *
+ *   sky blue     #00A9E6  -> $motion-primary, menu bar, primary buttons
+ *   deep blue    #075FAD  -> $motion-tertiary, text, borders, selected states
+ *   sunny yellow #FFD91F  -> small accents only (see menu-bar.css)
+ */
+$brand-sky-blue: var(--brand-sky-blue);
+$brand-deep-blue: var(--brand-deep-blue);
+$brand-sunny-yellow: var(--brand-sunny-yellow);
+
 
 $ui-primary: var(--ui-primary);
 $ui-secondary: var(--ui-secondary);
@@ -20,6 +35,7 @@ $ui-black-transparent: var(--ui-black-transparent);
 $text-primary: var(--text-primary);
 $text-primary-transparent: var(--ui-text-primary-transparent);
 
+/* Brand blues (sky = primary, deep = tertiary). */
 $motion-primary: var(--motion-primary);
 $motion-tertiary: var(--motion-tertiary);
 

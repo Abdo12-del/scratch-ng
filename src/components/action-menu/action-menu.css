@@ -18,8 +18,9 @@ $more-button-size: 2.25rem;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    background: $looks-secondary;
+    font-family: "Cairo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: $motion-primary;
+    color: white;
     outline: none;
     border: none;
     transition: background-color 0.2s;
@@ -30,7 +31,7 @@ button::-moz-focus-inner {
 }
 
 .button:hover {
-    background: $extensions-primary;
+    background: $motion-tertiary;
 }
 
 .button:active {
@@ -45,14 +46,14 @@ button::-moz-focus-inner {
     border-radius: 100%;
     width: $main-button-size;
     height: $main-button-size;
-    box-shadow: 0 0 0 4px $looks-transparent;
+    box-shadow: 0 0 0 4px hsla(196, 100%, 45%, 0.22), 0 6px 14px $shadow;
     z-index: $z-index-add-button;
     transition: transform, box-shadow 0.5s;
 }
 
 .main-button:hover {
   transform: scale(1.1);
-  box-shadow: 0 0 0 6px $looks-transparent;
+  box-shadow: 0 0 0 7px hsla(196, 100%, 45%, 0.25), 0 8px 18px $shadow;
 }
 
 .main-icon {
@@ -137,7 +138,7 @@ button::-moz-focus-inner {
     opacity: 1 !important;
     border: 1px solid hsla(0, 0%, 0%, .1) !important;
     box-shadow: 0 0 .5rem hsla(0, 0%, 0%, .25) !important;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    font-family: "Cairo", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
 }
 
 .tooltip:after {
@@ -156,7 +157,7 @@ button::-moz-focus-inner {
     border: 1px solid hsla(0, 0%, 0%, .1) !important;
     border-radius: $form-radius !important;
     box-shadow: 0 0 .5rem hsla(0, 0%, 0%, .25) !important;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    font-family: "Cairo", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
     z-index: $z-index-tooltip !important;
 }
 

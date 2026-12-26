@@ -1,10 +1,116 @@
-scratch-gui modified for use in [TurboWarp](https://turbowarp.org/)
+# Scratch NG · الجيل الجديد
+
+**Scratch NG** is a kid-friendly, Arabic-first Scratch editor by **Ng academy**.
+The name and the owl emblem keep the two things that make it recognisable: it is
+Scratch, and it is the academy's own build. This is a branding-only fork of
+[TurboWarp](https://turbowarp.org/)'s `scratch-gui`: the project format, the VM,
+the compiler and the addons are untouched.
+
+Based on TurboWarp / Scratch. Distributed under the GNU General Public License
+v3.0 — all original license and credit notices are kept (see [License](#license)
+below and `credits.html` inside the editor).
+
+Scratch is a project of the Scratch Foundation, in collaboration with the
+Lifelong Kindergarten group at the MIT Media Lab. Scratch NG is an independent,
+unofficial editor and is not affiliated with, endorsed by, or supported by the
+Scratch Foundation or MIT.
+
+## Brand
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| Sky blue | `#00A9E6` | menu bar, primary buttons, motion category chrome |
+| Deep blue | `#075FAD` | text, borders, selected states, modal headers |
+| Sunny yellow | `#FFD91F` | small accents only: primary CTA, focus ring, splash tassel |
+| Surface | `#FFFFFF` | panels, dialogs, popovers |
+
+The theme is defined in `src/lib/themes/accent/brand.js`,
+`src/lib/themes/gui/light.js` and `src/lib/themes/blocks/three.js`.
+
+### Where the artwork lives
+
+Every academy image has one official home — nothing here is decorative or unused:
+
+| Asset | Files | Official placement |
+| --- | --- | --- |
+| Owl badge (transparent, 512×512) | `static/images/ng-academy-logo.png` | menu bar (32 px, next to the wordmark), loading splash (150 px, above the stacked wordmark), credits header (96 px) |
+| Favicon (badge on white) | `static/favicon.svg`, `static/favicon.ico` | browser tab and bookmarks |
+| App icon (badge on sky blue) | `static/images/192.png`, `static/images/512.png`, `static/images/apple-touch-icon.png` | installed app icon (192/512) and iOS home screen |
+| Maskable app icon | `static/images/maskable-512.png` | Android adaptive icon; the badge is kept inside the 80 % safe zone |
+| Characters | `src/lib/libraries/ng-academy/{girl,boy,owl}.png` | sprite library cards (the three at the top) and, for the owl, the default project sprite |
+| Character poses | `src/lib/libraries/ng-academy/` (see below) | costumes of the corresponding sprite |
+
+### Character poses
+
+The three academy sprites ship with a full costume set, so children can animate
+them by switching costumes instead of drawing new ones:
+
+| Sprite | Costumes (name in the editor) |
+| --- | --- |
+| طالبة (girl) | فتاة (standing) · تحية (wave) · تشير (point) · تفكر (think) |
+| طالب (boy) | ولد (standing) · تحية (wave) · ممتاز (thumbs up) |
+| بومة (owl) | بومة (standing) · تحية (wave) · تحلق (fly) · تقرأ (read) |
+
+![The Scratch NG pose set](docs/ng-academy-poses.png)
+
+Every costume of a character shares the same canvas and is aligned on the same
+feet baseline, so switching costumes does not make the sprite jump. They are
+stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stage
+units tall at 100 %. Details and regeneration notes are in
+[`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
+
+### AI blocks · الذكاء الاصطناعي
+
+The palette has a tenth category, «الذكاء الاصطناعي», for classroom machine
+learning: the student gives examples and the editor works out the rule. It is a
+builtin extension (`src/lib/extensions/ng-ai.js`, registered in
+`src/reducers/vm.js`), so it is always in the palette, it needs no internet, no
+account and no model download, and a saved project stores only the extension id
+(`"extensions": ["ngAI"]`), never a URL.
+
+![The AI category in the palette](docs/ng-ai-blocks.png)
+
+| Block | What it does |
+| --- | --- |
+| `عندما يُصنَّف [نص] كـ [تصنيف]` | hat: runs its script when `[نص]` starts being classified as that class |
+| `أضف تصنيفًا [اسم]` | declares a class («مهذب», «فاكهة», …) |
+| `درّب على [نص] في التصنيف [اسم]` | adds one training example (creates the class if needed) |
+| `صنّف [نص]` | reports the closest class name, or empty when nothing is trained |
+| `نسبة التأكد من [نص]` | reports 0–100: how dominant the winner is, scaled by how close the nearest example was |
+| `عدد الأمثلة في التصنيف [اسم]` | reports how many examples that class has |
+| `امسح كل التدريب` | forgets everything, ready for a new experiment |
+
+Under the hood it is a small k-nearest-neighbours classifier in plain
+JavaScript: Arabic text is normalized first (no tashkeel, no tatweel, one shape
+of alef/ya/ta-marbuta, no punctuation), then compared as whole words plus
+three-letter fragments, so «كتاب» and «الكتاب» help each other. Everything stays
+in the browser tab; nothing is uploaded anywhere.
+
+Because training lives in memory, a project teaches itself each time it runs:
+the training script («امسح كل التدريب» → loop of «اسأل وانتظر» + «درّب على») is
+part of the project, and the model is rebuilt from it. Confidence around 100
+means a clear match, single digits mean the examples were not close enough —
+which is exactly the lesson about data quality the category is meant to teach.
+
+Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
+— see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
+language picker in Settings still lets anyone switch.
 
 ## Setup
 
 See https://docs.turbowarp.org/development/getting-started to setup the complete TurboWarp environment.
 
-If you just want to play with the GUI then it's the same process as upstream scratch-gui.
+If you just want to play with the GUI then it's the same process as upstream scratch-gui:
+
+```
+npm ci
+npm start   # editor on http://localhost:8601
+npm run build
+```
+
+`npm ci` also runs `scripts/patch-brand-deps.js`, which recolors the hardcoded
+accent icons inside the `scratch-paint` dependency to the academy blue (the rest
+of scratch-paint already follows the GUI's `--paint-*` theme variables).
 
 ## License
 
@@ -27,7 +133,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-src/lib/default-project/dango.svg is based on [Twemoji](https://twemoji.twitter.com/) and is licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+The default sprite and the academy characters are custom artwork made for Ng academy / Scratch NG.
 
 <!--
 

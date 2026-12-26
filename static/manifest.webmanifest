@@ -1,7 +1,7 @@
 {
-  "short_name": "TurboWarp",
-  "name": "TurboWarp",
-  "description": "Mod of Scratch 3 with a compiler, dark mode, and more features.",
+  "short_name": "Scratch NG",
+  "name": "Scratch NG - الجيل الجديد",
+  "description": "Scratch NG — Arabic-first Scratch editor by Ng academy for learning to code.",
   "icons": [
     {
       "src": "images/192.png",
@@ -11,11 +11,18 @@
     {
       "src": "images/512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "images/maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ],
-  "start_url": "editor",
-  "background_color": "#333333",
+  "start_url": "editor.html",
+  "background_color": "#00A9E6",
   "display": "standalone",
-  "theme_color": "#333333"
+  "theme_color": "#00A9E6"
 }

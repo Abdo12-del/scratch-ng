@@ -4,6 +4,7 @@ import React from 'react';
 import {injectIntl, intlShape, defineMessages} from 'react-intl';
 import VM from 'scratch-vm';
 
+import academySprites from '../lib/libraries/ng-academy';
 import {getSpriteLibrary} from '../lib/libraries/tw-async-libraries';
 import randomizeSpritePosition from '../lib/randomize-sprite-position';
 import spriteTags from '../lib/libraries/sprite-tags';
@@ -24,28 +25,31 @@ class SpriteLibrary extends React.PureComponent {
         bindAll(this, [
             'handleItemSelect'
         ]);
+        this.dataPromise = getSpriteLibrary();
         this.state = {
-            data: getSpriteLibrary()
+            data: null
         };
     }
     componentDidMount () {
-        if (this.state.data.then) {
-            this.state.data.then(data => this.setState({
-                data
-            }));
-        }
+        Promise.resolve(this.dataPromise).then(data => this.setState({
+            data: [...academySprites, ...data]
+        }));
     }
     handleItemSelect (item) {
+        // Remove the library-only fields before handing the sprite to the VM.
+        const spriteData = {...item};
+        delete spriteData.iconURL;
+        delete spriteData.key;
         // Randomize position of library sprite
-        randomizeSpritePosition(item);
-        this.props.vm.addSprite(JSON.stringify(item)).then(() => {
+        randomizeSpritePosition(spriteData);
+        this.props.vm.addSprite(JSON.stringify(spriteData)).then(() => {
             this.props.onActivateBlocksTab();
         });
     }
     render () {
         return (
             <LibraryComponent
-                data={this.state.data.then ? null : this.state.data}
+                data={this.state.data}
                 id="spriteLibrary"
                 tags={spriteTags}
                 title={this.props.intl.formatMessage(messages.libraryTitle)}
