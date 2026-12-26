@@ -25,5 +25,7 @@
     "tw.footer.basedOn": "مبني على {turboWarp} / {scratch}",
     "tw.footer.disclaimer": "{APP_NAME} غير مرتبط بـ Scratch أو فريق Scratch أو مؤسسة Scratch.",
     "tw.footer.scratchDisclaimer": "Scratch مشروع تابع لمؤسسة Scratch، وهو متاح مجانًا على {scratchDotOrg}.",
-    "tw.footer.credits": "الاعتمادات"
+    "tw.footer.credits": "الاعتمادات",
+    "gui.extension.ngAcademy.name": "أكاديمية NG",
+    "gui.extension.ngAcademy.description": "النقاط والمحاولات والإجابة الصحيحة والتشجيع — كتل خاصة بدروس الأكاديمية."
 }
