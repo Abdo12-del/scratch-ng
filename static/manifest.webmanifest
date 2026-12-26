@@ -21,7 +21,7 @@
       "purpose": "maskable"
     }
   ],
-  "start_url": "editor",
+  "start_url": "editor.html",
   "background_color": "#00A9E6",
   "display": "standalone",
   "theme_color": "#00A9E6"
