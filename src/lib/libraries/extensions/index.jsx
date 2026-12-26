@@ -53,33 +53,9 @@ import twIcon from './tw/tw.svg';
 import customExtensionIcon from './custom/custom.svg';
 import returnIcon from './custom/return.svg';
 import galleryIcon from './gallery/gallery.svg';
-import ngAcademyIcon from '../ng-academy/owl-icon.png';
 import {APP_NAME} from '../../brand';
 
 export default [
-    {
-        // The academy's own blocks, loaded from the copy of the extension that
-        // ships in static/extensions/ (trusted in tw-security-manager.jsx).
-        name: (
-            <FormattedMessage
-                defaultMessage="Ng academy"
-                description="Name of the Ng academy extension"
-                id="gui.extension.ngAcademy.name"
-            />
-        ),
-        extensionId: 'ngAcademy',
-        iconURL: ngAcademyIcon,
-        insetIconURL: ngAcademyIcon,
-        description: (
-            <FormattedMessage
-                defaultMessage="Points, attempts, expected answers and encouragement for the academy's lessons."
-                description="Description of the Ng academy extension"
-                id="gui.extension.ngAcademy.description"
-            />
-        ),
-        tags: ['scratch'],
-        featured: true
-    },
     {
         name: (
             <FormattedMessage

@@ -59,33 +59,6 @@ stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stag
 units tall at 100 %. Details and regeneration notes are in
 [`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
-### كتل الأكاديمية · Academy blocks
-
-Scratch NG adds one palette category of its own, **«أكاديمية NG»**, in the brand
-sky blue and with the owl as its category icon. It is registered as a *builtin*
-extension in `src/reducers/vm.js` (`src/lib/extensions/ng-academy.js`), so it is
-always available, works offline and projects never store a URL for it — a
-project that uses these blocks opens on any Scratch NG deployment.
-
-![The Ng academy block category](docs/ng-academy-blocks.png)
-
-| Block | What it does |
-| --- | --- |
-| `أضف [n] نقطة` | Adds `n` points to the classroom score |
-| `اجعل النقاط [n]` | Sets the score |
-| `النقاط` | Reports the score |
-| `أضف محاولة` · `المحاولات` | Counts how many attempts the student made |
-| `ابدأ من جديد (النقاط والمحاولات)` | Resets counters and the expected answer |
-| `اجعل الإجابة الصحيحة [نص]` | Stores the expected answer |
-| `هل [نص] هي الإجابة الصحيحة؟` | Compares answers tolerantly: ignores tashkeel, alef/ya/ta-marbuta variants and extra spaces |
-| `شجّع الطالب` | Shows a random Arabic encouragement in the sprite's speech bubble |
-| `أرقام عربية لـ [n]` | Converts digits to ٠١٢٣… |
-
-To add a block, append an entry to `getInfo().blocks` in
-`src/lib/extensions/ng-academy.js` and add a method with the same opcode name;
-the editor picks it up on reload. The extension also has a card in the
-extensions library (same owl icon and an Arabic description).
-
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
 language picker in Settings still lets anyone switch.
