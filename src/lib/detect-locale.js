@@ -8,6 +8,10 @@ import queryString from 'query-string';
 // tw: read language from localStorage
 export const LANGUAGE_KEY = 'tw:language';
 
+// Ng academy is an Arabic-first academy. Arabic is the default editor language;
+// an explicit language choice (stored or in the URL) always wins.
+export const DEFAULT_LOCALE = 'ar';
+
 /**
  * look for language setting in the browser. Check against supported locales.
  * If there's a parameter in the URL, override the browser setting
@@ -23,17 +27,18 @@ const detectLocale = supportedLocales => {
         }
     } catch (e) { /* ignore */ }
 
-    let locale = 'en'; // default
+    let locale = DEFAULT_LOCALE;
     let browserLocale = window.navigator.userLanguage || window.navigator.language;
     browserLocale = browserLocale.toLowerCase();
-    // try to set locale from browserLocale
-    if (supportedLocales.includes(browserLocale)) {
-        locale = browserLocale;
-    } else {
-        browserLocale = browserLocale.split('-')[0];
-        if (supportedLocales.includes(browserLocale)) {
-            locale = browserLocale;
-        }
+    // Try to set locale from browserLocale. English is intentionally not
+    // treated as a preference: the academy default (Arabic) is used instead,
+    // and anyone can switch language from Settings > Language.
+    const browserCandidates = [browserLocale, browserLocale.split('-')[0]];
+    const browserMatch = browserCandidates.find(candidate => (
+        candidate !== 'en' && supportedLocales.includes(candidate)
+    ));
+    if (browserMatch) {
+        locale = browserMatch;
     }
 
     const queryParams = queryString.parse(location.search);
