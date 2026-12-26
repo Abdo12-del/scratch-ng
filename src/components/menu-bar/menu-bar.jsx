@@ -103,7 +103,7 @@ import sharedMessages from '../../lib/shared-messages';
 import SeeInsideButton from './tw-see-inside.jsx';
 import {notScratchDesktop} from '../../lib/isScratchDesktop.js';
 import {APP_NAME, APP_NAME_AR} from '../../lib/brand.js';
-import ngAcademyLogo from '../../../static/images/ng-academy-logo.svg';
+import ngAcademyLogo from '../../../static/images/ng-academy-logo.png';
 
 const twMessages = defineMessages({
     compileError: {

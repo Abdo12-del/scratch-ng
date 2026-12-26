@@ -1,6 +1,7 @@
 import ScratchStorage from '@turbowarp/scratch-storage';
 
 import defaultProject from './default-project';
+import ngAcademyAssets from './libraries/ng-academy/assets';
 
 /**
  * Wrapper for ScratchStorage which adds default web sources.
@@ -9,6 +10,19 @@ import defaultProject from './default-project';
 class Storage extends ScratchStorage {
     constructor () {
         super();
+        // Serve the bundled Ng academy costumes before the Scratch CDN store is
+        // registered, so the sprite library never has to download them.
+        this.addWebStore(
+            [this.AssetType.ImageBitmap],
+            asset => {
+                const url = ngAcademyAssets[asset.assetId];
+                if (!url) return false;
+                // The asset is fetched inside a web worker, where relative URLs
+                // cannot be resolved: hand it an absolute URL.
+                const base = typeof window === 'undefined' ? 'http://localhost/' : window.location.href;
+                return {url: new URL(url, base).href};
+            }
+        );
         this.cacheDefaultProject();
     }
     addOfficialScratchWebStores () {

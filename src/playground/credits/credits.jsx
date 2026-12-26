@@ -5,7 +5,7 @@ import render from '../app-target';
 import styles from './credits.css';
 
 import {APP_NAME, APP_NAME_AR} from '../../lib/brand';
-import academyLogo from '../../../static/images/ng-academy-logo.svg';
+import academyLogo from '../../../static/images/ng-academy-logo.png';
 import {applyGuiColors} from '../../lib/themes/guiHelpers';
 import {detectTheme} from '../../lib/themes/themePersistance';
 import UserData from './users';

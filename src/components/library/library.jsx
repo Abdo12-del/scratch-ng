@@ -319,7 +319,8 @@ class LibraryComponent extends React.Component {
                                 hidden={dataItem.hidden}
                                 iconMd5={dataItem.costumes ? dataItem.costumes[0].md5ext : dataItem.md5ext}
                                 iconRawURL={dataItem.rawURL}
-                                icons={dataItem.costumes}
+                                iconURL={dataItem.iconURL}
+                                icons={dataItem.iconURL ? undefined : dataItem.costumes}
                                 id={index}
                                 incompatibleWithScratch={dataItem.incompatibleWithScratch}
                                 favorite={this.state.favorites.includes(dataItem[this.props.persistableKey])}

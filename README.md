@@ -17,10 +17,15 @@ below and `credits.html` inside the editor).
 | Sunny yellow | `#FFD91F` | small accents only: primary CTA, focus ring, splash tassel |
 | Surface | `#FFFFFF` | panels, dialogs, popovers |
 
-The academy owl logo lives in `static/images/ng-academy-logo.svg` (white mark for
-the blue surfaces) and `static/favicon.svg` (app icon). The theme is defined in
-`src/lib/themes/accent/brand.js`, `src/lib/themes/gui/light.js` and
+The academy owl badge lives in `static/images/ng-academy-logo.png` (transparent
+circular badge for the blue surfaces) and `static/favicon.svg` (app icon, also
+available as `favicon.ico` and the PNG icons in `static/images/`). The theme is
+defined in `src/lib/themes/accent/brand.js`, `src/lib/themes/gui/light.js` and
 `src/lib/themes/blocks/three.js`.
+
+The default sprite (the owl in `src/lib/libraries/ng-academy/`, wired up by
+`src/lib/default-project/`) and the academy characters in the sprite library use
+the same artwork.
 
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
@@ -63,7 +68,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-src/lib/default-project/dango.svg is based on [Twemoji](https://twemoji.twitter.com/) and is licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+The default sprite and the academy characters are custom artwork made for Ng academy.
 
 <!--
 

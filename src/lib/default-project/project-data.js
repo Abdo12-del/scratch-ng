@@ -1,5 +1,11 @@
 import {defineMessages} from 'react-intl';
 import sharedMessages from '../shared-messages';
+import {
+    OWL_ASSET_ID,
+    OWL_BITMAP_RESOLUTION,
+    OWL_HEIGHT,
+    OWL_WIDTH
+} from './owl-data';
 
 let messages = defineMessages({
     variable: {
@@ -60,13 +66,13 @@ const projectData = translateFunction => {
                 currentCostume: 0,
                 costumes: [
                     {
-                        assetId: '927d672925e7b99f7813735c484c6922',
+                        assetId: OWL_ASSET_ID,
                         name: translator(messages.costume, {index: 1}),
-                        bitmapResolution: 1,
-                        md5ext: '927d672925e7b99f7813735c484c6922.svg',
-                        dataFormat: 'svg',
-                        rotationCenterX: 30.74937882782359,
-                        rotationCenterY: 58.864768144346826
+                        bitmapResolution: OWL_BITMAP_RESOLUTION,
+                        md5ext: `${OWL_ASSET_ID}.png`,
+                        dataFormat: 'png',
+                        rotationCenterX: OWL_WIDTH / 2,
+                        rotationCenterY: OWL_HEIGHT / 2
                     }
                 ],
                 sounds: [],

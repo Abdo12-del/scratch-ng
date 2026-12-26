@@ -136,9 +136,11 @@ class LibraryItem extends React.PureComponent {
     }
     render () {
         const iconMd5 = this.curIconMd5();
-        const iconURL = iconMd5 ?
+        // Bundled library items (e.g. the Ng academy characters) provide a
+        // ready-made icon URL so they never have to touch the Scratch CDN.
+        const iconURL = this.props.iconURL || (iconMd5 ?
             `https://cdn.assets.scratch.mit.edu/internalapi/asset/${iconMd5}/get/` :
-            this.props.iconRawURL;
+            this.props.iconRawURL);
         return (
             <LibraryItemComponent
                 intl={this.props.intl}
@@ -190,6 +192,7 @@ LibraryItem.propTypes = {
     hidden: PropTypes.bool,
     iconMd5: PropTypes.string,
     iconRawURL: PropTypes.string,
+    iconURL: PropTypes.string,
     icons: PropTypes.arrayOf(
         PropTypes.shape({
             baseLayerMD5: PropTypes.string, // 2.0 library format, TODO GH-5084
