@@ -1,7 +1,7 @@
 {
   "name": "scratch-gui",
   "version": "3.2.37",
-  "description": "Ng academy (الجيل الجديد) Scratch editor, based on TurboWarp / Scratch",
+  "description": "Scratch NG (الجيل الجديد) — Arabic-first Scratch editor by Ng academy, based on TurboWarp / Scratch",
   "author": "Massachusetts Institute of Technology",
   "license": "GPL-3.0",
   "homepage": "https://github.com/LLK/scratch-gui#readme",

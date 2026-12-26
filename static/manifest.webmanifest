@@ -1,7 +1,7 @@
 {
-  "short_name": "Ng academy",
-  "name": "Ng academy - الجيل الجديد",
-  "description": "Kid-friendly Scratch editor by Ng academy for learning to code.",
+  "short_name": "Scratch NG",
+  "name": "Scratch NG - الجيل الجديد",
+  "description": "Scratch NG — Arabic-first Scratch editor by Ng academy for learning to code.",
   "icons": [
     {
       "src": "images/192.png",

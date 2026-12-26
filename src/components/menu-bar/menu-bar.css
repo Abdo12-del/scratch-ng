@@ -81,12 +81,8 @@
     opacity: 0.95;
 }
 
-@media only screen and (max-width: 1124px) {
-    .academy-name-ar {
-        display: none;
-    }
-}
-
+/* The Arabic line stays with the wordmark down to the point where the whole
+   brand block is hidden; hiding it earlier made the RTL UI lose its name. */
 @media only screen and (max-width: 900px) {
     .academy-name {
         display: none;

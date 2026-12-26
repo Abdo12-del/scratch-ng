@@ -1,4 +1,4 @@
-# Ng academy characters
+# Scratch NG characters
 
 The three sprites at the top of the editor's sprite library. They are bundled
 with the editor (not fetched from the Scratch CDN) and tagged as `people`

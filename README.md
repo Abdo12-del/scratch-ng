@@ -1,12 +1,19 @@
-# Ng academy editor · الجيل الجديد
+# Scratch NG · الجيل الجديد
 
-Kid-friendly Scratch editor for **Ng academy**. This is a branding-only fork of
+**Scratch NG** is a kid-friendly, Arabic-first Scratch editor by **Ng academy**.
+The name and the owl emblem keep the two things that make it recognisable: it is
+Scratch, and it is the academy's own build. This is a branding-only fork of
 [TurboWarp](https://turbowarp.org/)'s `scratch-gui`: the project format, the VM,
 the compiler and the addons are untouched.
 
 Based on TurboWarp / Scratch. Distributed under the GNU General Public License
 v3.0 — all original license and credit notices are kept (see [License](#license)
 below and `credits.html` inside the editor).
+
+Scratch is a project of the Scratch Foundation, in collaboration with the
+Lifelong Kindergarten group at the MIT Media Lab. Scratch NG is an independent,
+unofficial editor and is not affiliated with, endorsed by, or supported by the
+Scratch Foundation or MIT.
 
 ## Brand
 
@@ -44,7 +51,7 @@ them by switching costumes instead of drawing new ones:
 | طالب (boy) | ولد (standing) · تحية (wave) · ممتاز (thumbs up) |
 | بومة (owl) | بومة (standing) · تحية (wave) · تحلق (fly) · تقرأ (read) |
 
-![The Ng academy pose set](docs/ng-academy-poses.png)
+![The Scratch NG pose set](docs/ng-academy-poses.png)
 
 Every costume of a character shares the same canvas and is aligned on the same
 feet baseline, so switching costumes does not make the sprite jump. They are
@@ -93,7 +100,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-The default sprite and the academy characters are custom artwork made for Ng academy.
+The default sprite and the academy characters are custom artwork made for Ng academy / Scratch NG.
 
 <!--
 
