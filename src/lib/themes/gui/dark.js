@@ -16,6 +16,13 @@ const guiColors = {
     'ui-black-transparent': '#ffffff26',
 
     'text-primary': '#eeeeee',
+    // Ng academy: the brand accent's deep blue is too dark to read on dark
+    // surfaces, so dark mode uses a lighter sky blue for accent text/icons.
+    'text-primary-transparent': 'rgba(238, 238, 238, 0.75)',
+    'looks-secondary': '#4FC3F7',
+    'looks-transparent': 'rgba(79, 195, 247, 0.35)',
+    'looks-light-transparent': 'rgba(79, 195, 247, 0.15)',
+    'looks-secondary-dark': '#00A9E6',
 
     'menu-bar-background': '#333333',
 

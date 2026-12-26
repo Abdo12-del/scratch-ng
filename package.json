@@ -1,7 +1,7 @@
 {
   "name": "scratch-gui",
   "version": "3.2.37",
-  "description": "Graphical User Interface for creating and running Scratch 3.0 projects",
+  "description": "Ng academy (الجيل الجديد) Scratch editor, based on TurboWarp / Scratch",
   "author": "Massachusetts Institute of Technology",
   "license": "GPL-3.0",
   "homepage": "https://github.com/LLK/scratch-gui#readme",
@@ -12,13 +12,16 @@
   "main": "./src/index.js",
   "scripts": {
     "webpack": "webpack --bail",
+    "build": "webpack --bail",
     "start": "webpack-dev-server",
     "test": "npm run test:lint && npm run test:unit",
     "test:lint": "eslint",
     "test:unit": "node --import ./test/register-hooks.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/**/*.test.mjs\"",
-    "watch": "webpack --watch"
+    "watch": "webpack --watch",
+    "postinstall": "node scripts/patch-brand-deps.js"
   },
   "dependencies": {
+    "@fontsource/cairo": "^6.0.0",
     "@microbit/microbit-universal-hex": "0.2.2",
     "@turbowarp/firmware": "^1.0.0",
     "@turbowarp/jszip": "^4.0.0",
