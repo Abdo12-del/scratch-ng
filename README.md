@@ -44,6 +44,8 @@ them by switching costumes instead of drawing new ones:
 | طالب (boy) | ولد (standing) · تحية (wave) · ممتاز (thumbs up) |
 | بومة (owl) | بومة (standing) · تحية (wave) · تحلق (fly) · تقرأ (read) |
 
+![The Ng academy pose set](docs/ng-academy-poses.png)
+
 Every costume of a character shares the same canvas and is aligned on the same
 feet baseline, so switching costumes does not make the sprite jump. They are
 stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stage
