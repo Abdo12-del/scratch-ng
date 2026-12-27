@@ -142,6 +142,58 @@ to come: its weights are not shipped inside any npm package, so they have to be
 fetched once on a machine with internet access and then committed under
 `static/vision/`.
 
+### Voice · الصوت
+
+The category also hears. A child trains it on their own words — in Arabic, in
+dialect, in any language — and the sprite reacts to what they say
+(`src/lib/extensions/ng-sound.js`).
+
+![The voice blocks in the palette](docs/ng-ai-sound-blocks.png)
+
+| Group | Blocks |
+| --- | --- |
+| الميكروفون | `شغّل الميكروفون` · `أوقف الميكروفون` · `هل الميكروفون يعمل؟` |
+| الأوامر | `عندما أسمع [كلمة]` (قبعة) · `درّب على كلمة [كلمة]` · `اسمع كلمة الآن` · `آخر كلمة سمعتها` · `نسبة تأكد الكلمة` · `عدد أمثلة الكلمة [كلمة]` · `امسح كل الكلمات` |
+
+The dropdown of `عندما أسمع` is filled from the words the child trained: train
+«افتح», and «افتح» is there the next time the menu opens.
+
+How it hears, and why it fits a classroom:
+
+- the microphone is opened with `getUserMedia` and read through an
+  `AnalyserNode` (`fftSize` 1024, one frame every 25 ms) — the same tab, no
+  service, no model file, no download;
+- a frame becomes **8 log-spaced band energies** (120 Hz – 5.5 kHz), and a word
+  becomes a **22-number fingerprint**: the average spectral shape, its variation
+  over the word, and a six-point loudness contour. Loudness is subtracted, so a
+  quiet «ارقص» and a loud one match the same example;
+- the fingerprint is compared with the child's examples by cosine similarity and
+  needs a clear winner; `نسبة تأكد الكلمة` shows how clear. Two or three
+  recordings per word are enough;
+- each `درّب على كلمة` and `اسمع كلمة الآن` records **1.8 s**, keeps the loud
+  part, and closes the microphone when it is done. Recording starts the mic
+  itself, so a one-block project works: `شغّل الميكروفون` then `عندما أسمع
+  [افتح]` → move.
+
+Why not speech-to-text? The browser's own recognisers are cloud services: the
+child's voice leaves the device, they need internet, and Firefox has none —
+which rules them out for a classroom that must work offline. An on-device model
+large enough to transcribe Arabic (Whisper `tiny`, 8-bit) is 39 MB, too heavy to
+fetch on a school laptop for a five-minute lesson, and its Arabic is still weak
+compared to a word the child taught the class themselves. Command recognition by
+example needs no model, works in dialect, and is the honest version of «recognise
+my voice». Full speech-to-text can be added later as an opt-in path; the standard
+`انطق` block also needs the Scratch cloud, so offline text-to-speech is on the
+same list.
+
+Privacy, by construction: the microphone is opened only by `شغّل الميكروفون` (or
+by the listen/train block itself, which the script asked for; the browser shows
+its own recording indicator), `أوقف الميكروفون` releases it immediately, and no
+audio is ever stored — the 25 ms frame is turned into a fingerprint and dropped,
+so what is kept in memory is 22 numbers per example and nothing else. Words are
+forgotten by `امسح كل الكلمات` and when the page closes. There is no speaker
+recognition: the blocks never ask *who* is talking.
+
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
 language picker in Settings still lets anyone switch.

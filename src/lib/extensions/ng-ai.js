@@ -20,6 +20,7 @@ import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
 import NgVision from './ng-vision';
 import FaceTracker from './ng-face';
+import SoundSense from './ng-sound';
 
 // A whole class of 30 students writing sentences by hand will not go past this.
 // The cap keeps the per-frame cost of the «عندما يُصنَّف» hat negligible.
@@ -100,6 +101,8 @@ class NgAiExtension {
         // Face detection is lazy: the 1.3 MB library and the 265 KB of model
         // weights are only fetched when a project actually uses a face block.
         this.faceTracker = new FaceTracker(runtime);
+        // الأوامر الصوتية: ميكروفون + بصمات كلمات يدرّبها الطفل بنفسه.
+        this.sound = new SoundSense(runtime);
         this.classes = new Map(); // normalized name -> {name, examples}
         this.examples = []; // {classKey, features}
         this.version = 0; // bumped on every change, used to invalidate the cache
@@ -401,6 +404,79 @@ class NgAiExtension {
                     opcode: 'followFace',
                     blockType: BlockType.COMMAND,
                     text: 'اتبع الوجه'
+                },
+                '---',
+                {
+                    opcode: 'micOn',
+                    blockType: BlockType.COMMAND,
+                    text: 'شغّل الميكروفون'
+                },
+                {
+                    opcode: 'micOff',
+                    blockType: BlockType.COMMAND,
+                    text: 'أوقف الميكروفون'
+                },
+                {
+                    opcode: 'micIsOn',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل الميكروفون يعمل؟'
+                },
+                '---',
+                {
+                    opcode: 'whenWordHeard',
+                    blockType: BlockType.HAT,
+                    text: 'عندما أسمع [COMMAND]',
+                    arguments: {
+                        COMMAND: {
+                            type: ArgumentType.STRING,
+                            menu: 'command',
+                            defaultValue: 'افتح'
+                        }
+                    }
+                },
+                {
+                    opcode: 'trainWord',
+                    blockType: BlockType.COMMAND,
+                    text: 'درّب على كلمة [COMMAND]',
+                    arguments: {
+                        COMMAND: {
+                            type: ArgumentType.STRING,
+                            menu: 'command',
+                            defaultValue: 'افتح'
+                        }
+                    }
+                },
+                {
+                    opcode: 'listenWord',
+                    blockType: BlockType.COMMAND,
+                    text: 'اسمع كلمة الآن'
+                },
+                {
+                    opcode: 'heardWord',
+                    blockType: BlockType.REPORTER,
+                    text: 'آخر كلمة سمعتها'
+                },
+                {
+                    opcode: 'wordConfidence',
+                    blockType: BlockType.REPORTER,
+                    text: 'نسبة تأكد الكلمة'
+                },
+                {
+                    opcode: 'countWordExamples',
+                    blockType: BlockType.REPORTER,
+                    text: 'عدد أمثلة الكلمة [COMMAND]',
+                    arguments: {
+                        COMMAND: {
+                            type: ArgumentType.STRING,
+                            menu: 'command',
+                            defaultValue: 'افتح'
+                        }
+                    }
+                },
+                {
+                    opcode: 'clearWords',
+                    blockType: BlockType.COMMAND,
+                    text: 'امسح كل الكلمات'
                 }
             ],
             menus: {
@@ -411,6 +487,11 @@ class NgAiExtension {
                 color: {
                     acceptReporters: false,
                     items: NgVision.COLOR_NAMES
+                },
+                // الكلمات التي درّبها الطفل هي وحدها التي تظهر في القائمة.
+                command: {
+                    acceptReporters: true,
+                    items: 'wordMenu'
                 }
             }
         };
@@ -728,6 +809,93 @@ class NgAiExtension {
     whenFaceDisappears () {
         this.faceTracker.start();
         return this.faceTracker.isReady && this.faceTracker.all.length === 0;
+    }
+
+    /**
+     * قائمة الكلمات في كتلة «عندما أسمع»: لا تظهر إلا الكلمات المدرَّبة.
+     * المحرّك يقرأ هذه القائمة في كل مرة يفتحها الطفل، فتظهر الكلمة الجديدة
+     * فور تدريبها بلا إعادة تحميل الصفحة.
+     * @returns {Array<string>} الكلمات
+     */
+    wordMenu () {
+        const words = this.sound.words();
+        return words.length ? words : ['افتح'];
+    }
+
+    /**
+     * فتح الميكروفون (يسأل المتصفح عن الإذن أول مرة).
+     * @returns {Promise<string>} 'on' أو رسالة الخطأ
+     */
+    micOn () {
+        return this.sound.start().then(ready => (ready ? 'on' : this.sound.lastError));
+    }
+
+    /**
+     * @returns {void}
+     */
+    micOff () {
+        this.sound.stop();
+    }
+
+    /**
+     * @returns {boolean} هل الميكروفون مفتوح؟
+     */
+    micIsOn () {
+        return this.sound.isOn();
+    }
+
+    /**
+     * تسجيل مثال واحد لكلمة. يقف السكربت ثانيتين ويسمع الطفل كلمته.
+     * @param {object} args block arguments
+     * @returns {Promise<string>} الكلمة أو '' إذا كان الصف صامتًا
+     */
+    trainWord (args) {
+        return this.sound.train(args.COMMAND);
+    }
+
+    /**
+     * @returns {Promise<string>} الكلمة التي سُمعت، أو ''
+     */
+    listenWord () {
+        return this.sound.listen();
+    }
+
+    /**
+     * @returns {string} آخر كلمة سُمعت
+     */
+    heardWord () {
+        return this.sound.lastWord();
+    }
+
+    /**
+     * @returns {number} 0..100
+     */
+    wordConfidence () {
+        return this.sound.lastConfidence();
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} عدد الأمثلة
+     */
+    countWordExamples (args) {
+        return this.sound.countExamples(args.COMMAND);
+    }
+
+    /**
+     * @returns {void}
+     */
+    clearWords () {
+        this.sound.clear();
+    }
+
+    /**
+     * القبعة تُطلق مرة واحدة لكل كلمة تُسمع.
+     * @param {object} args block arguments
+     * @returns {boolean} هل سُمعت الكلمة الآن؟
+     */
+    whenWordHeard (args) {
+        return this.sound.consume(args.COMMAND);
     }
 
     _ensureClass (rawName) {
