@@ -28,10 +28,9 @@ import RobotControl from './ng-robot';
 // The cap keeps the per-frame cost of the «عندما يُصنَّف» hat negligible.
 const MAX_EXAMPLES = 2000;
 
-// Confidence: how dominant the winning class is, scaled by how close the
-// nearest example actually was. Measured on classroom sentences: a real match
-// shares a whole word and lands well above 0.1, a loose one stays under 0.05.
-const SIMILARITY_FOR_FULL_CONFIDENCE = 0.1;
+// نسبة التأكد صارت رقمًا واحدًا صادقًا: تشابه الجملة مع أقرب مثال أعطاه الطفل
+// (0..100) — يقدر الطفل أن يقارنه بنفسه. ومدى وضوح القرار له كتلة مستقلة
+// («الفارق بين الأول والثاني») بدل خلطة من رقمين لا يستطيع أحد تفسيرها.
 
 /**
  * Put Arabic text in a form that compares fairly: no diacritics (tashkeel), no
@@ -202,6 +201,48 @@ class NgAiExtension {
                     opcode: 'clearTraining',
                     blockType: BlockType.COMMAND,
                     text: 'امسح كل التدريب'
+                },
+                {
+                    opcode: 'nearestExample',
+                    blockType: BlockType.REPORTER,
+                    text: 'أقرب مثال إلى [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا أحب المدرسة'
+                        }
+                    }
+                },
+                {
+                    opcode: 'classMargin',
+                    blockType: BlockType.REPORTER,
+                    text: 'الفارق بين الأول والثاني في [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا أحب المدرسة'
+                        }
+                    }
+                },
+                {
+                    opcode: 'classSimilarity',
+                    blockType: BlockType.REPORTER,
+                    text: 'تشابه [TEXT] مع التصنيف [CLASS]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا أحب المدرسة'
+                        },
+                        CLASS: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'مهذب'
+                        }
+                    }
+                },
+                {
+                    opcode: 'selfAccuracy',
+                    blockType: BlockType.REPORTER,
+                    text: 'دقة التصنيف على أمثلتي'
                 },
                 '---',
                 {
@@ -522,6 +563,43 @@ class NgAiExtension {
                     }
                 },
                 {
+                    opcode: 'matchedWords',
+                    blockType: BlockType.REPORTER,
+                    text: 'الكلمات المؤثرة في [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا مبسوط اليوم'
+                        }
+                    }
+                },
+                {
+                    opcode: 'addLexiconWord',
+                    blockType: BlockType.COMMAND,
+                    text: 'أضف كلمة [WORD] إلى المعجم [POLARITY]',
+                    arguments: {
+                        WORD: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'شباب'
+                        },
+                        POLARITY: {
+                            type: ArgumentType.STRING,
+                            menu: 'polarity',
+                            defaultValue: 'إيجابي'
+                        }
+                    }
+                },
+                {
+                    opcode: 'customWordCount',
+                    blockType: BlockType.REPORTER,
+                    text: 'عدد كلماتي في المعجم'
+                },
+                {
+                    opcode: 'clearLexiconWords',
+                    blockType: BlockType.COMMAND,
+                    text: 'امسح كلماتي'
+                },
+                {
                     opcode: 'textWordCount',
                     blockType: BlockType.REPORTER,
                     text: 'عدد كلمات [TEXT]',
@@ -795,6 +873,10 @@ class NgAiExtension {
                     acceptReporters: false,
                     items: ['إيجابي', 'سلبي', 'محايد']
                 },
+                polarity: {
+                    acceptReporters: false,
+                    items: ['إيجابي', 'سلبي']
+                },
                 mode: {
                     acceptReporters: false,
                     items: ['تقدّم', 'توقّف', 'بحث', 'عودة', 'هروب']
@@ -835,7 +917,8 @@ class NgAiExtension {
         if (!text) return classInfo.name;
         if (this.examples.length >= MAX_EXAMPLES) return classInfo.name;
         if (classInfo.examples.some(example => example.text === text)) return classInfo.name;
-        const example = {classKey: classInfo.key, text, features: featuresOf(text)};
+        // نحتفظ بالنص كما كتبه الطفل، ليظهر في «أقرب مثال» بخطّه لا بعد التوحيد.
+        const example = {classKey: classInfo.key, text, raw: String(args.TEXT).trim(), features: featuresOf(text)};
         classInfo.examples.push(example);
         this.examples.push(example);
         this._changed();
@@ -1445,6 +1528,98 @@ class NgAiExtension {
         return this.sound.consume(args.COMMAND);
     }
 
+    /**
+     * أقرب مثال كتبه الطفل إلى هذا النص: نافذة على سبب القرار.
+     * @param {object} args block arguments
+     * @returns {string} نص المثال أو ''
+     */
+    nearestExample (args) {
+        return this._classify(args.TEXT).nearest;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} 0..100 — كم كان الفارق بين التصنيف الأول والثاني
+     */
+    classMargin (args) {
+        return this._classify(args.TEXT).margin;
+    }
+
+    /**
+     * التشابه الحقيقي بين النص وتصنيف معيّن (أقرب مثال فيه).
+     * @param {object} args block arguments
+     * @returns {number} 0..100
+     */
+    classSimilarity (args) {
+        const classInfo = this.classes.get(normalizeText(args.CLASS));
+        if (!classInfo || !classInfo.examples.length) return 0;
+        const query = featuresOf(normalizeText(args.TEXT));
+        let best = 0;
+        for (const example of classInfo.examples) {
+            best = Math.max(best, similarity(query, example.features));
+        }
+        return Math.round(100 * best);
+    }
+
+    /**
+     * كم من أمثلة الطفل يصنّفها النموذج في محلها؟ رقم 100 هنا لا يعني أنه
+     * يفهم، بل أنه حفظ — وهي أول خطوة في درس «الحفظ مقابل الفهم».
+     * @returns {number} 0..100
+     */
+    selfAccuracy () {
+        if (this._accuracy && this._accuracy.version === this.version) return this._accuracy.value;
+        const tests = this.examples.slice(0, 300);
+        if (!tests.length) return 0;
+        let correct = 0;
+        for (const test of tests) {
+            let bestKey = '';
+            let bestScore = 0;
+            for (const other of this.examples) {
+                if (other === test) continue;
+                const score = similarity(test.features, other.features);
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestKey = other.classKey;
+                }
+            }
+            if (bestKey === test.classKey) correct++;
+        }
+        const value = Math.round(100 * correct / tests.length);
+        this._accuracy = {version: this.version, value};
+        return value;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} الكلمات التي استند إليها الحكم، مفصولة بفاصلة
+     */
+    matchedWords (args) {
+        const found = Language.matchedWords(args.TEXT);
+        return found.map(item => (item.positive ? '+' : '−') + item.word).join('، ');
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} الكلمة المضافة
+     */
+    addLexiconWord (args) {
+        return Language.addWord(args.WORD, args.POLARITY);
+    }
+
+    /**
+     * @returns {number} عدد كلمات الطفل في المعجم
+     */
+    customWordCount () {
+        return Language.customWordCount();
+    }
+
+    /**
+     * @returns {void}
+     */
+    clearLexiconWords () {
+        Language.clearCustomWords();
+    }
+
     _ensureClass (rawName) {
         const name = String(rawName === undefined || rawName === null ? '' : rawName).trim() || 'بدون اسم';
         const key = normalizeText(name) || 'بدون اسم';
@@ -1460,6 +1635,7 @@ class NgAiExtension {
     _changed () {
         this.version += 1;
         this.cache.clear();
+        this._accuracy = null;
     }
 
     /**
@@ -1502,7 +1678,8 @@ class NgAiExtension {
      * @returns {{key: string, name: string, confidence: number}} result
      */
     _classifyQuery (query, examples, cacheKey) {
-        if (!query || query.size === 0 || examples.length === 0) return {key: '', name: '', confidence: 0};
+        const empty = {key: '', name: '', confidence: 0, margin: 0, second: '', nearest: '', nearestClass: ''};
+        if (!query || query.size === 0 || examples.length === 0) return empty;
 
         if (cacheKey) {
             const cached = this.cache.get(cacheKey);
@@ -1511,32 +1688,47 @@ class NgAiExtension {
 
         const scores = new Map();
         let bestSimilarity = 0;
+        let nearest = null;
         for (const example of examples) {
             const score = similarity(query, example.features);
             if (score <= 0) continue;
-            if (score > bestSimilarity) bestSimilarity = score;
+            if (score > bestSimilarity) {
+                bestSimilarity = score;
+                nearest = example;
+            }
             scores.set(example.classKey, (scores.get(example.classKey) || 0) + (score * score));
         }
 
-        let result = {key: '', name: '', confidence: 0};
-        let total = 0;
-        for (const score of scores.values()) total += score;
-        if (total > 0) {
+        let result = empty;
+        if (scores.size) {
             let bestKey = '';
             let bestScore = 0;
+            let secondKey = '';
+            let secondScore = 0;
             for (const [key, score] of scores) {
                 if (score > bestScore) {
-                    bestScore = score;
+                    secondKey = bestKey;
+                    secondScore = bestScore;
                     bestKey = key;
+                    bestScore = score;
+                } else if (score > secondScore) {
+                    secondKey = key;
+                    secondScore = score;
                 }
             }
             const classInfo = this.classes.get(bestKey);
-            const dominance = bestScore / total;
-            const strength = Math.min(1, bestSimilarity / SIMILARITY_FOR_FULL_CONFIDENCE);
+            const secondInfo = this.classes.get(secondKey);
+            const nearestInfo = nearest ? this.classes.get(nearest.classKey) : null;
             result = {
                 key: bestKey,
                 name: classInfo ? classInfo.name : '',
-                confidence: Math.round(100 * dominance * strength)
+                // التشابه مع أقرب مثال: رقم واحد يستطيع الطفل تفسيره ومقارنته.
+                confidence: Math.round(100 * bestSimilarity),
+                // كم كان القرار واضحًا: الفارق بين التصنيف الأول والثاني.
+                margin: bestScore > 0 ? Math.round(100 * ((bestScore - secondScore) / bestScore)) : 0,
+                second: secondInfo ? secondInfo.name : '',
+                nearest: nearest ? (nearest.raw || nearest.text || '') : '',
+                nearestClass: nearestInfo ? nearestInfo.name : ''
             };
         }
 

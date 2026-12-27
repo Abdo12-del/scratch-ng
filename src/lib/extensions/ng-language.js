@@ -134,6 +134,11 @@ const QUESTION_WORDS = new Set([
 const POSITIVE = new Set(POSITIVE_WORDS.map(word => normalize(word)));
 const NEGATIVE = new Set(NEGATIVE_WORDS.map(word => normalize(word)));
 
+// معجم الصف: كلمات يضيفها الطفل بنفسه (لهجته، أسماء صفه، كلمات الدرس).
+// لا يُحفظ على القرص، ويُمسح بـ«امسح كلماتي»، مثل بقية بيانات الفئة.
+const CUSTOM = {positive: new Set(), negative: new Set()};
+const has = (bag, word) => bag.has(word) || bag.has(rootOf(word));
+
 /**
  * تجريد الكلمة من الزوائد: «الكتاب» → «كتاب»، «يكتبون» → «يكتب».
  * قاعدة بسيطة تُستخدم في الصف لدرس الزوائد، لا في محلّل صرفي كامل.
@@ -172,8 +177,8 @@ const scoreSentiment = value => {
             negated = 2;
             continue;
         }
-        const isPositive = POSITIVE.has(word) || POSITIVE.has(rootOf(word));
-        const isNegative = NEGATIVE.has(word) || NEGATIVE.has(rootOf(word));
+        const isPositive = has(POSITIVE, word) || has(CUSTOM.positive, word);
+        const isNegative = has(NEGATIVE, word) || has(CUSTOM.negative, word);
         if (!isPositive && !isNegative) {
             if (negated > 0) negated--;
             continue;
@@ -191,6 +196,66 @@ const scoreSentiment = value => {
         }
     }
     return {positive, negative, words: hits};
+};
+
+/**
+ * الكلمات التي استند إليها الحكم، بترتيب ظهورها، مع إشارتها.
+ * هذه هي «نافذة» الطفل على آلية الكتلة.
+ * @param {*} value النص
+ * @returns {Array<{word: string, positive: boolean}>} الكلمات المؤثرة
+ */
+export const matchedWords = value => {
+    const list = wordsOf(value);
+    const found = [];
+    let negated = 0;
+    for (const word of list) {
+        if (NEGATIONS.has(word)) {
+            negated = 2;
+            continue;
+        }
+        const isPositive = has(POSITIVE, word) || has(CUSTOM.positive, word);
+        const isNegative = has(NEGATIVE, word) || has(CUSTOM.negative, word);
+        if (!isPositive && !isNegative) {
+            if (negated > 0) negated--;
+            continue;
+        }
+        const flip = negated > 0 ? -1 : 1;
+        negated = 0;
+        found.push({word, positive: isPositive ? flip > 0 : flip < 0});
+    }
+    return found;
+};
+
+/**
+ * إضافة كلمة إلى معجم الصف.
+ * @param {*} rawWord الكلمة
+ * @param {string} mood إيجابي أو سلبي
+ * @returns {string} الكلمة كما أضيفت، أو '' إن كانت فارغة
+ */
+export const addWord = (rawWord, mood) => {
+    const word = normalize(rawWord).split(' ')[0] || '';
+    if (word.length < 2 || STOPWORDS.has(word)) return '';
+    if (String(mood).trim() === 'سلبي') {
+        CUSTOM.negative.add(word);
+        CUSTOM.positive.delete(word);
+    } else {
+        CUSTOM.positive.add(word);
+        CUSTOM.negative.delete(word);
+    }
+    return word;
+};
+
+/**
+ * @returns {number} عدد الكلمات التي أضافها الطفل
+ */
+export const customWordCount = () => CUSTOM.positive.size + CUSTOM.negative.size;
+
+/**
+ * @returns {void}
+ */
+export const clearCustomWords = () => {
+    CUSTOM.positive.clear();
+    CUSTOM.negative.clear();
 };
 
 /**
@@ -361,6 +426,10 @@ export const numberIn = value => {
 
 export default {
     normalize,
+    matchedWords,
+    addWord,
+    customWordCount,
+    clearCustomWords,
     withoutTashkeel,
     wordsOf,
     rootOf,

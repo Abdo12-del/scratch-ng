@@ -76,8 +76,11 @@ account and no model download, and a saved project stores only the extension id
 | `أضف تصنيفًا [اسم]` | declares a class («مهذب», «فاكهة», …) |
 | `درّب على [نص] في التصنيف [اسم]` | adds one training example (creates the class if needed) |
 | `صنّف [نص]` | reports the closest class name, or empty when nothing is trained |
-| `نسبة التأكد من [نص]` | reports 0–100: how dominant the winner is, scaled by how close the nearest example was |
+| `نسبة التأكد من [نص]` | reports 0–100: how similar the text is to the closest example the child gave — one number, explainable |
+| `أقرب مثال إلى [نص]` | the example itself (in the child's own words) that the answer came from |
+| `الفارق بين الأول والثاني في [نص]` | 0–100: how clear the decision was; a small number means two classes are fighting |
 | `عدد الأمثلة في التصنيف [اسم]` | reports how many examples that class has |
+| `دقة التصنيف على أمثلتي` | 0–100: how many of the child's own examples come back to their own class — 100 here means «it memorised», which is the first step of the memorising-vs-understanding lesson |
 | `امسح كل التدريب` | forgets everything, ready for a new experiment |
 
 Under the hood it is a small k-nearest-neighbours classifier in plain
@@ -88,9 +91,10 @@ in the browser tab; nothing is uploaded anywhere.
 
 Because training lives in memory, a project teaches itself each time it runs:
 the training script («امسح كل التدريب» → loop of «اسأل وانتظر» + «درّب على») is
-part of the project, and the model is rebuilt from it. Confidence around 100
-means a clear match, single digits mean the examples were not close enough —
-which is exactly the lesson about data quality the category is meant to teach.
+part of the project, and the model is rebuilt from it. `نسبة التأكد` is the similarity to the nearest example, so it can be read
+literally: near 100 means «this is almost one of my sentences», single digits
+mean «nothing I taught looks like this» — which is exactly the lesson about data
+quality the category is meant to teach.
 
 ### Camera · الكاميرا
 
@@ -215,6 +219,9 @@ child writes a sentence and the blocks answer.
 | `الرقم في [نص]` | the first number, Arabic-Indic digits included (`٣` → `3`) |
 | `[نص] بدون تشكيل` | «الْكِتَابُ» → «الكتاب» — for comparing two sentences |
 | `أصل الكلمة [كلمة]` | «الكتاب» → «كتاب», «يكتبون» → «يكتب» (a classroom rule, not a grammar engine) |
+| `الكلمات المؤثرة في [نص]` | the words the judgement actually used, each with its sign (`+مبسوط`, `−تعبان`) |
+| `أضف كلمة [كلمة] إلى المعجم [إيجابي]` | the class extends the lexicon with its own dialect words, and the effect is immediate |
+| `عدد كلماتي في المعجم` · `امسح كلماتي` | what the class added, and how to start over |
 
 How it understands without a model: every word is first put in one shape (no
 tashkeel, one alef, one ya, ta-marbuta as ha, Arabic digits as Latin), then
@@ -225,6 +232,12 @@ counts as negative and «مش فرحان» as sadness. Sentence type comes from 
 question mark, the question words a child uses, and the classroom command verbs.
 Everything runs in the tab in microseconds: no network, no model file, nothing
 sent anywhere.
+
+The lexicon is **not fixed**: `أضف كلمة` grows it at runtime, so a class can add
+«قرمش», «مليح», «متغشش» — words of their own street — and watch «الشعور» change in
+the same run. `الكلمات المؤثرة` then shows *which* word decided, the same window
+the classifier has. This turns the sentiment block from a verdict into a rival:
+*can your class beat the built-in lexicon?*
 
 Honest limits, worth a lesson of their own: it reads short, direct sentences
 well; it does not understand sarcasm («يا سلام، يوم جميل!»), and a word that is
@@ -277,6 +290,32 @@ the mode and the decision through a variable.
 A five-minute lesson: `شغّل` a forever loop → `حافظ على مسافة [100] من [مؤشر
 الفأرة]` → add a hat `عندما يدخل الوضع [توقّف]` that says «وقفت!» → decide with
 `المسافة إلى الحائط` and `بدّل الوضع إلى`.
+
+### Design rules · قواعد التصميم
+
+The category is meant to stay an instrument of thought, not a shelf of magic
+buttons, so the whole set follows four rules:
+
+1. **Every understanding block has an evidence twin.** «صنّف» answers,
+   «أقرب مثال» and «الفارق بين الأول والثاني» say *why*; «الشعور» answers,
+   «الكلمات المؤثرة» say *which words*. A child must be able to explain the
+   answer to a classmate.
+2. **Every hidden threshold has a visible measure.** The hats keep friendly
+   defaults (a wiggle of 6 %, a face at 35 % score), but the numbers behind them
+   are reporters (`نسبة الحركة`, `حجم اللون`, `المسافة إلى الحائط`), so a child can
+   build their own condition and beat the default.
+3. **No invented numbers.** A percentage is either a measurement (similarity,
+   share of the frame) or it is not offered. `نسبة التأكد` used to multiply
+   dominance by a saturation constant nobody could explain; it is now the plain
+   similarity to the nearest example, and clarity has its own block.
+4. **Nothing generates, nothing decides for the child.** There is no block that
+   writes text, draws a picture or picks a solution. The blocks measure, compare
+   and report; the decision, the labels, the priorities and the script stay with
+   the child. Identity recognition is deliberately absent: a child is not a class.
+
+A useful test before adding any block: *if this block disappeared, what would
+the child do?* If they would build it from other blocks, it is a shortcut — keep
+it. If they would do nothing at all, it is an authority — open it up instead.
 
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
