@@ -22,6 +22,12 @@ import ngArabicInsetIconURL from './ng-arabic/small.svg';
 import ngRobotIconURL from './ng-robot/icon.png';
 import ngRobotInsetIconURL from './ng-robot/small.svg';
 
+import ngFilesIconURL from './ng-files/icon.png';
+import ngFilesInsetIconURL from './ng-files/small.svg';
+
+import ngClipboardIconURL from './ng-clipboard/icon.png';
+import ngClipboardInsetIconURL from './ng-clipboard/small.svg';
+
 import text2speechIconURL from './text2speech/text2speech.png';
 import text2speechInsetIconURL from './text2speech/text2speech-small.svg';
 
@@ -61,7 +67,6 @@ import gdxforConnectionSmallIconURL from './gdxfor/gdxfor-small.svg';
 import twIcon from './tw/tw.svg';
 import customExtensionIcon from './custom/custom.svg';
 import returnIcon from './custom/return.svg';
-import galleryIcon from './gallery/gallery.svg';
 import {APP_NAME} from '../../brand';
 
 export default [
@@ -165,6 +170,48 @@ export default [
                 defaultMessage="مهام بأولويات، المسافة إلى الحائط، يد التحكّم، وميل الجهاز."
                 description="Description for the Ng robot extension"
                 id="ng.extension.robot.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="الملفات"
+                description="Name for the Ng files extension"
+                id="ng.extension.files.name"
+            />
+        ),
+        extensionId: 'ngFiles',
+        iconURL: ngFilesIconURL,
+        insetIconURL: ngFilesInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="احفظ نصًّا في ملف باسمه، واقرأه أو نزّله على جهازك."
+                description="Description for the Ng files extension"
+                id="ng.extension.files.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="الحافظة"
+                description="Name for the Ng clipboard extension"
+                id="ng.extension.clipboard.name"
+            />
+        ),
+        extensionId: 'ngClipboard',
+        iconURL: ngClipboardIconURL,
+        insetIconURL: ngClipboardInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="انسخ نصًّا من مشروعك والصقه في برنامج آخر."
+                description="Description for the Ng clipboard extension"
+                id="ng.extension.clipboard.description"
             />
         ),
         tags: ['tw'],
@@ -499,78 +546,3 @@ export default [
         // Not marked as incompatible with Scratch so that clicking on it doesn't show a prompt
     }
 ];
-
-export const galleryLoading = {
-    name: (
-        <FormattedMessage
-            defaultMessage="{APP_NAME} Extension Gallery"
-            description="Name of extensions.turbowarp.org in extension library"
-            id="tw.extensionGallery.name"
-            values={{
-                APP_NAME
-            }}
-        />
-    ),
-    href: 'https://extensions.turbowarp.org/',
-    extensionId: 'gallery',
-    iconURL: galleryIcon,
-    description: (
-        <FormattedMessage
-            defaultMessage="Loading extension gallery..."
-            description="Appears while loading extension list from the custom extension gallery"
-            id="tw.extensionGallery.loading"
-        />
-    ),
-    tags: ['tw'],
-    featured: true
-};
-
-export const galleryMore = {
-    name: (
-        <FormattedMessage
-            defaultMessage="{APP_NAME} Extension Gallery"
-            description="Name of extensions.turbowarp.org in extension library"
-            id="tw.extensionGallery.name"
-            values={{
-                APP_NAME
-            }}
-        />
-    ),
-    href: 'https://extensions.turbowarp.org/',
-    extensionId: 'gallery',
-    iconURL: galleryIcon,
-    description: (
-        <FormattedMessage
-            defaultMessage="Learn more about extensions at extensions.turbowarp.org."
-            description="Appears after the extension list from the gallery was loaded successfully"
-            id="tw.extensionGallery.more"
-        />
-    ),
-    tags: ['tw'],
-    featured: true
-};
-
-export const galleryError = {
-    name: (
-        <FormattedMessage
-            defaultMessage="{APP_NAME} Extension Gallery"
-            description="Name of extensions.turbowarp.org in extension library"
-            id="tw.extensionGallery.name"
-            values={{
-                APP_NAME
-            }}
-        />
-    ),
-    href: 'https://extensions.turbowarp.org/',
-    extensionId: 'gallery',
-    iconURL: galleryIcon,
-    description: (
-        <FormattedMessage
-            defaultMessage="Error loading extension gallery. Visit extensions.turbowarp.org to find more extensions."
-            description="Appears when an error occurred loading extension list from the custom extension gallery"
-            id="tw.extensionGallery.error"
-        />
-    ),
-    tags: ['tw'],
-    featured: true
-};

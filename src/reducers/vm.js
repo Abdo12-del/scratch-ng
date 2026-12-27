@@ -6,6 +6,8 @@ import NgCameraBlocks from '../lib/extensions/ng-camera';
 import NgVoiceBlocks from '../lib/extensions/ng-voice';
 import NgArabicBlocks from '../lib/extensions/ng-arabic';
 import NgRobotBlocks from '../lib/extensions/ng-robot';
+import NgFilesBlocks from '../lib/extensions/ng-files';
+import NgClipboardBlocks from '../lib/extensions/ng-clipboard';
 
 const SET_VM = 'scratch-gui/vm/SET_VM';
 const defaultVM = new VM();
@@ -18,14 +20,17 @@ defaultVM.attachStorage(storage);
 // «الإضافات» library can add them with no internet and no URL, and a project
 // stores only the id. They are not preloaded — the palette stays as short as
 // the lesson — and each card in the library adds one category: the camera
-// (faces, colours, motion), the model, the microphone, Arabic, the robot. They
-// share one camera and one class list through ng-context.js.
+// (faces, colours, motion), the model, the microphone, Arabic, the robot, the
+// files, the clipboard. The first five share one camera and one class list
+// through ng-context.js; the last two only touch the browser's own storage.
 const NG_CATEGORIES = [
     ['ngAI', NgAiBlocks],
     ['ngCamera', NgCameraBlocks],
     ['ngVoice', NgVoiceBlocks],
     ['ngArabic', NgArabicBlocks],
-    ['ngRobot', NgRobotBlocks]
+    ['ngRobot', NgRobotBlocks],
+    ['ngFiles', NgFilesBlocks],
+    ['ngClipboard', NgClipboardBlocks]
 ];
 for (const [id, extension] of NG_CATEGORIES) {
     defaultVM.extensionManager.addBuiltinExtension(id, extension);
