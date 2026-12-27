@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" width="600" height="372">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00A99D"/>
+      <stop offset="1" stop-color="#006F66"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="372" fill="url(#bg)"/>
+
+  <g>
+    <g stroke="#ffffff" stroke-width="5" opacity="0.85">
+      <path d="M175 130 L300 90 M175 130 L300 186 M175 130 L300 282
+               M175 240 L300 90 M175 240 L300 186 M175 240 L300 282
+               M300 90 L425 186 M300 186 L425 186 M300 282 L425 186"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="175" cy="130" r="24"/><circle cx="175" cy="240" r="24"/>
+      <circle cx="300" cy="90" r="26"/><circle cx="300" cy="186" r="26"/><circle cx="300" cy="282" r="26"/>
+      <circle cx="425" cy="186" r="30" fill="#ffd166"/>
+    </g></g>
+  <g transform="translate(478 250)">
+    <rect width="106" height="106" rx="22" fill="#12232b" opacity="0.92"/>
+    <g transform="translate(53 53) scale(0.42) translate(-53 -53)">
+    <g stroke="#ffffff" stroke-width="5" opacity="0.85">
+      <path d="M175 130 L300 90 M175 130 L300 186 M175 130 L300 282
+               M175 240 L300 90 M175 240 L300 186 M175 240 L300 282
+               M300 90 L425 186 M300 186 L425 186 M300 282 L425 186"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="175" cy="130" r="24"/><circle cx="175" cy="240" r="24"/>
+      <circle cx="300" cy="90" r="26"/><circle cx="300" cy="186" r="26"/><circle cx="300" cy="282" r="26"/>
+      <circle cx="425" cy="186" r="30" fill="#ffd166"/>
+    </g></g>
+  </g>
+</svg>

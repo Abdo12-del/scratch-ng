@@ -61,10 +61,14 @@ units tall at 100 %. Details and regeneration notes are in
 
 ### The Ng block categories · فئات الكتل الخمس
 
-The editor ships **five** Ng categories, 63 blocks in all. They are builtin
-extensions (registered in `src/reducers/vm.js`), so every one of them is always
-in the palette, works with no internet, no account and no model download, and a
-saved project stores only an extension id, never a URL.
+The editor ships **five** Ng extensions, 68 blocks in all, and they live in
+**«الإضافات»** — the same library as القلم والموسيقى وترجمة. Each card adds one
+category, so the palette stays as short as the lesson: a child who is not using
+the camera never sees camera blocks.
+
+They are builtin extensions (registered in `src/reducers/vm.js`), so a card works
+with no internet, no account and no model download, and a saved project stores
+only an extension id, never a URL.
 
 The split is by *sense*, not by technology: one category for everything the
 camera sees (faces, colours, motion), one for the microphone, one for Arabic
@@ -74,7 +78,7 @@ who wants «the camera» has exactly one place to look.
 | Category | Blocks | Code | What it is |
 | --- | --- | --- | --- |
 | الذكاء الاصطناعي | 14 | `ng-ai.js` + `ng-core.js` | a model the class trains with its own examples (text and pictures) |
-| رؤية الكاميرا | 16 | `ng-camera.js` | everything the camera sees: faces, colours, motion |
+| الكاميرا | 21 | `ng-camera.js` | switching it on, and everything it sees: faces, colours, motion |
 | الصوت والكلام | 10 | `ng-voice.js` | the microphone, and words the child teaches by voice |
 | اللغة العربية | 12 | `ng-arabic.js` | the shape of an Arabic sentence, read by rules |
 | الروبوت | 11 | `ng-robot.js` | priorities, walls and the devices a classroom owns |
@@ -116,10 +120,12 @@ The blocks are honest about the difference between *remembering* and
 examples live in memory for the session, exactly like a real classroom model
 that has to be taught again each lesson.
 
-#### رؤية الكاميرا · camera vision (16)
+#### الكاميرا · the camera (21)
 
 | Block | What it does |
 | --- | --- |
+| `شغّل الكاميرا` · `أوقف الكاميرا` · `هل الكاميرا تعمل؟` | the switch, and whether frames are arriving |
+| `أظهر ما ترى الكاميرا` · `أخفِ ما ترى الكاميرا` | the preview behind the stage |
 | `عندما يظهر وجه` / `عندما يختفي الوجه` | hats: once per appearance, once per disappearance |
 | `هل يوجد وجه؟` / `عدد الوجوه` | presence and count |
 | `موضع الوجه [س]` / `حجم الوجه` / `ميل الوجه` | geometry of the biggest face |
@@ -145,11 +151,13 @@ The palette's original `faceSensing` entry has been removed: it was loaded from
 `extensions.turbowarp.org`, so it needed the internet, and it duplicated a
 category that now works offline.
 
-The camera itself belongs to the official **«استشعار الفيديو»** category, which
-is built into the editor: it switches the camera on and off, sets the
-transparency of the preview, and reports motion. These blocks read that same
-stream, and they enable it on the first run — the way the official «الضجيج»
-block opens the microphone by itself. There is only ever one camera.
+This card replaces the palette's official «استشعار الفيديو» entry: the two
+drove the same `ioDevices.video`, so offering both meant two camera categories
+that could fight over one device. Now there is one card, one category and one
+camera, and it does the official block's job too (switch, preview, motion) next
+to what the official one never had: colours and faces. A project saved with the
+old category still loads it — projects are never broken, the palette simply
+stops offering two doors to the same room.
 
 #### الصوت والكلام · voice (10)
 
@@ -255,9 +263,6 @@ is built into the editor and the camera blocks were re-wording it:
 
 | Removed | What already does it |
 | --- | --- |
-| `شغّل الكاميرا` · `أوقف الكاميرا` | `الفيديو على` / `الفيديو أوقف` — استشعار الفيديو (same `ioDevices.video`, so the two used to fight over one camera) |
-| `هل الكاميرا تعمل؟` | `يعمل` — استشعار الفيديو |
-| `أظهر ما ترى الكاميرا` · `أخفِ ما ترى الكاميرا` | `اجعل شفافية الفيديو مساويةً [50]` — استشعار الفيديو |
 | `نسبة الحركة` | `حركة [الكائن]` — استشعار الفيديو |
 | `عندما تبدأ الحركة` | `عندما حركة الفيديو > 10` — استشعار الفيديو |
 | `تشابه [نص] مع [التصنيف]` | `نسبة التأكد` + `صنّف` already give that number |
@@ -265,7 +270,12 @@ is built into the editor and the camera blocks were re-wording it:
 
 `faceSensing` left the palette too: it is loaded from
 `extensions.turbowarp.org`, so it needed the internet, and it duplicated the new
-offline face category.
+offline face blocks.
+
+The five camera switches stayed — but *inside* the one camera card, next to the
+official category's own job. There is a difference between re-wording a block
+that is reachable somewhere else and owning the only door to a device: the first
+is duplication, the second is a category.
 
 What stayed, and why it is not a duplicate:
 

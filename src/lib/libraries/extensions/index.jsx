@@ -7,9 +7,20 @@ import musicInsetIconURL from './music/music-small.svg';
 import penIconURL from './pen/pen.png';
 import penInsetIconURL from './pen/pen-small.svg';
 
-import videoSensingIconURL from './videoSensing/video-sensing.png';
-import videoSensingInsetIconURL from './videoSensing/video-sensing-small.svg';
+import ngCameraIconURL from './ng-camera/icon.svg';
+import ngCameraInsetIconURL from './ng-camera/small.svg';
 
+import ngAiIconURL from './ng-ai/icon.svg';
+import ngAiInsetIconURL from './ng-ai/small.svg';
+
+import ngVoiceIconURL from './ng-voice/icon.svg';
+import ngVoiceInsetIconURL from './ng-voice/small.svg';
+
+import ngArabicIconURL from './ng-arabic/icon.svg';
+import ngArabicInsetIconURL from './ng-arabic/small.svg';
+
+import ngRobotIconURL from './ng-robot/icon.svg';
+import ngRobotInsetIconURL from './ng-robot/small.svg';
 
 import text2speechIconURL from './text2speech/text2speech.png';
 import text2speechInsetIconURL from './text2speech/text2speech-small.svg';
@@ -57,6 +68,111 @@ export default [
     {
         name: (
             <FormattedMessage
+                defaultMessage="الكاميرا"
+                description="Name for the Ng camera extension"
+                id="ng.extension.camera.name"
+            />
+        ),
+        extensionId: 'ngCamera',
+        iconURL: ngCameraIconURL,
+        insetIconURL: ngCameraInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="شغّل الكاميرا واقرأ ما ترى: الوجوه والألوان والحركة."
+                description="Description for the Ng camera extension"
+                id="ng.extension.camera.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="الذكاء الاصطناعي"
+                description="Name for the Ng AI extension"
+                id="ng.extension.ai.name"
+            />
+        ),
+        extensionId: 'ngAI',
+        iconURL: ngAiIconURL,
+        insetIconURL: ngAiInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="درّب الحاسوب بأمثلتك: صنّف النصوص والصور، واعرف لماذا أجاب."
+                description="Description for the Ng AI extension"
+                id="ng.extension.ai.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="الصوت والكلام"
+                description="Name for the Ng voice extension"
+                id="ng.extension.voice.name"
+            />
+        ),
+        extensionId: 'ngVoice',
+        iconURL: ngVoiceIconURL,
+        insetIconURL: ngVoiceInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="درّب كلمة أمر بصوتك، واجعل المشروع يسمعها ويفهمها."
+                description="Description for the Ng voice extension"
+                id="ng.extension.voice.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="اللغة العربية"
+                description="Name for the Ng Arabic extension"
+                id="ng.extension.arabic.name"
+            />
+        ),
+        extensionId: 'ngArabic',
+        iconURL: ngArabicIconURL,
+        insetIconURL: ngArabicInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="نسبة الإيجابية، الكلمات المؤثرة، نوع الجملة، ومعجم صفّك."
+                description="Description for the Ng Arabic extension"
+                id="ng.extension.arabic.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="الروبوت"
+                description="Name for the Ng robot extension"
+                id="ng.extension.robot.name"
+            />
+        ),
+        extensionId: 'ngRobot',
+        iconURL: ngRobotIconURL,
+        insetIconURL: ngRobotInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="مهام بأولويات، المسافة إلى الحائط، يد التحكّم، وميل الجهاز."
+                description="Description for the Ng robot extension"
+                id="ng.extension.robot.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
                 defaultMessage="Music"
                 description="Name for the 'Music' extension"
                 id="gui.extension.music.name"
@@ -91,27 +207,6 @@ export default [
                 defaultMessage="Draw with your sprites."
                 description="Description for the 'Pen' extension"
                 id="gui.extension.pen.description"
-            />
-        ),
-        tags: ['scratch'],
-        featured: true
-    },
-    {
-        name: (
-            <FormattedMessage
-                defaultMessage="Video Sensing"
-                description="Name for the 'Video Sensing' extension"
-                id="gui.extension.videosensing.name"
-            />
-        ),
-        extensionId: 'videoSensing',
-        iconURL: videoSensingIconURL,
-        insetIconURL: videoSensingInsetIconURL,
-        description: (
-            <FormattedMessage
-                defaultMessage="Sense motion with the camera."
-                description="Description for the 'Video Sensing' extension"
-                id="gui.extension.videosensing.description"
             />
         ),
         tags: ['scratch'],

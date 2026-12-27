@@ -1,5 +1,5 @@
 /**
- * «رؤية الكاميرا» — what the camera sees: faces, colours and motion.
+ * «الكاميرا» — the one camera category: switching it on, and everything it sees.
  *
  * This is the half of camera work that machine learning is not needed for: one
  * HSV pass sorts every pixel into nine colours a child can name, and frame
@@ -21,11 +21,37 @@ class NgCameraBlocks extends NgCore {
     getInfo () {
         return {
             id: 'ngCamera',
-            name: 'رؤية الكاميرا',
+            name: 'الكاميرا',
             color1: '#2E86C1',
             color2: '#2471A3',
             color3: '#1B4F72',
             blocks: [
+                {
+                    opcode: 'cameraOn',
+                    blockType: BlockType.COMMAND,
+                    text: 'شغّل الكاميرا'
+                },
+                {
+                    opcode: 'cameraOff',
+                    blockType: BlockType.COMMAND,
+                    text: 'أوقف الكاميرا'
+                },
+                {
+                    opcode: 'cameraIsOn',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل الكاميرا تعمل؟'
+                },
+                {
+                    opcode: 'showCamera',
+                    blockType: BlockType.COMMAND,
+                    text: 'أظهر ما ترى الكاميرا'
+                },
+                {
+                    opcode: 'hideCamera',
+                    blockType: BlockType.COMMAND,
+                    text: 'أخفِ ما ترى الكاميرا'
+                },
+                '---',
                 {
                     opcode: 'whenFaceAppears',
                     blockType: BlockType.HAT,
@@ -249,6 +275,42 @@ class NgCameraBlocks extends NgCore {
     whenColorAppears (args) {
         return this.vision.colorInfo(args.COLOR).size >= NgVision.COLOR_MIN_SIZE;
     }
+    /**
+     * Ask for the camera; the browser may prompt for permission here.
+     * @returns {void}
+     */
+    cameraOn () {
+        this.vision.start();
+    }
+
+    /**
+     * @returns {void}
+     */
+    cameraOff () {
+        this.vision.stop();
+    }
+
+    /**
+     * @returns {boolean} whether frames are arriving right now
+     */
+    cameraIsOn () {
+        return this.vision.isOn();
+    }
+
+    /**
+     * @returns {void}
+     */
+    showCamera () {
+        this.vision.setPreviewVisible(true);
+    }
+
+    /**
+     * @returns {void}
+     */
+    hideCamera () {
+        this.vision.setPreviewVisible(false);
+    }
+
     /**
      * @returns {boolean} whether at least one face is in front of the camera
      */

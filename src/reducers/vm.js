@@ -14,11 +14,12 @@ defaultVM.setCompatibilityMode(true);
 defaultVM.runtime.cloudOptions.limit = MAXIMUM_CLOUD_VARIABLES;
 defaultVM.attachStorage(storage);
 
-// The academy's blocks are part of the editor itself: registered as builtins so
-// every category is always in the palette, works offline, and projects never
-// store a URL for them. Each category is one file and one job — the model, the
-// camera's colours and motion, faces, the microphone, Arabic and the robot —
-// and they share one camera and one class list through ng-context.js.
+// The academy's blocks ship with the editor: registered as builtins so the
+// «الإضافات» library can add them with no internet and no URL, and a project
+// stores only the id. They are not preloaded — the palette stays as short as
+// the lesson — and each card in the library adds one category: the camera
+// (faces, colours, motion), the model, the microphone, Arabic, the robot. They
+// share one camera and one class list through ng-context.js.
 const NG_CATEGORIES = [
     ['ngAI', NgAiBlocks],
     ['ngCamera', NgCameraBlocks],
@@ -28,7 +29,6 @@ const NG_CATEGORIES = [
 ];
 for (const [id, extension] of NG_CATEGORIES) {
     defaultVM.extensionManager.addBuiltinExtension(id, extension);
-    defaultVM.extensionManager.loadExtensionIdSync(id);
 }
 const initialState = defaultVM;
 
