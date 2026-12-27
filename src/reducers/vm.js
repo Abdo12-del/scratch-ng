@@ -1,7 +1,11 @@
 import VM from 'scratch-vm';
 import storage from '../lib/storage';
 import {MAXIMUM_CLOUD_VARIABLES} from '../lib/tw-cloud-limits';
-import NgAiExtension from '../lib/extensions/ng-ai';
+import NgAiBlocks from '../lib/extensions/ng-ai';
+import NgCameraBlocks from '../lib/extensions/ng-camera';
+import NgVoiceBlocks from '../lib/extensions/ng-voice';
+import NgArabicBlocks from '../lib/extensions/ng-arabic';
+import NgRobotBlocks from '../lib/extensions/ng-robot';
 
 const SET_VM = 'scratch-gui/vm/SET_VM';
 const defaultVM = new VM();
@@ -10,11 +14,22 @@ defaultVM.setCompatibilityMode(true);
 defaultVM.runtime.cloudOptions.limit = MAXIMUM_CLOUD_VARIABLES;
 defaultVM.attachStorage(storage);
 
-// The academy's AI blocks («الذكاء الاصطناعي») are part of the editor itself:
-// registered as a builtin so the category is always in the palette, works
-// offline, and projects never store a URL for it.
-defaultVM.extensionManager.addBuiltinExtension('ngAI', NgAiExtension);
-defaultVM.extensionManager.loadExtensionIdSync('ngAI');
+// The academy's blocks ship with the editor: registered as builtins so the
+// «الإضافات» library can add them with no internet and no URL, and a project
+// stores only the id. They are not preloaded — the palette stays as short as
+// the lesson — and each card in the library adds one category: the camera
+// (faces, colours, motion), the model, the microphone, Arabic, the robot. They
+// share one camera and one class list through ng-context.js.
+const NG_CATEGORIES = [
+    ['ngAI', NgAiBlocks],
+    ['ngCamera', NgCameraBlocks],
+    ['ngVoice', NgVoiceBlocks],
+    ['ngArabic', NgArabicBlocks],
+    ['ngRobot', NgRobotBlocks]
+];
+for (const [id, extension] of NG_CATEGORIES) {
+    defaultVM.extensionManager.addBuiltinExtension(id, extension);
+}
 const initialState = defaultVM;
 
 const reducer = function (state, action) {

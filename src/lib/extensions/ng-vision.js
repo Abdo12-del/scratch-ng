@@ -158,6 +158,17 @@ class NgVision {
     }
 
     /**
+     * Ask for the camera if it is not already delivering frames. Every sensing
+     * block goes through here, so one camera is opened once and shared by the
+     * colour, motion, face and picture-classification blocks.
+     * @returns {void}
+     */
+    ensureOn () {
+        if (this.isOn() || this.enablePromise) return;
+        this.start();
+    }
+
+    /**
      * Release the camera right away.
      * @returns {void}
      */
@@ -195,6 +206,11 @@ class NgVision {
 
         const video = this.video;
         if (!this.isOn()) {
+            // Nobody has to switch the camera on first: the block that needs
+            // pixels asks for them, like the official «الضجيج» opens the
+            // microphone by itself. The official «استشعار الفيديو» category
+            // still owns the on/off and the transparency of that same stream.
+            this.ensureOn();
             this.motion = 0;
             this.colors.clear();
             return;
