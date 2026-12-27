@@ -59,240 +59,155 @@ stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stag
 units tall at 100 %. Details and regeneration notes are in
 [`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
-### AI blocks · الذكاء الاصطناعي
+### The Ng block categories · فئات الكتل الست
 
-The palette has a tenth category, «الذكاء الاصطناعي», for classroom machine
-learning: the student gives examples and the editor works out the rule. It is a
-builtin extension (`src/lib/extensions/ng-ai.js`, registered in
-`src/reducers/vm.js`), so it is always in the palette, it needs no internet, no
-account and no model download, and a saved project stores only the extension id
-(`"extensions": ["ngAI"]`), never a URL.
+The editor ships **six** Ng categories, 63 blocks in all. They are builtin
+extensions (registered in `src/reducers/vm.js`), so every one of them is always
+in the palette, works with no internet, no account and no model download, and a
+saved project stores only an extension id, never a URL.
 
-![The AI category in the palette](docs/ng-ai-blocks.png)
+The split is by *sense*, not by technology: one category for the camera's
+colours and motion, one for faces, one for the microphone, one for Arabic text,
+one for the robot, and one for the model that learns from examples. A child who
+wants «the camera» has exactly one place to look.
+
+| Category | Blocks | Code | What it is |
+| --- | --- | --- | --- |
+| الذكاء الاصطناعي | 14 | `ng-ai.js` + `ng-core.js` | a model the class trains with its own examples (text and pictures) |
+| رؤية الكاميرا | 8 | `ng-camera.js` | colours and motion read from the camera, no model |
+| استشعار الوجوه | 8 | `ng-faces.js` | where faces are, how big, how tilted — never who |
+| الصوت والكلام | 10 | `ng-voice.js` | the microphone, and words the child teaches by voice |
+| اللغة العربية | 12 | `ng-arabic.js` | the shape of an Arabic sentence, read by rules |
+| الروبوت | 11 | `ng-robot.js` | priorities, walls and the devices a classroom owns |
+
+They share one context (`ng-context.js`): one camera, one microphone, one class
+list per VM. Two categories can never open the camera twice or disagree about
+what it sees, and «درّب على» (text) and «التقط مثالًا» (pictures) feed the same
+classifier.
+
+#### الذكاء الاصطناعي · the model (14)
 
 | Block | What it does |
 | --- | --- |
-| `عندما يُصنَّف [نص] كـ [تصنيف]` | hat: runs its script when `[نص]` starts being classified as that class |
+| `عندما يُصنَّف [نص] كـ [تصنيف]` | hat: runs its script when that text starts being classified as that class |
 | `أضف تصنيفًا [اسم]` | declares a class («مهذب», «فاكهة», …) |
 | `درّب على [نص] في التصنيف [اسم]` | adds one training example (creates the class if needed) |
 | `صنّف [نص]` | reports the closest class name, or empty when nothing is trained |
-| `نسبة التأكد من [نص]` | reports 0–100: how similar the text is to the closest example the child gave — one number, explainable |
-| `أقرب مثال إلى [نص]` | the example itself (in the child's own words) that the answer came from |
-| `الفارق بين الأول والثاني في [نص]` | 0–100: how clear the decision was; a small number means two classes are fighting |
-| `عدد الأمثلة في التصنيف [اسم]` | reports how many examples that class has |
-| `دقة التصنيف على أمثلتي` | 0–100: how many of the child's own examples come back to their own class — 100 here means «it memorised», which is the first step of the memorising-vs-understanding lesson |
-| `امسح كل التدريب` | forgets everything, ready for a new experiment |
+| `نسبة التأكد من [نص]` | 0–100: how similar the text is to the closest example the child gave |
+| `أقرب مثال إلى [نص]` | the example itself, in the child's own words, that the answer came from |
+| `الفارق بين الأول والثاني في [نص]` | 0–100: how clearly the first class beat the second |
+| `دقة التصنيف على أمثلتي` | leave-one-out accuracy over the child's own examples — «هل حفظتَ أم فهمتَ؟» |
+| `عدد الأمثلة في التصنيف [اسم]` | how much data that class holds (text + pictures) |
+| `امسح كل التدريب` | forgets everything, so the class can start over |
+| `التقط مثالًا للتصنيف [اسم]` | keeps the current camera picture as an example of that class |
+| `صنّف الصورة الآن` | classifies the current camera picture |
+| `نسبة تأكد الصورة` | 0–100 for that picture |
+| `عندما تتعرّف الكاميرا على [تصنيف]` | hat: runs when the picture is that class right now |
 
-Under the hood it is a small k-nearest-neighbours classifier in plain
-JavaScript: Arabic text is normalized first (no tashkeel, no tatweel, one shape
-of alef/ya/ta-marbuta, no punctuation), then compared as whole words plus
-three-letter fragments, so «كتاب» and «الكتاب» help each other. Everything stays
-in the browser tab; nothing is uploaded anywhere.
+How it understands without a model: every sentence is put in one shape (no
+tashkeel, one alef/ya/ta-marbuta, no punctuation), then turned into features —
+whole words weighted 2, three-letter fragments weighted 0.5 — and compared with
+every example by cosine similarity. The class with the highest total wins.
+Pictures go through the same vote, using a 4×4 colour-histogram fingerprint of
+the frame instead of words.
 
-Because training lives in memory, a project teaches itself each time it runs:
-the training script («امسح كل التدريب» → loop of «اسأل وانتظر» + «درّب على») is
-part of the project, and the model is rebuilt from it. `نسبة التأكد` is the similarity to the nearest example, so it can be read
-literally: near 100 means «this is almost one of my sentences», single digits
-mean «nothing I taught looks like this» — which is exactly the lesson about data
-quality the category is meant to teach.
+The blocks are honest about the difference between *remembering* and
+*understanding*: `نسبة التأكد` is the similarity to the nearest example, `دقة
+التصنيف` says how well the model reproduces the child's own labels, and the
+examples live in memory for the session, exactly like a real classroom model
+that has to be taught again each lesson.
 
-### Camera · الكاميرا
-
-The same category has a camera half (`src/lib/extensions/ng-vision.js`), so a
-project sees, follows and recognises what is in front of the webcam. It uses the
-editor's own camera stream (`runtime.ioDevices.video`), which means one camera,
-the usual preview behind the stage, and no second permission prompt.
-
-![The camera blocks in the palette](docs/ng-ai-camera-blocks.png)
-
-| Group | Blocks |
-| --- | --- |
-| الكاميرا | `شغّل الكاميرا` · `أوقف الكاميرا` · `هل الكاميرا تعمل؟` · `أظهر ما ترى الكاميرا` · `أخفِ ما ترى الكاميرا` |
-| الحركة | `عندما تبدأ الحركة` (قبعة) · `عندما تتوقف الحركة` (قبعة) · `نسبة الحركة` · `موضع الحركة [س/ص]` · `اتبع الحركة` |
-| الألوان | `عندما يظهر اللون [أحمر]` (قبعة) · `هل يظهر اللون [أحمر]؟` · `حجم اللون [أحمر]` · `موضع اللون [أحمر] [س/ص]` · `اتبع اللون [أحمر]` |
-| التعلّم من الصور | `عندما تتعرّف الكاميرا على [قلم]` (قبعة) · `التقط مثالًا للتصنيف [قلم]` · `صنّف الصورة الآن` · `نسبة تأكد الصورة` |
-| الوجوه | `عندما يظهر وجه` (قبعة) · `عندما يختفي الوجه` (قبعة) · `هل يوجد وجه؟` · `عدد الوجوه` · `موضع الوجه [س/ص]` · `حجم الوجه` · `ميل الوجه` · `اتبع الوجه` |
-
-How it works, and why it is cheap enough for a classroom laptop:
-
-- the frame is read at **96×72** about **14 times a second**, in the same tab;
-- **motion** is frame differencing: a percentage plus the centre of the moving
-  area, which is what `اتبع الحركة` uses (`اتبع اللون` uses the centre of that
-  colour);
-- **colour** is one HSV pass that sorts every pixel into the nine colours a
-  child can name, with a size and a centre for each;
-- **picture training** reuses the very same k-nearest-neighbours classifier as
-  the text blocks: the frame becomes a 4×4 grid of colour shares, so
-  «قلم أحمر» and «قلم أزرق» land in different classes without any model file.
-
-![The face blocks, with the camera preview behind the stage](docs/ng-ai-face-blocks.png)
-
-Face detection is the one place that needs a model: the tiny BlazeFace-style
-detector (190 KB) and the 76 KB landmark model ship in `static/vision/`, and the
-1.3 MB library (`@vladmandic/face-api`, tfjs included) is a **separate webpack
-chunk** that is only fetched the first time a project uses a face block — so a
-project that never looks at faces stays as light as before. It reports presence,
-count, position, size and head tilt; it has no recognition model and stores no
-descriptor, so it cannot tell *who* is in front of the camera. Detection runs
-~8 times a second and the blocks read the last result, so they never block the
-project.
-
-Privacy, by construction: nothing is uploaded, no frame is ever stored — only
-the last down-scaled frame lives in memory and it is overwritten in place. The
-camera is only opened by `شغّل الكاميرا` (the browser asks the child first) and
-`أوقف الكاميرا` releases it immediately. Face **identity** recognition is
-deliberately not offered. 80-class object detection (COCO-SSD) is still
-to come: its weights are not shipped inside any npm package, so they have to be
-fetched once on a machine with internet access and then committed under
-`static/vision/`.
-
-### Voice · الصوت
-
-The category also hears. A child trains it on their own words — in Arabic, in
-dialect, in any language — and the sprite reacts to what they say
-(`src/lib/extensions/ng-sound.js`).
-
-![The voice blocks in the palette](docs/ng-ai-sound-blocks.png)
-
-| Group | Blocks |
-| --- | --- |
-| الميكروفون | `شغّل الميكروفون` · `أوقف الميكروفون` · `هل الميكروفون يعمل؟` |
-| الأوامر | `عندما أسمع [كلمة]` (قبعة) · `درّب على كلمة [كلمة]` · `اسمع كلمة الآن` · `آخر كلمة سمعتها` · `نسبة تأكد الكلمة` · `عدد أمثلة الكلمة [كلمة]` · `امسح كل الكلمات` |
-
-The dropdown of `عندما أسمع` is filled from the words the child trained: train
-«افتح», and «افتح» is there the next time the menu opens.
-
-How it hears, and why it fits a classroom:
-
-- the microphone is opened with `getUserMedia` and read through an
-  `AnalyserNode` (`fftSize` 1024, one frame every 25 ms) — the same tab, no
-  service, no model file, no download;
-- a frame becomes **8 log-spaced band energies** (120 Hz – 5.5 kHz), and a word
-  becomes a **22-number fingerprint**: the average spectral shape, its variation
-  over the word, and a six-point loudness contour. Loudness is subtracted, so a
-  quiet «ارقص» and a loud one match the same example;
-- the fingerprint is compared with the child's examples by cosine similarity and
-  needs a clear winner; `نسبة تأكد الكلمة` shows how clear. Two or three
-  recordings per word are enough;
-- each `درّب على كلمة` and `اسمع كلمة الآن` records **1.8 s**, keeps the loud
-  part, and closes the microphone when it is done. Recording starts the mic
-  itself, so a one-block project works: `شغّل الميكروفون` then `عندما أسمع
-  [افتح]` → move.
-
-Why not speech-to-text? The browser's own recognisers are cloud services: the
-child's voice leaves the device, they need internet, and Firefox has none —
-which rules them out for a classroom that must work offline. An on-device model
-large enough to transcribe Arabic (Whisper `tiny`, 8-bit) is 39 MB, too heavy to
-fetch on a school laptop for a five-minute lesson, and its Arabic is still weak
-compared to a word the child taught the class themselves. Command recognition by
-example needs no model, works in dialect, and is the honest version of «recognise
-my voice». Full speech-to-text can be added later as an opt-in path; the standard
-`انطق` block also needs the Scratch cloud, so offline text-to-speech is on the
-same list.
-
-Privacy, by construction: the microphone is opened only by `شغّل الميكروفون` (or
-by the listen/train block itself, which the script asked for; the browser shows
-its own recording indicator), `أوقف الميكروفون` releases it immediately, and no
-audio is ever stored — the 25 ms frame is turned into a fingerprint and dropped,
-so what is kept in memory is 22 numbers per example and nothing else. Words are
-forgotten by `امسح كل الكلمات` and when the page closes. There is no speaker
-recognition: the blocks never ask *who* is talking.
-
-### Language · اللغة
-
-The third half of the category reads Arabic (`src/lib/extensions/ng-language.js`):
-feelings, words, sentence type, numbers. It needs no example and no model — the
-child writes a sentence and the blocks answer.
-
-![The language blocks in the palette](docs/ng-ai-language-blocks.png)
+#### رؤية الكاميرا · camera vision (8)
 
 | Block | What it does |
 | --- | --- |
-| `الشعور في [نص]` | reports فرح / حزن / غضب / خوف / محايد |
-| `نسبة الإيجابية في [نص]` | 0–100, neutrality is 50 — compare it with the official `> 50` / `< 50` blocks instead of a dedicated boolean |
-| `عدد كلمات [نص]` | words, with tashkeel and punctuation ignored (letters have the official `طول [نص]`) |
-| `الكلمة رقم [n] في [نص]` | that word, or empty when the sentence is shorter |
-| `أهم كلمة في [نص]` | the most repeated meaningful word («في», «من», «هو» are skipped) |
-| `نوع الجملة [نص]` | سؤال / أمر / خبر |
-| — (not offered) | «does the text contain…» is the official `[نص] تحتوي [نص]؟` in Operators |
-| `الرقم في [نص]` | the first number, Arabic-Indic digits included (`٣` → `3`) |
-| `[نص] بدون تشكيل` | «الْكِتَابُ» → «الكتاب» — for comparing two sentences |
-| `أصل الكلمة [كلمة]` | «الكتاب» → «كتاب», «يكتبون» → «يكتب» (a classroom rule, not a grammar engine) |
-| `الكلمات المؤثرة في [نص]` | the words the judgement actually used, each with its sign (`+مبسوط`, `−تعبان`) |
-| `أضف كلمة [كلمة] إلى المعجم [إيجابي]` | the class extends the lexicon with its own dialect words, and the effect is immediate |
-| `عدد كلماتي في المعجم` · `امسح كلماتي` | what the class added, and how to start over |
+| `عندما يظهر اللون [أحمر]` | hat: runs once when that colour enters the frame |
+| `هل يظهر اللون [أحمر]؟` | whether the colour is on screen right now |
+| `حجم اللون [أحمر]` / `موضع اللون [أحمر] [س]` | how much of the frame it fills, and where its centre is |
+| `اتبع اللون [أحمر]` | moves the sprite to the colour's centre |
+| `عندما تتوقف الحركة` | hat: runs once when the frame stops changing |
+| `موضع الحركة [س]` / `اتبع الحركة` | where the movement is, and a sprite that follows it |
 
-How it understands without a model: every word is first put in one shape (no
-tashkeel, one alef, one ya, ta-marbuta as ha, Arabic digits as Latin), then
-compared with a hand-written lexicon of about 300 words — positive, negative and
-four feelings — that includes classroom dialect («مبسوط», «زعلان», «مليح»,
-«خايب», «متغشش»). A negation within two words flips the meaning, so «مش مبسوط»
-counts as negative and «مش فرحان» as sadness. Sentence type comes from the
-question mark, the question words a child uses, and the classroom command verbs.
-Everything runs in the tab in microseconds: no network, no model file, nothing
-sent anywhere.
+One HSV pass sorts every pixel into the nine colours a child can name; frame
+differencing says how much moved and where. No model, no network, one small
+frame that is overwritten on every analysis.
 
-The lexicon is **not fixed**: `أضف كلمة` grows it at runtime, so a class can add
-«قرمش», «مليح», «متغشش» — words of their own street — and watch «الشعور» change in
-the same run. `الكلمات المؤثرة` then shows *which* word decided, the same window
-the classifier has. This turns the sentiment block from a verdict into a rival:
-*can your class beat the built-in lexicon?*
+The camera itself belongs to the official **«استشعار الفيديو»** category, which
+is built into the editor: it switches the camera on and off, sets the
+transparency of the preview, and reports motion. These blocks read that same
+stream, and they enable it on the first run — the way the official «الضجيج»
+block opens the microphone by itself. There is only ever one camera.
 
-Honest limits, worth a lesson of their own: it reads short, direct sentences
-well; it does not understand sarcasm («يا سلام، يوم جميل!»), and a word that is
-not in the lexicon simply does not count — which is the same lesson the text
-classifier teaches about data: give examples, or write words the computer knows.
+#### استشعار الوجوه · faces (8)
 
-### Robot · الروبوت
-
-The last group turns a sprite into a robot: it has a task list with priorities,
-it knows how far the walls are, and it obeys the devices the classroom already
-owns (`src/lib/extensions/ng-robot.js`). State and events stay with the official
-Variables and Events blocks.
-
-![The robot blocks in the palette](docs/ng-ai-robot-blocks.png)
-
-| Group | Blocks |
+| Block | What it does |
 | --- | --- |
-| المهام | `أضف مهمة [توقّف] بأولوية [5]` · `المهمة الأهم` · `نفّذ المهمة الأهم` · `امسح المهام` |
-| التحكّم الذكي | `المسافة إلى الحائط [يمين]` · `حافظ على مسافة [100] من [مؤشر الفأرة]` |
-| الأجهزة | `هل يد التحكّم موصولة؟` · `مقدار عصا اليد [س]` · `هل زر اليد [A] مضغوط؟` · `ميل الجهاز [س]` · `اهتزّ الجهاز [200] مللي ثانية` |
+| `عندما يظهر وجه` / `عندما يختفي الوجه` | hats: once per appearance, once per disappearance |
+| `هل يوجد وجه؟` / `عدد الوجوه` | presence and count |
+| `موضع الوجه [س]` / `حجم الوجه` / `ميل الوجه` | geometry of the biggest face |
+| `اتبع الوجه` | moves the sprite to the face's centre |
 
-How a real robot thinks, and how these blocks say it:
+The detector is the tiny BlazeFace-style model that ships with the editor
+(190 KB detector + 76 KB landmarks in `static/vision/`, the 1.3 MB library is
+downloaded as a separate chunk the first time a face block runs), so face
+sensing works in a classroom with no internet. There is no recognition model and
+no stored descriptor: the blocks report *where*, never *who*.
 
-- **a mode is a variable**, and this category does not reinvent it: the child
-  uses «اجعل [وضع] مساويًا [بحث]» for the state, «بثّ» + «عندما أتلقى» for the
-  behaviour change, and the official blocks keep teaching what they always
-  taught;
-- **a priority list decides**. Tasks are kept sorted by priority, ties run in the
-  order they were added, and `نفّذ المهمة الأهم` returns the winner and removes
-  it — that is how a robot picks «توقّف» over «تقدّم» when the wall is close;
-- **the stage is the world**. `المسافة إلى الحائط` is measured from the sprite to
-  the edge of the stage (it follows any stage size) and is the missing half of
-  the official «ارتد إذا كنت عند الحافة»: one reports *how close the wall is*,
-  the other *bounces*. `حافظ على مسافة` approaches or retreats six units per
-  call to hold the wanted gap, facing its target while it moves;
-- **devices**: the gamepad uses the standard mapping (left stick → -100…100 with
-  a 0.15 dead zone, buttons A/B/X/Y/L1/R1/start), the phone or tablet tilt comes
-  from the `deviceorientation` sensor (γ → س, β − 45° → ص, both -100…100), and
-  `اهتزّ الجهاز` uses `navigator.vibrate`. All three are optional: on a desktop
-  with no pad and no sensor the blocks report 0 and false instead of failing.
+The palette's original `faceSensing` entry has been removed: it was loaded from
+`extensions.turbowarp.org`, so it needed the internet, and it duplicated a
+category that now works offline.
 
-Honest limits: this is the *brain* of the robot, not a driver for Arduino or
-micro:bit boards — those need Web Serial or Web Bluetooth plus a different
-driver per board, and they would break the offline, one-file project promise.
-The devices here are the ones in a real classroom: a USB gamepad, a tablet's
-tilt, a phone's vibration. A physical robot can still be driven later by sending
-the mode and the decision through a variable.
+#### الصوت والكلام · voice (10)
 
-A five-minute lesson: `شغّل` a forever loop → `حافظ على مسافة [100] من [مؤشر
-الفأرة]` → decide with `المسافة إلى الحائط` and the official `> 60` block → set
-the variable «وضع» and broadcast it, so «عندما أتلقى [توقّف]» runs exactly once.
+| Block | What it does |
+| --- | --- |
+| `شغّل الميكروفون` / `أوقف الميكروفون` / `هل الميكروفون يعمل؟` | an explicit switch — the privacy control the official «الضجيج» block does not give |
+| `درّب على كلمة [افتح]` | learns one command word from the child's own voice |
+| `اسمع كلمة الآن` / `آخر كلمة سمعتها` / `نسبة تأكد الكلمة` | one listening pass, its answer, its 0–100 confidence |
+| `عندما أسمع [افتح]` | hat: runs when that learned word is heard |
+| `عدد أمثلة الكلمة [افتح]` / `امسح كل الكلمات` | how many examples that word has / forget every word |
+
+Why not speech-to-text? Every browser speech service is either in the cloud
+(the child's voice leaves the device, and it does not work offline) or needs a
+model of tens of megabytes. A command word can be learned instead: record an
+example or two, keep a 22-number spectral fingerprint, and compare everything
+heard afterwards with those examples. It works offline, in any dialect, with no
+ready-made model, and the raw audio is never kept.
+
+#### اللغة العربية · Arabic (12)
+
+| Block | What it does |
+| --- | --- |
+| `نسبة الإيجابية في [نص]` | 0–100, with 50 as neutral |
+| `الكلمات المؤثرة في [نص]` | the words the judgement came from, signed `+كلمة` / `−كلمة` |
+| `أضف كلمة [كلمة] إلى المعجم [إيجابي]` · `عدد كلماتي في المعجم` · `امسح كلماتي` | the class lexicon: dialect words the children add themselves |
+| `عدد كلمات [نص]` · `الكلمة رقم [n] في [نص]` · `أهم كلمة في [نص]` | the words of a sentence, and the most repeated one |
+| `نوع الجملة [نص]` | سؤال / أمر / خبر |
+| `الرقم في [نص]` | the first number, western or Arabic-Indic digits |
+| `بدون تشكيل [نص]` · `أصل الكلمة [كلمة]` | the bare letters of a word, and its three-letter root |
+
+All of it is Arabic-aware rule work, so it answers instantly and can be
+explained word by word. Negation is honoured («مش فرحان» is not happy), and the
+class lexicon is what makes the feeling detector usable in the local dialect.
+
+#### الروبوت · robot (11)
+
+| Block | What it does |
+| --- | --- |
+| `أضف مهمة [توقّف] بأولوية [5]` · `المهمة الأهم` · `نفّذ المهمة الأهم` · `امسح المهام` | a priority queue: the winner is returned and removed |
+| `المسافة إلى الحائط [يمين]` | distance from the sprite to the stage edge (any stage size) |
+| `حافظ على مسافة [100] من [مؤشر الفأرة]` | approaches or retreats to hold that gap, facing the target |
+| `هل يد التحكّم موصولة؟` · `مقدار عصا اليد [س]` · `هل زر اليد [A] مضغوط؟` | the standard gamepad mapping |
+| `ميل الجهاز [س]` · `اهتزّ الجهاز [200] مللي ثانية` | a phone's or tablet's tilt and its vibration motor |
+
+State and events stay with the official blocks: «اجعل [وضع] مساويًا» for the
+mode, «بثّ» + «عندما أتلقى» for the behaviour change, «ارتد إذا كنت عند الحافة»
+for bouncing. This category adds only what the palette does not have.
 
 ### Design rules · قواعد التصميم
 
-The category is meant to stay an instrument of thought, not a shelf of magic
-buttons, so the whole set follows five rules:
+The categories are meant to stay an instrument of thought, not a shelf of magic
+buttons, so the whole set follows six rules:
 
 1. **Every understanding block has an evidence twin.** «صنّف» answers,
    «أقرب مثال» and «الفارق بين الأول والثاني» say *why*; «نسبة الإيجابية»
@@ -313,6 +228,10 @@ buttons, so the whole set follows five rules:
 5. **Nothing the official palette already does.** A new block must add a
    capability; if an official block does the job, the project links to it instead
    of re-wording it (see the audit below).
+6. **One sense, one category, one device.** Colours, motion, faces, the
+   microphone, Arabic and the robot each have a single home, and the camera and
+   the microphone are opened once and shared (`ng-context.js`). Two categories
+   that can disagree about the same sensor are a bug, not a feature.
 
 A useful test before adding any block: *if this block disappeared, what would
 the child do?* If they would build it from other blocks, it is a shortcut — keep
@@ -320,8 +239,11 @@ it. If they would do nothing at all, it is an authority — open it up instead.
 
 #### The audit: what was removed, and what stayed
 
-A block earns its place only if the official palette cannot already do the job.
-Seven blocks failed that test and are gone:
+A block earns its place only if the official palette — **and the extension
+gallery that ships with this editor** — cannot already do the job.
+
+**First audit: the official palette.** Seven blocks failed that test and are
+gone:
 
 | Removed | The official block that already does it |
 | --- | --- |
@@ -333,6 +255,24 @@ Seven blocks failed that test and are gone:
 | `عندما يدخل الوضع [وضع]` | `بثّ` + `عندما أتلقى [وضع]` — Events |
 | `تجنّب الحواف` | `ارتد إذا كنت عند الحافة` — Motion, together with `المسافة إلى الحائط` |
 
+**Second audit: the extension gallery and the category itself.** Nine more
+blocks failed once the *gallery* was part of the comparison — «استشعار الفيديو»
+is built into the editor and the camera blocks were re-wording it:
+
+| Removed | What already does it |
+| --- | --- |
+| `شغّل الكاميرا` · `أوقف الكاميرا` | `الفيديو على` / `الفيديو أوقف` — استشعار الفيديو (same `ioDevices.video`, so the two used to fight over one camera) |
+| `هل الكاميرا تعمل؟` | `يعمل` — استشعار الفيديو |
+| `أظهر ما ترى الكاميرا` · `أخفِ ما ترى الكاميرا` | `اجعل شفافية الفيديو مساويةً [50]` — استشعار الفيديو |
+| `نسبة الحركة` | `حركة [الكائن]` — استشعار الفيديو |
+| `عندما تبدأ الحركة` | `عندما حركة الفيديو > 10` — استشعار الفيديو |
+| `تشابه [نص] مع [التصنيف]` | `نسبة التأكد` + `صنّف` already give that number |
+| `الشعور في [نص]` | `نسبة الإيجابية` + `الكلمات المؤثرة` — two sentiment engines that could disagree are worse than one that explains itself |
+
+`faceSensing` left the palette too: it is loaded from
+`extensions.turbowarp.org`, so it needed the internet, and it duplicated the new
+offline face category.
+
 What stayed, and why it is not a duplicate:
 
 | Block | Closest official block | Why it is still a new capability |
@@ -342,7 +282,9 @@ What stayed, and why it is not a duplicate:
 | `حافظ على مسافة [n] من [كائن]` | `اتجه نحو …` + `تحرك` | it also retreats when the target is too close: sign logic plus a dead band, which two blocks cannot express |
 | `أضف مهمة … بأولوية` · `المهمة الأهم` · `نفّذ …` | lists | the priority stays with each task; no list operation sorts by a second value |
 | `ميل الجهاز` · `عصا اليد` · `زر اليد` · `اهتزّ الجهاز` | keyboard and mouse sensing | the palette has no tilt sensor, no gamepad and no vibration |
-| the whole AI, voice and language half | — | nothing official trains a model, listens for a trained word, reads a feeling or counts the words of a sentence |
+| `رؤية الكاميرا` (colours, colour position, motion position) | `حركة [الكائن]` | the official category has no colour sensing and no position |
+| `استشعار الوجوه` | `faceSensing` (gallery) | that one needs a CDN; ours runs from files that ship with the editor |
+| the model, the voice and the Arabic half | — | nothing official trains a model, listens for a trained word, reads a feeling or counts the words of a sentence |
 
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the

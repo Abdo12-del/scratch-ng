@@ -105,18 +105,6 @@ const NEGATIONS = new Set([
     'ماكانش', 'ماكان', 'ماشي', 'لايوجد', 'not', 'no', 'never', 'dont'
 ]);
 
-// أسماء المشاعر التي نعرضها للطفل، ولكل منها كلماتها.
-const EMOTIONS = [
-    {name: 'فرح', words: ['سعيد', 'سعيده', 'فرح', 'فرحان', 'فرحانه', 'مبسوط', 'مبسوطه', 'مسرور', 'مرتاح',
-        'سعاده', 'ضحك', 'نضحك', 'مرح', 'احب', 'حبيت', 'فزت', 'فوز', 'نجحت', 'رائع', 'ممتاز', 'شكرا', 'happy', 'love']},
-    {name: 'حزن', words: ['حزين', 'حزينه', 'حزن', 'زعلان', 'زعلانه', 'زعل', 'ابكي', 'تبكي', 'بكاء', 'دموع',
-        'وحيد', 'وحيده', 'كئيب', 'ياس', 'احباط', 'فقدت', 'رحل', 'مات', 'sad', 'cry']},
-    {name: 'غضب', words: ['غاضب', 'غاضبه', 'غضب', 'عصبي', 'زعاف', 'زعفان', 'متغشش', 'صراخ', 'يصرخ', 'ضرب',
-        'ظلم', 'كره', 'اكره', 'نكد', 'مزعج', 'نرفزني', 'angry', 'hate']},
-    {name: 'خوف', words: ['خوف', 'خائف', 'خايف', 'خايفه', 'رعب', 'مرعب', 'مخيف', 'قلق', 'قلقان',
-        'خطر', 'حريق', 'فزع', 'فزعت', 'مذعور', 'fear', 'scared']}
-];
-
 // أفعال الأمر التي تبدأ بها تعليمات الصف عادة.
 const COMMANDS = new Set([
     'افتح', 'اغلق', 'اذهب', 'تعال', 'قف', 'اجلس', 'اكتب', 'ارسم', 'اقرا', 'اسمع', 'انطق', 'قل', 'ارقص',
@@ -259,52 +247,6 @@ export const clearCustomWords = () => {
 };
 
 /**
- * المشاعر الأربعة الكبيرة التي يفهمها الطفل.
- * @param {*} value النص
- * @returns {string} فرح / حزن / غضب / خوف / محايد
- */
-export const emotionOf = value => {
-    const list = wordsOf(value);
-    const scores = new Map(EMOTIONS.map(emotion => [emotion.name, 0]));
-    let negated = 0;
-    for (const word of list) {
-        if (NEGATIONS.has(word)) {
-            negated = 2;
-            continue;
-        }
-        let matched = '';
-        for (const emotion of EMOTIONS) {
-            const bag = new Set(emotion.words.map(item => normalize(item)));
-            if (bag.has(word) || bag.has(rootOf(word))) {
-                matched = emotion.name;
-                break;
-            }
-        }
-        if (!matched) {
-            if (negated > 0) negated--;
-            continue;
-        }
-        // «مش فرحان» = حزن، و«ما خفت» = فرح؛ الغضب والخوف يبقيان كما هما.
-        let name = matched;
-        if (negated > 0) {
-            if (matched === 'فرح') name = 'حزن';
-            else if (matched === 'حزن') name = 'فرح';
-        }
-        negated = 0;
-        scores.set(name, scores.get(name) + 1);
-    }
-    let best = 'محايد';
-    let bestScore = 0;
-    for (const [name, score] of scores) {
-        if (score > bestScore) {
-            best = name;
-            bestScore = score;
-        }
-    }
-    return best;
-};
-
-/**
  * نسبة الإيجابية 0..100، والحياد = 50.
  * @param {*} value النص
  * @returns {number} النسبة
@@ -401,7 +343,6 @@ export default {
     withoutTashkeel,
     wordsOf,
     rootOf,
-    emotionOf,
     positivity,
     wordCount,
     wordAt,

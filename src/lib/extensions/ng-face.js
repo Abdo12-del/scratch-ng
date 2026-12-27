@@ -81,6 +81,20 @@ class FaceTracker {
      */
     start () {
         if (this.timer || !this.video || !this.video.provider) return;
+        if (!this.video.videoReady) {
+            // The detector cannot read a frame until the camera is on. Ask for
+            // it through the same device the official «استشعار الفيديو» uses,
+            // then start once frames arrive.
+            this.enabling = this.enabling || Promise.resolve(this.video.enableVideo())
+                .then(() => {
+                    this.enabling = null;
+                    this.start();
+                })
+                .catch(() => {
+                    this.enabling = null;
+                });
+            return;
+        }
         loadFaceApi()
             .then(faceapi => {
                 this.api = faceapi;
