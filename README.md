@@ -194,6 +194,43 @@ so what is kept in memory is 22 numbers per example and nothing else. Words are
 forgotten by `امسح كل الكلمات` and when the page closes. There is no speaker
 recognition: the blocks never ask *who* is talking.
 
+### Language · اللغة
+
+The third half of the category reads Arabic (`src/lib/extensions/ng-language.js`):
+feelings, words, sentence type, numbers. It needs no example and no model — the
+child writes a sentence and the blocks answer.
+
+![The language blocks in the palette](docs/ng-ai-language-blocks.png)
+
+| Block | What it does |
+| --- | --- |
+| `الشعور في [نص]` | reports فرح / حزن / غضب / خوف / محايد |
+| `هل الشعور في [نص] [إيجابي]؟` | boolean: إيجابي / سلبي / محايد |
+| `نسبة الإيجابية في [نص]` | 0–100, neutrality is 50 |
+| `عدد كلمات [نص]` · `عدد حروف [نص]` | counts, with tashkeel and punctuation ignored |
+| `الكلمة رقم [n] في [نص]` | that word, or empty when the sentence is shorter |
+| `أهم كلمة في [نص]` | the most repeated meaningful word («في», «من», «هو» are skipped) |
+| `نوع الجملة [نص]` | سؤال / أمر / خبر |
+| `هل يحتوي [نص] على [كلمة]؟` | boolean, and «كتاب» is found inside «الكتاب» |
+| `الرقم في [نص]` | the first number, Arabic-Indic digits included (`٣` → `3`) |
+| `[نص] بدون تشكيل` | «الْكِتَابُ» → «الكتاب» — for comparing two sentences |
+| `أصل الكلمة [كلمة]` | «الكتاب» → «كتاب», «يكتبون» → «يكتب» (a classroom rule, not a grammar engine) |
+
+How it understands without a model: every word is first put in one shape (no
+tashkeel, one alef, one ya, ta-marbuta as ha, Arabic digits as Latin), then
+compared with a hand-written lexicon of about 300 words — positive, negative and
+four feelings — that includes classroom dialect («مبسوط», «زعلان», «مليح»,
+«خايب», «متغشش»). A negation within two words flips the meaning, so «مش مبسوط»
+counts as negative and «مش فرحان» as sadness. Sentence type comes from the
+question mark, the question words a child uses, and the classroom command verbs.
+Everything runs in the tab in microseconds: no network, no model file, nothing
+sent anywhere.
+
+Honest limits, worth a lesson of their own: it reads short, direct sentences
+well; it does not understand sarcasm («يا سلام، يوم جميل!»), and a word that is
+not in the lexicon simply does not count — which is the same lesson the text
+classifier teaches about data: give examples, or write words the computer knows.
+
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
 language picker in Settings still lets anyone switch.

@@ -21,6 +21,7 @@ import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
 import NgVision from './ng-vision';
 import FaceTracker from './ng-face';
 import SoundSense from './ng-sound';
+import Language from './ng-language';
 
 // A whole class of 30 students writing sentences by hand will not go past this.
 // The cap keeps the per-frame cost of the «عندما يُصنَّف» hat negligible.
@@ -477,6 +478,152 @@ class NgAiExtension {
                     opcode: 'clearWords',
                     blockType: BlockType.COMMAND,
                     text: 'امسح كل الكلمات'
+                },
+                '---',
+                {
+                    opcode: 'emotionOf',
+                    blockType: BlockType.REPORTER,
+                    text: 'الشعور في [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا سعيد اليوم'
+                        }
+                    }
+                },
+                {
+                    opcode: 'isMood',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل الشعور في [TEXT] [MOOD]؟',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا سعيد اليوم'
+                        },
+                        MOOD: {
+                            type: ArgumentType.STRING,
+                            menu: 'mood',
+                            defaultValue: 'إيجابي'
+                        }
+                    }
+                },
+                {
+                    opcode: 'positivity',
+                    blockType: BlockType.REPORTER,
+                    text: 'نسبة الإيجابية في [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا سعيد اليوم'
+                        }
+                    }
+                },
+                {
+                    opcode: 'textWordCount',
+                    blockType: BlockType.REPORTER,
+                    text: 'عدد كلمات [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا أحب القراءة'
+                        }
+                    }
+                },
+                {
+                    opcode: 'textLetterCount',
+                    blockType: BlockType.REPORTER,
+                    text: 'عدد حروف [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا أحب القراءة'
+                        }
+                    }
+                },
+                {
+                    opcode: 'wordNumber',
+                    blockType: BlockType.REPORTER,
+                    text: 'الكلمة رقم [INDEX] في [TEXT]',
+                    arguments: {
+                        INDEX: {
+                            type: ArgumentType.NUMBER,
+                            defaultValue: '1'
+                        },
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'أنا أحب القراءة'
+                        }
+                    }
+                },
+                {
+                    opcode: 'textTopWord',
+                    blockType: BlockType.REPORTER,
+                    text: 'أهم كلمة في [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'القطة تأكل السمك والقطة تلعب'
+                        }
+                    }
+                },
+                {
+                    opcode: 'textSentenceType',
+                    blockType: BlockType.REPORTER,
+                    text: 'نوع الجملة [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'هل تحب الرياضيات؟'
+                        }
+                    }
+                },
+                {
+                    opcode: 'textContains',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل يحتوي [TEXT] على [WORD]؟',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'الكتاب جديد'
+                        },
+                        WORD: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'كتاب'
+                        }
+                    }
+                },
+                {
+                    opcode: 'textNumber',
+                    blockType: BlockType.REPORTER,
+                    text: 'الرقم في [TEXT]',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'عندي ٣ أقلام'
+                        }
+                    }
+                },
+                {
+                    opcode: 'textWithoutTashkeel',
+                    blockType: BlockType.REPORTER,
+                    text: '[TEXT] بدون تشكيل',
+                    arguments: {
+                        TEXT: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'الْكِتَابُ جَدِيدٌ'
+                        }
+                    }
+                },
+                {
+                    opcode: 'textRoot',
+                    blockType: BlockType.REPORTER,
+                    text: 'أصل الكلمة [WORD]',
+                    arguments: {
+                        WORD: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'الكتاب'
+                        }
+                    }
                 }
             ],
             menus: {
@@ -492,6 +639,10 @@ class NgAiExtension {
                 command: {
                     acceptReporters: true,
                     items: 'wordMenu'
+                },
+                mood: {
+                    acceptReporters: false,
+                    items: ['إيجابي', 'سلبي', 'محايد']
                 }
             }
         };
@@ -809,6 +960,102 @@ class NgAiExtension {
     whenFaceDisappears () {
         this.faceTracker.start();
         return this.faceTracker.isReady && this.faceTracker.all.length === 0;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} فرح / حزن / غضب / خوف / محايد
+     */
+    emotionOf (args) {
+        return Language.emotionOf(args.TEXT);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {boolean} هل النص بهذا الطبع؟
+     */
+    isMood (args) {
+        return Language.isMood(args.TEXT, args.MOOD);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} 0..100
+     */
+    positivity (args) {
+        return Language.positivity(args.TEXT);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} عدد الكلمات
+     */
+    textWordCount (args) {
+        return Language.wordCount(args.TEXT);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} عدد الحروف
+     */
+    textLetterCount (args) {
+        return Language.letterCount(args.TEXT);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} الكلمة المطلوبة
+     */
+    wordNumber (args) {
+        return Language.wordAt(args.TEXT, args.INDEX);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} أهم كلمة
+     */
+    textTopWord (args) {
+        return Language.topWord(args.TEXT);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} سؤال / أمر / خبر
+     */
+    textSentenceType (args) {
+        return Language.sentenceType(args.TEXT);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {boolean} هل الكلمة موجودة؟
+     */
+    textContains (args) {
+        return Language.contains(args.TEXT, args.WORD);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} أول رقم في النص أو ''
+     */
+    textNumber (args) {
+        return Language.numberIn(args.TEXT);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} النص بلا تشكيل
+     */
+    textWithoutTashkeel (args) {
+        return Language.withoutTashkeel(args.TEXT);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} أصل الكلمة
+     */
+    textRoot (args) {
+        return Language.rootOf(args.WORD);
     }
 
     /**
