@@ -1,9 +1,12 @@
 /**
- * «رؤية الكاميرا» — what the camera sees, without a model: colour and motion.
+ * «رؤية الكاميرا» — what the camera sees: faces, colours and motion.
  *
  * This is the half of camera work that machine learning is not needed for: one
  * HSV pass sorts every pixel into nine colours a child can name, and frame
- * differencing says how much moved and where. It reads the same stream as the
+ * differencing says how much moved and where, and a tiny face detector reports
+ * where a face is, how big and how tilted — never who. Everything the camera
+ * can tell a project lives here, in one category, read from one stream. It reads
+ * the same stream as the
  * official «استشعار الفيديو» category, so a project never opens a second camera:
  * switch the camera on and off with that category's blocks, and ask about colour
  * and position with these. The camera is enabled the first time a sensing block
@@ -23,6 +26,55 @@ class NgCameraBlocks extends NgCore {
             color2: '#2471A3',
             color3: '#1B4F72',
             blocks: [
+                {
+                    opcode: 'whenFaceAppears',
+                    blockType: BlockType.HAT,
+                    text: 'عندما يظهر وجه'
+                },
+                {
+                    opcode: 'whenFaceDisappears',
+                    blockType: BlockType.HAT,
+                    text: 'عندما يختفي الوجه'
+                },
+                {
+                    opcode: 'facePresent',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل يوجد وجه؟'
+                },
+                {
+                    opcode: 'faceCount',
+                    blockType: BlockType.REPORTER,
+                    text: 'عدد الوجوه'
+                },
+                {
+                    opcode: 'facePosition',
+                    blockType: BlockType.REPORTER,
+                    text: 'موضع الوجه [AXIS]',
+                    arguments: {
+                        AXIS: {
+                            type: ArgumentType.STRING,
+                            menu: 'axis',
+                            defaultValue: 'س'
+                        }
+                    }
+                },
+                {
+                    opcode: 'faceSize',
+                    blockType: BlockType.REPORTER,
+                    text: 'حجم الوجه'
+                },
+                {
+                    opcode: 'faceTilt',
+                    blockType: BlockType.REPORTER,
+                    text: 'ميل الوجه'
+                },
+                {
+                    opcode: 'followFace',
+                    blockType: BlockType.COMMAND,
+                    text: 'اتبع الوجه'
+                },
+            
+                '---',
                 {
                     opcode: 'whenColorAppears',
                     blockType: BlockType.HAT,
@@ -196,6 +248,80 @@ class NgCameraBlocks extends NgCore {
      */
     whenColorAppears (args) {
         return this.vision.colorInfo(args.COLOR).size >= NgVision.COLOR_MIN_SIZE;
+    }
+    /**
+     * @returns {boolean} whether at least one face is in front of the camera
+     */
+    facePresent () {
+        this.faceTracker.start();
+        return this.faceTracker.all.length > 0;
+    }
+
+    /**
+     * @returns {number} how many faces are visible
+     */
+    faceCount () {
+        this.faceTracker.start();
+        return this.faceTracker.all.length;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} stage coordinate of the biggest face
+     */
+    facePosition (args) {
+        this.faceTracker.start();
+        const face = this.faceTracker.biggest;
+        if (!face) return 0;
+        return args.AXIS === 'ص' ? face.y : face.x;
+    }
+
+    /**
+     * @returns {number} 0..100: how much of the frame the face fills
+     */
+    faceSize () {
+        this.faceTracker.start();
+        const face = this.faceTracker.biggest;
+        return face ? face.size : 0;
+    }
+
+    /**
+     * @returns {number} tilt in degrees, 0 when the head is straight
+     */
+    faceTilt () {
+        this.faceTracker.start();
+        const face = this.faceTracker.biggest;
+        return face ? face.tilt : 0;
+    }
+
+    /**
+     * Move the sprite onto the face (a hat on the head, a mask, a sticker…).
+     * @param {object} args block arguments
+     * @param {object} util block utility
+     * @returns {void}
+     */
+    followFace (args, util) {
+        this.faceTracker.start();
+        const face = this.faceTracker.biggest;
+        if (!face) return;
+        NgVision.follow(util.target, face.x, face.y);
+    }
+
+    /**
+     * @returns {boolean} true while a face is visible
+     */
+    whenFaceAppears () {
+        this.faceTracker.start();
+        return this.faceTracker.all.length > 0;
+    }
+
+    /**
+     * @returns {boolean} true while no face is visible (and the model is ready,
+     * so a project does not fire before the camera has even started)
+     */
+    whenFaceDisappears () {
+        this.faceTracker.start();
+        return this.faceTracker.isReady && this.faceTracker.all.length === 0;
     }
 }
 

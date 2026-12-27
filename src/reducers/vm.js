@@ -3,7 +3,6 @@ import storage from '../lib/storage';
 import {MAXIMUM_CLOUD_VARIABLES} from '../lib/tw-cloud-limits';
 import NgAiBlocks from '../lib/extensions/ng-ai';
 import NgCameraBlocks from '../lib/extensions/ng-camera';
-import NgFaceBlocks from '../lib/extensions/ng-faces';
 import NgVoiceBlocks from '../lib/extensions/ng-voice';
 import NgArabicBlocks from '../lib/extensions/ng-arabic';
 import NgRobotBlocks from '../lib/extensions/ng-robot';
@@ -23,7 +22,6 @@ defaultVM.attachStorage(storage);
 const NG_CATEGORIES = [
     ['ngAI', NgAiBlocks],
     ['ngCamera', NgCameraBlocks],
-    ['ngFaces', NgFaceBlocks],
     ['ngVoice', NgVoiceBlocks],
     ['ngArabic', NgArabicBlocks],
     ['ngRobot', NgRobotBlocks]

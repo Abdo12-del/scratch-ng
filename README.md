@@ -59,23 +59,22 @@ stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stag
 units tall at 100 %. Details and regeneration notes are in
 [`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
-### The Ng block categories · فئات الكتل الست
+### The Ng block categories · فئات الكتل الخمس
 
-The editor ships **six** Ng categories, 63 blocks in all. They are builtin
+The editor ships **five** Ng categories, 63 blocks in all. They are builtin
 extensions (registered in `src/reducers/vm.js`), so every one of them is always
 in the palette, works with no internet, no account and no model download, and a
 saved project stores only an extension id, never a URL.
 
-The split is by *sense*, not by technology: one category for the camera's
-colours and motion, one for faces, one for the microphone, one for Arabic text,
-one for the robot, and one for the model that learns from examples. A child who
-wants «the camera» has exactly one place to look.
+The split is by *sense*, not by technology: one category for everything the
+camera sees (faces, colours, motion), one for the microphone, one for Arabic
+text, one for the robot, and one for the model that learns from examples. A child
+who wants «the camera» has exactly one place to look.
 
 | Category | Blocks | Code | What it is |
 | --- | --- | --- | --- |
 | الذكاء الاصطناعي | 14 | `ng-ai.js` + `ng-core.js` | a model the class trains with its own examples (text and pictures) |
-| رؤية الكاميرا | 8 | `ng-camera.js` | colours and motion read from the camera, no model |
-| استشعار الوجوه | 8 | `ng-faces.js` | where faces are, how big, how tilted — never who |
+| رؤية الكاميرا | 16 | `ng-camera.js` | everything the camera sees: faces, colours, motion |
 | الصوت والكلام | 10 | `ng-voice.js` | the microphone, and words the child teaches by voice |
 | اللغة العربية | 12 | `ng-arabic.js` | the shape of an Arabic sentence, read by rules |
 | الروبوت | 11 | `ng-robot.js` | priorities, walls and the devices a classroom owns |
@@ -117,10 +116,14 @@ The blocks are honest about the difference between *remembering* and
 examples live in memory for the session, exactly like a real classroom model
 that has to be taught again each lesson.
 
-#### رؤية الكاميرا · camera vision (8)
+#### رؤية الكاميرا · camera vision (16)
 
 | Block | What it does |
 | --- | --- |
+| `عندما يظهر وجه` / `عندما يختفي الوجه` | hats: once per appearance, once per disappearance |
+| `هل يوجد وجه؟` / `عدد الوجوه` | presence and count |
+| `موضع الوجه [س]` / `حجم الوجه` / `ميل الوجه` | geometry of the biggest face |
+| `اتبع الوجه` | moves the sprite to the face's centre |
 | `عندما يظهر اللون [أحمر]` | hat: runs once when that colour enters the frame |
 | `هل يظهر اللون [أحمر]؟` | whether the colour is on screen right now |
 | `حجم اللون [أحمر]` / `موضع اللون [أحمر] [س]` | how much of the frame it fills, and where its centre is |
@@ -132,21 +135,6 @@ One HSV pass sorts every pixel into the nine colours a child can name; frame
 differencing says how much moved and where. No model, no network, one small
 frame that is overwritten on every analysis.
 
-The camera itself belongs to the official **«استشعار الفيديو»** category, which
-is built into the editor: it switches the camera on and off, sets the
-transparency of the preview, and reports motion. These blocks read that same
-stream, and they enable it on the first run — the way the official «الضجيج»
-block opens the microphone by itself. There is only ever one camera.
-
-#### استشعار الوجوه · faces (8)
-
-| Block | What it does |
-| --- | --- |
-| `عندما يظهر وجه` / `عندما يختفي الوجه` | hats: once per appearance, once per disappearance |
-| `هل يوجد وجه؟` / `عدد الوجوه` | presence and count |
-| `موضع الوجه [س]` / `حجم الوجه` / `ميل الوجه` | geometry of the biggest face |
-| `اتبع الوجه` | moves the sprite to the face's centre |
-
 The detector is the tiny BlazeFace-style model that ships with the editor
 (190 KB detector + 76 KB landmarks in `static/vision/`, the 1.3 MB library is
 downloaded as a separate chunk the first time a face block runs), so face
@@ -156,6 +144,12 @@ no stored descriptor: the blocks report *where*, never *who*.
 The palette's original `faceSensing` entry has been removed: it was loaded from
 `extensions.turbowarp.org`, so it needed the internet, and it duplicated a
 category that now works offline.
+
+The camera itself belongs to the official **«استشعار الفيديو»** category, which
+is built into the editor: it switches the camera on and off, sets the
+transparency of the preview, and reports motion. These blocks read that same
+stream, and they enable it on the first run — the way the official «الضجيج»
+block opens the microphone by itself. There is only ever one camera.
 
 #### الصوت والكلام · voice (10)
 
@@ -228,7 +222,7 @@ buttons, so the whole set follows six rules:
 5. **Nothing the official palette already does.** A new block must add a
    capability; if an official block does the job, the project links to it instead
    of re-wording it (see the audit below).
-6. **One sense, one category, one device.** Colours, motion, faces, the
+6. **One sense, one category, one device.** Faces, colours, motion, the
    microphone, Arabic and the robot each have a single home, and the camera and
    the microphone are opened once and shared (`ng-context.js`). Two categories
    that can disagree about the same sensor are a bug, not a feature.
@@ -283,7 +277,7 @@ What stayed, and why it is not a duplicate:
 | `أضف مهمة … بأولوية` · `المهمة الأهم` · `نفّذ …` | lists | the priority stays with each task; no list operation sorts by a second value |
 | `ميل الجهاز` · `عصا اليد` · `زر اليد` · `اهتزّ الجهاز` | keyboard and mouse sensing | the palette has no tilt sensor, no gamepad and no vibration |
 | `رؤية الكاميرا` (colours, colour position, motion position) | `حركة [الكائن]` | the official category has no colour sensing and no position |
-| `استشعار الوجوه` | `faceSensing` (gallery) | that one needs a CDN; ours runs from files that ship with the editor |
+| the face blocks | `faceSensing` (gallery) | that one needs a CDN; ours runs from files that ship with the editor |
 | the model, the voice and the Arabic half | — | nothing official trains a model, listens for a trained word, reads a feeling or counts the words of a sentence |
 
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
