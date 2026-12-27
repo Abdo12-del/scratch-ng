@@ -19,6 +19,7 @@
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
 import NgVision from './ng-vision';
+import FaceTracker from './ng-face';
 
 // A whole class of 30 students writing sentences by hand will not go past this.
 // The cap keeps the per-frame cost of the «عندما يُصنَّف» hat negligible.
@@ -96,6 +97,9 @@ class NgAiExtension {
         // The camera half of the category: motion and colour sensing that share
         // the editor's own camera stream (see ng-vision.js).
         this.vision = new NgVision(runtime);
+        // Face detection is lazy: the 1.3 MB library and the 265 KB of model
+        // weights are only fetched when a project actually uses a face block.
+        this.faceTracker = new FaceTracker(runtime);
         this.classes = new Map(); // normalized name -> {name, examples}
         this.examples = []; // {classKey, features}
         this.version = 0; // bumped on every change, used to invalidate the cache
@@ -349,6 +353,54 @@ class NgAiExtension {
                     opcode: 'imageConfidence',
                     blockType: BlockType.REPORTER,
                     text: 'نسبة تأكد الصورة'
+                },
+                '---',
+                {
+                    opcode: 'whenFaceAppears',
+                    blockType: BlockType.HAT,
+                    text: 'عندما يظهر وجه'
+                },
+                {
+                    opcode: 'whenFaceDisappears',
+                    blockType: BlockType.HAT,
+                    text: 'عندما يختفي الوجه'
+                },
+                {
+                    opcode: 'facePresent',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل يوجد وجه؟'
+                },
+                {
+                    opcode: 'faceCount',
+                    blockType: BlockType.REPORTER,
+                    text: 'عدد الوجوه'
+                },
+                {
+                    opcode: 'facePosition',
+                    blockType: BlockType.REPORTER,
+                    text: 'موضع الوجه [AXIS]',
+                    arguments: {
+                        AXIS: {
+                            type: ArgumentType.STRING,
+                            menu: 'axis',
+                            defaultValue: 'س'
+                        }
+                    }
+                },
+                {
+                    opcode: 'faceSize',
+                    blockType: BlockType.REPORTER,
+                    text: 'حجم الوجه'
+                },
+                {
+                    opcode: 'faceTilt',
+                    blockType: BlockType.REPORTER,
+                    text: 'ميل الوجه'
+                },
+                {
+                    opcode: 'followFace',
+                    blockType: BlockType.COMMAND,
+                    text: 'اتبع الوجه'
                 }
             ],
             menus: {
@@ -601,6 +653,81 @@ class NgAiExtension {
     whenCameraSees (args) {
         const result = this._classifyPicture();
         return result.key !== '' && result.key === normalizeText(args.CLASS);
+    }
+
+    /**
+     * @returns {boolean} whether at least one face is in front of the camera
+     */
+    facePresent () {
+        this.faceTracker.start();
+        return this.faceTracker.all.length > 0;
+    }
+
+    /**
+     * @returns {number} how many faces are visible
+     */
+    faceCount () {
+        this.faceTracker.start();
+        return this.faceTracker.all.length;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} stage coordinate of the biggest face
+     */
+    facePosition (args) {
+        this.faceTracker.start();
+        const face = this.faceTracker.biggest;
+        if (!face) return 0;
+        return args.AXIS === 'ص' ? face.y : face.x;
+    }
+
+    /**
+     * @returns {number} 0..100: how much of the frame the face fills
+     */
+    faceSize () {
+        this.faceTracker.start();
+        const face = this.faceTracker.biggest;
+        return face ? face.size : 0;
+    }
+
+    /**
+     * @returns {number} tilt in degrees, 0 when the head is straight
+     */
+    faceTilt () {
+        this.faceTracker.start();
+        const face = this.faceTracker.biggest;
+        return face ? face.tilt : 0;
+    }
+
+    /**
+     * Move the sprite onto the face (a hat on the head, a mask, a sticker…).
+     * @param {object} args block arguments
+     * @param {object} util block utility
+     * @returns {void}
+     */
+    followFace (args, util) {
+        this.faceTracker.start();
+        const face = this.faceTracker.biggest;
+        if (!face) return;
+        NgVision.follow(util.target, face.x, face.y);
+    }
+
+    /**
+     * @returns {boolean} true while a face is visible
+     */
+    whenFaceAppears () {
+        this.faceTracker.start();
+        return this.faceTracker.all.length > 0;
+    }
+
+    /**
+     * @returns {boolean} true while no face is visible (and the model is ready,
+     * so a project does not fire before the camera has even started)
+     */
+    whenFaceDisappears () {
+        this.faceTracker.start();
+        return this.faceTracker.isReady && this.faceTracker.all.length === 0;
     }
 
     _ensureClass (rawName) {

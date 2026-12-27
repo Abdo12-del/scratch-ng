@@ -107,6 +107,7 @@ the usual preview behind the stage, and no second permission prompt.
 | الحركة | `عندما تبدأ الحركة` (قبعة) · `عندما تتوقف الحركة` (قبعة) · `نسبة الحركة` · `موضع الحركة [س/ص]` · `اتبع الحركة` |
 | الألوان | `عندما يظهر اللون [أحمر]` (قبعة) · `هل يظهر اللون [أحمر]؟` · `حجم اللون [أحمر]` · `موضع اللون [أحمر] [س/ص]` · `اتبع اللون [أحمر]` |
 | التعلّم من الصور | `عندما تتعرّف الكاميرا على [قلم]` (قبعة) · `التقط مثالًا للتصنيف [قلم]` · `صنّف الصورة الآن` · `نسبة تأكد الصورة` |
+| الوجوه | `عندما يظهر وجه` (قبعة) · `عندما يختفي الوجه` (قبعة) · `هل يوجد وجه؟` · `عدد الوجوه` · `موضع الوجه [س/ص]` · `حجم الوجه` · `ميل الوجه` · `اتبع الوجه` |
 
 How it works, and why it is cheap enough for a classroom laptop:
 
@@ -120,13 +121,24 @@ How it works, and why it is cheap enough for a classroom laptop:
   the text blocks: the frame becomes a 4×4 grid of colour shares, so
   «قلم أحمر» and «قلم أزرق» land in different classes without any model file.
 
+Face detection is the one place that needs a model: the tiny BlazeFace-style
+detector (190 KB) and the 76 KB landmark model ship in `static/vision/`, and the
+1.3 MB library (`@vladmandic/face-api`, tfjs included) is a **separate webpack
+chunk** that is only fetched the first time a project uses a face block — so a
+project that never looks at faces stays as light as before. It reports presence,
+count, position, size and head tilt; it has no recognition model and stores no
+descriptor, so it cannot tell *who* is in front of the camera. Detection runs
+~8 times a second and the blocks read the last result, so they never block the
+project.
+
 Privacy, by construction: nothing is uploaded, no frame is ever stored — only
 the last down-scaled frame lives in memory and it is overwritten in place. The
 camera is only opened by `شغّل الكاميرا` (the browser asks the child first) and
 `أوقف الكاميرا` releases it immediately. Face **identity** recognition is
-deliberately not offered. Face detection (BlazeFace) and 80-class object
-detection (COCO-SSD) are the next stage and need a bundled model, so they are
-not part of this commit.
+deliberately not offered. 80-class object detection (COCO-SSD) is still
+to come: its weights are not shipped inside any npm package, so they have to be
+fetched once on a machine with internet access and then committed under
+`static/vision/`.
 
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
