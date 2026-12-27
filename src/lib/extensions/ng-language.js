@@ -305,18 +305,6 @@ export const emotionOf = value => {
 };
 
 /**
- * هل النص من هذا النوع؟
- * @param {*} value النص
- * @param {string} mood إيجابي / سلبي / محايد
- * @returns {boolean} النتيجة
- */
-export const isMood = (value, mood) => {
-    const {positive, negative} = scoreSentiment(value);
-    const label = positive > negative ? 'إيجابي' : (negative > positive ? 'سلبي' : 'محايد');
-    return label === String(mood === undefined ? '' : mood).trim();
-};
-
-/**
  * نسبة الإيجابية 0..100، والحياد = 50.
  * @param {*} value النص
  * @returns {number} النسبة
@@ -332,13 +320,6 @@ export const positivity = value => {
  * @returns {number} عدد الكلمات
  */
 export const wordCount = value => wordsOf(value).length;
-
-/**
- * عدد الحروف: بلا مسافات ولا ترقيم ولا تشكيل.
- * @param {*} value النص
- * @returns {number} العدد
- */
-export const letterCount = value => (normalize(value).replace(/ /g, '').replace(/[0-9]/g, '').length);
 
 /**
  * الكلمة رقم n (يبدأ العدّ من 1) مع تشكيلها كما كتبها الطفل.
@@ -402,19 +383,6 @@ export const sentenceType = (value) => {
 };
 
 /**
- * هل يحتوي النص على هذه الكلمة؟ يقبل «كتاب» داخل «الكتاب».
- * @param {*} value النص
- * @param {*} word الكلمة
- * @returns {boolean} النتيجة
- */
-export const contains = (value, word) => {
-    const target = normalize(word);
-    if (!target) return false;
-    const root = rootOf(target);
-    return wordsOf(value).some(token => token === target || rootOf(token) === root || token.startsWith(target));
-};
-
-/**
  * أول رقم في النص، بالأرقام العربية أو اللاتينية.
  * @param {*} value النص
  * @returns {string} الرقم أو ''
@@ -434,13 +402,10 @@ export default {
     wordsOf,
     rootOf,
     emotionOf,
-    isMood,
     positivity,
     wordCount,
-    letterCount,
     wordAt,
     topWord,
     sentenceType,
-    contains,
     numberIn
 };

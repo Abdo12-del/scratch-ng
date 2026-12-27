@@ -536,22 +536,6 @@ class NgAiExtension {
                     }
                 },
                 {
-                    opcode: 'isMood',
-                    blockType: BlockType.BOOLEAN,
-                    text: 'هل الشعور في [TEXT] [MOOD]؟',
-                    arguments: {
-                        TEXT: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'أنا سعيد اليوم'
-                        },
-                        MOOD: {
-                            type: ArgumentType.STRING,
-                            menu: 'mood',
-                            defaultValue: 'إيجابي'
-                        }
-                    }
-                },
-                {
                     opcode: 'positivity',
                     blockType: BlockType.REPORTER,
                     text: 'نسبة الإيجابية في [TEXT]',
@@ -611,17 +595,6 @@ class NgAiExtension {
                     }
                 },
                 {
-                    opcode: 'textLetterCount',
-                    blockType: BlockType.REPORTER,
-                    text: 'عدد حروف [TEXT]',
-                    arguments: {
-                        TEXT: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'أنا أحب القراءة'
-                        }
-                    }
-                },
-                {
                     opcode: 'wordNumber',
                     blockType: BlockType.REPORTER,
                     text: 'الكلمة رقم [INDEX] في [TEXT]',
@@ -659,21 +632,6 @@ class NgAiExtension {
                     }
                 },
                 {
-                    opcode: 'textContains',
-                    blockType: BlockType.BOOLEAN,
-                    text: 'هل يحتوي [TEXT] على [WORD]؟',
-                    arguments: {
-                        TEXT: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'الكتاب جديد'
-                        },
-                        WORD: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'كتاب'
-                        }
-                    }
-                },
-                {
                     opcode: 'textNumber',
                     blockType: BlockType.REPORTER,
                     text: 'الرقم في [TEXT]',
@@ -707,35 +665,6 @@ class NgAiExtension {
                     }
                 },
                 '---',
-                {
-                    opcode: 'whenRobotMode',
-                    blockType: BlockType.HAT,
-                    text: 'عندما يدخل الوضع [MODE]',
-                    arguments: {
-                        MODE: {
-                            type: ArgumentType.STRING,
-                            menu: 'mode',
-                            defaultValue: 'تقدّم'
-                        }
-                    }
-                },
-                {
-                    opcode: 'setRobotMode',
-                    blockType: BlockType.COMMAND,
-                    text: 'بدّل الوضع إلى [MODE]',
-                    arguments: {
-                        MODE: {
-                            type: ArgumentType.STRING,
-                            menu: 'mode',
-                            defaultValue: 'بحث'
-                        }
-                    }
-                },
-                {
-                    opcode: 'robotMode',
-                    blockType: BlockType.REPORTER,
-                    text: 'الوضع الحالي'
-                },
                 '---',
                 {
                     opcode: 'addTask',
@@ -795,11 +724,6 @@ class NgAiExtension {
                             defaultValue: 'مؤشر الفأرة'
                         }
                     }
-                },
-                {
-                    opcode: 'avoidEdges',
-                    blockType: BlockType.COMMAND,
-                    text: 'تجنّب الحواف'
                 },
                 '---',
                 {
@@ -868,10 +792,6 @@ class NgAiExtension {
                 command: {
                     acceptReporters: true,
                     items: 'wordMenu'
-                },
-                mood: {
-                    acceptReporters: false,
-                    items: ['إيجابي', 'سلبي', 'محايد']
                 },
                 polarity: {
                     acceptReporters: false,
@@ -1222,14 +1142,6 @@ class NgAiExtension {
 
     /**
      * @param {object} args block arguments
-     * @returns {boolean} هل النص بهذا الطبع؟
-     */
-    isMood (args) {
-        return Language.isMood(args.TEXT, args.MOOD);
-    }
-
-    /**
-     * @param {object} args block arguments
      * @returns {number} 0..100
      */
     positivity (args) {
@@ -1242,14 +1154,6 @@ class NgAiExtension {
      */
     textWordCount (args) {
         return Language.wordCount(args.TEXT);
-    }
-
-    /**
-     * @param {object} args block arguments
-     * @returns {number} عدد الحروف
-     */
-    textLetterCount (args) {
-        return Language.letterCount(args.TEXT);
     }
 
     /**
@@ -1274,14 +1178,6 @@ class NgAiExtension {
      */
     textSentenceType (args) {
         return Language.sentenceType(args.TEXT);
-    }
-
-    /**
-     * @param {object} args block arguments
-     * @returns {boolean} هل الكلمة موجودة؟
-     */
-    textContains (args) {
-        return Language.contains(args.TEXT, args.WORD);
     }
 
     /**
@@ -1321,29 +1217,6 @@ class NgAiExtension {
             }
         }
         return names;
-    }
-
-    /**
-     * @param {object} args block arguments
-     * @returns {boolean} هل دخلنا هذا الوضع الآن؟
-     */
-    whenRobotMode (args) {
-        return this.robot.whenMode(args.MODE);
-    }
-
-    /**
-     * @param {object} args block arguments
-     * @returns {string} الوضع الحالي
-     */
-    setRobotMode (args) {
-        return this.robot.setMode(args.MODE);
-    }
-
-    /**
-     * @returns {string} الوضع الحالي
-     */
-    robotMode () {
-        return this.robot.currentMode();
     }
 
     /**
@@ -1391,15 +1264,6 @@ class NgAiExtension {
      */
     keepDistance (args, util) {
         this.robot.keepDistance(args, util);
-    }
-
-    /**
-     * @param {object} args block arguments
-     * @param {object} util block utility
-     * @returns {void}
-     */
-    avoidEdges (args, util) {
-        this.robot.avoidEdges(util);
     }
 
     /**

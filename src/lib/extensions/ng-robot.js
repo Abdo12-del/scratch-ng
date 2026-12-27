@@ -4,11 +4,12 @@
  * ثلاثة أشياء يتعلّمها الطفل هنا، وكلها تعمل في المتصفح بلا إنترنت وبلا أي
  * عتاد خاص:
  *
- * 1. **اتخاذ القرار**: أوضاع (حالات) للروبوت — «بحث»، «تقدّم»، «توقّف» — وقائمة
- *    مهام بأولويات، فينفّذ الروبوت الأهم أولًا. هذه هي طريقة عمل الروبوتات
- *    الحقيقية: سلوك واحد في كل لحظة، والأولوية تحسم.
- * 2. **التحكّم الذكي**: الحفاظ على مسافة من هدف، ومعرفة قرب الحائط، وتجنّب
- *    الحواف قبل السقوط — حركات لا تحتاج إلا إلى موضع الكائن.
+ * 1. **اتخاذ القرار**: قائمة مهام بأولويات، فينفّذ الروبوت الأهم أولًا. هذه هي
+ *    طريقة عمل الروبوتات الحقيقية: الأولوية تحسم. (أما «وضع» الروبوت فيُبنى
+ *    بالكتل الرسمية: متغيّر + «عندما أتلقى»، فلا نكرّرها هنا.)
+ * 2. **التحكّم الذكي**: الحفاظ على مسافة من هدف، ومعرفة قرب الحائط — حركات لا
+ *    تحتاج إلا إلى موضع الكائن. (والتوقّف عند الحافة له كتلة رسمية:
+ *    «ارتد إذا كنت عند الحافة».)
  * 3. **التفاعل مع الأجهزة**: يد التحكّم (Gamepad) على الحاسوب، وميل الهاتف أو
  *    اللوحي (حساسات الحركة)، والاهتزاز. هذه أجهزة موجودة في كل صف، ولا تحتاج
  *    تركيبًا ولا تعريفات.
@@ -16,9 +17,7 @@
 
 // المنطقة الميتة في عصا اليد: دونها اهتزاز اليد لا يُحسب أمرًا.
 const DEADZONE = 0.15;
-// المسافة التي يعتبرها الروبوت «قريبًا من الحائط».
-const EDGE_ZONE = 45;
-// خطوة الحركة الافتراضية في «حافظ على مسافة» و«تجنّب الحواف».
+// خطوة الحركة الافتراضية في «حافظ على مسافة».
 const STEP = 6;
 
 // أرقام أزرار يد التحكّم القياسية.
@@ -32,45 +31,11 @@ export default class RobotControl {
      */
     constructor (runtime) {
         this.runtime = runtime;
-        this.mode = '';
-        this.entry = null; // {mode, time, consumed}
         this.tasks = []; // {name, priority, order}
         this.taskOrder = 0;
         this.tiltX = 0;
         this.tiltY = 0;
         this.tiltReady = false;
-    }
-
-    /**
-     * تغيير وضع الروبوت. الوضع نفسه لا يُعاد إطلاقه.
-     * @param {string} rawMode الوضع المطلوب
-     * @returns {string} الوضع الحالي
-     */
-    setMode (rawMode) {
-        const mode = String(rawMode === undefined || rawMode === null ? '' : rawMode).trim();
-        if (!mode || mode === this.mode) return this.mode;
-        this.mode = mode;
-        this.entry = {mode, time: Date.now(), consumed: false};
-        return this.mode;
-    }
-
-    /**
-     * @returns {string} الوضع الحالي
-     */
-    currentMode () {
-        return this.mode;
-    }
-
-    /**
-     * القبعة تُطلق مرة واحدة عند دخول الوضع.
-     * @param {string} rawMode الوضع
-     * @returns {boolean} هل دخلناه الآن؟
-     */
-    whenMode (rawMode) {
-        const mode = String(rawMode === undefined || rawMode === null ? '' : rawMode).trim();
-        if (!this.entry || this.entry.consumed || this.entry.mode !== mode) return false;
-        this.entry.consumed = true;
-        return true;
     }
 
     /**
@@ -180,34 +145,6 @@ export default class RobotControl {
         // الروبوت يواجه هدفه دائمًا، حتى وهو يتراجع.
         const angle = Math.atan2(dy, dx) * 180 / Math.PI;
         if (target.setDirection) target.setDirection(90 - angle);
-    }
-
-    /**
-     * الابتعاد عن الحائط القريب قبل الوصول إليه.
-     * @param {object} util معلومات الكتلة
-     * @returns {void}
-     */
-    avoidEdges (util) {
-        const target = util && util.target;
-        if (!target) return;
-        const sides = ['يمين', 'يسار', 'أعلى', 'أسفل'];
-        let closest = '';
-        let distance = Infinity;
-        for (const side of sides) {
-            const value = this.wallDistance(side, util);
-            if (value < distance) {
-                distance = value;
-                closest = side;
-            }
-        }
-        if (!closest || distance > EDGE_ZONE) return;
-        const away = {'يمين': -90, 'يسار': 90, 'أعلى': 180, 'أسفل': 0}[closest];
-        // ميل عشوائي بسيط حتى لا يعلق الروبوت في نفس الزاوية.
-        const direction = away + ((Math.random() * 40) - 20);
-        if (target.setDirection) target.setDirection(direction);
-        const self = target.getXY ? target.getXY() : target;
-        const radians = direction * Math.PI / 180;
-        target.setXY(self.x + (Math.sin(radians) * STEP * 2), self.y + (Math.cos(radians) * STEP * 2));
     }
 
     /**

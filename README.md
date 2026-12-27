@@ -209,13 +209,12 @@ child writes a sentence and the blocks answer.
 | Block | What it does |
 | --- | --- |
 | `الشعور في [نص]` | reports فرح / حزن / غضب / خوف / محايد |
-| `هل الشعور في [نص] [إيجابي]؟` | boolean: إيجابي / سلبي / محايد |
-| `نسبة الإيجابية في [نص]` | 0–100, neutrality is 50 |
-| `عدد كلمات [نص]` · `عدد حروف [نص]` | counts, with tashkeel and punctuation ignored |
+| `نسبة الإيجابية في [نص]` | 0–100, neutrality is 50 — compare it with the official `> 50` / `< 50` blocks instead of a dedicated boolean |
+| `عدد كلمات [نص]` | words, with tashkeel and punctuation ignored (letters have the official `طول [نص]`) |
 | `الكلمة رقم [n] في [نص]` | that word, or empty when the sentence is shorter |
 | `أهم كلمة في [نص]` | the most repeated meaningful word («في», «من», «هو» are skipped) |
 | `نوع الجملة [نص]` | سؤال / أمر / خبر |
-| `هل يحتوي [نص] على [كلمة]؟` | boolean, and «كتاب» is found inside «الكتاب» |
+| — (not offered) | «does the text contain…» is the official `[نص] تحتوي [نص]؟` in Operators |
 | `الرقم في [نص]` | the first number, Arabic-Indic digits included (`٣` → `3`) |
 | `[نص] بدون تشكيل` | «الْكِتَابُ» → «الكتاب» — for comparing two sentences |
 | `أصل الكلمة [كلمة]` | «الكتاب» → «كتاب», «يكتبون» → «يكتب» (a classroom rule, not a grammar engine) |
@@ -246,34 +245,33 @@ classifier teaches about data: give examples, or write words the computer knows.
 
 ### Robot · الروبوت
 
-The last group turns a sprite into a robot: it has modes, it has a task list with
-priorities, it knows where the walls are, and it obeys the devices the classroom
-already owns (`src/lib/extensions/ng-robot.js`).
+The last group turns a sprite into a robot: it has a task list with priorities,
+it knows how far the walls are, and it obeys the devices the classroom already
+owns (`src/lib/extensions/ng-robot.js`). State and events stay with the official
+Variables and Events blocks.
 
 ![The robot blocks in the palette](docs/ng-ai-robot-blocks.png)
 
 | Group | Blocks |
 | --- | --- |
-| الأوضاع | `عندما يدخل الوضع [تقدّم]` (hat) · `بدّل الوضع إلى [بحث]` · `الوضع الحالي` |
 | المهام | `أضف مهمة [توقّف] بأولوية [5]` · `المهمة الأهم` · `نفّذ المهمة الأهم` · `امسح المهام` |
-| التحكّم الذكي | `المسافة إلى الحائط [يمين]` · `حافظ على مسافة [100] من [مؤشر الفأرة]` · `تجنّب الحواف` |
+| التحكّم الذكي | `المسافة إلى الحائط [يمين]` · `حافظ على مسافة [100] من [مؤشر الفأرة]` |
 | الأجهزة | `هل يد التحكّم موصولة؟` · `مقدار عصا اليد [س]` · `هل زر اليد [A] مضغوط؟` · `ميل الجهاز [س]` · `اهتزّ الجهاز [200] مللي ثانية` |
 
 How a real robot thinks, and how these blocks say it:
 
-- **a mode is the whole behaviour**. `بدّل الوضع إلى [بحث]` changes the robot's
-  state, `الوضع الحالي` reports it, and `عندما يدخل الوضع` fires exactly once per
-  entry — the same edge rule as the camera hats, so a script can start its
-  «بحث» routine when the mode changes and never restart it every frame;
+- **a mode is a variable**, and this category does not reinvent it: the child
+  uses «اجعل [وضع] مساويًا [بحث]» for the state, «بثّ» + «عندما أتلقى» for the
+  behaviour change, and the official blocks keep teaching what they always
+  taught;
 - **a priority list decides**. Tasks are kept sorted by priority, ties run in the
   order they were added, and `نفّذ المهمة الأهم` returns the winner and removes
   it — that is how a robot picks «توقّف» over «تقدّم» when the wall is close;
 - **the stage is the world**. `المسافة إلى الحائط` is measured from the sprite to
-  the edge of the stage (it follows any stage size), `تجنّب الحواف` turns away
-  when a wall is closer than 45 units and takes a step back with a small random
-  angle so a robot cannot get stuck in a corner, and `حافظ على مسافة` approaches
-  or retreats six units per call to stay at the wanted distance, facing its
-  target while it moves;
+  the edge of the stage (it follows any stage size) and is the missing half of
+  the official «ارتد إذا كنت عند الحافة»: one reports *how close the wall is*,
+  the other *bounces*. `حافظ على مسافة` approaches or retreats six units per
+  call to hold the wanted gap, facing its target while it moves;
 - **devices**: the gamepad uses the standard mapping (left stick → -100…100 with
   a 0.15 dead zone, buttons A/B/X/Y/L1/R1/start), the phone or tablet tilt comes
   from the `deviceorientation` sensor (γ → س, β − 45° → ص, both -100…100), and
@@ -288,17 +286,17 @@ tilt, a phone's vibration. A physical robot can still be driven later by sending
 the mode and the decision through a variable.
 
 A five-minute lesson: `شغّل` a forever loop → `حافظ على مسافة [100] من [مؤشر
-الفأرة]` → add a hat `عندما يدخل الوضع [توقّف]` that says «وقفت!» → decide with
-`المسافة إلى الحائط` and `بدّل الوضع إلى`.
+الفأرة]` → decide with `المسافة إلى الحائط` and the official `> 60` block → set
+the variable «وضع» and broadcast it, so «عندما أتلقى [توقّف]» runs exactly once.
 
 ### Design rules · قواعد التصميم
 
 The category is meant to stay an instrument of thought, not a shelf of magic
-buttons, so the whole set follows four rules:
+buttons, so the whole set follows five rules:
 
 1. **Every understanding block has an evidence twin.** «صنّف» answers,
-   «أقرب مثال» and «الفارق بين الأول والثاني» say *why*; «الشعور» answers,
-   «الكلمات المؤثرة» say *which words*. A child must be able to explain the
+   «أقرب مثال» and «الفارق بين الأول والثاني» say *why*; «نسبة الإيجابية»
+   answers, «الكلمات المؤثرة» say *which words* made it so. A child must be able to explain the
    answer to a classmate.
 2. **Every hidden threshold has a visible measure.** The hats keep friendly
    defaults (a wiggle of 6 %, a face at 35 % score), but the numbers behind them
@@ -312,10 +310,39 @@ buttons, so the whole set follows four rules:
    writes text, draws a picture or picks a solution. The blocks measure, compare
    and report; the decision, the labels, the priorities and the script stay with
    the child. Identity recognition is deliberately absent: a child is not a class.
+5. **Nothing the official palette already does.** A new block must add a
+   capability; if an official block does the job, the project links to it instead
+   of re-wording it (see the audit below).
 
 A useful test before adding any block: *if this block disappeared, what would
 the child do?* If they would build it from other blocks, it is a shortcut — keep
 it. If they would do nothing at all, it is an authority — open it up instead.
+
+#### The audit: what was removed, and what stayed
+
+A block earns its place only if the official palette cannot already do the job.
+Seven blocks failed that test and are gone:
+
+| Removed | The official block that already does it |
+| --- | --- |
+| `عدد حروف [نص]` | `طول [نص]` — Operators |
+| `هل يحتوي [نص] على [كلمة]؟` | `[نص] تحتوي [نص]؟` — Operators |
+| `هل الشعور في [نص] [إيجابي]؟` | `نسبة الإيجابية` compared with `> 50` / `< 50` / `= 50` — Operators |
+| `بدّل الوضع إلى [وضع]` | `اجعل [وضع] مساويًا …` — Variables |
+| `الوضع الحالي` | the variable reporter itself — Variables |
+| `عندما يدخل الوضع [وضع]` | `بثّ` + `عندما أتلقى [وضع]` — Events |
+| `تجنّب الحواف` | `ارتد إذا كنت عند الحافة` — Motion, together with `المسافة إلى الحائط` |
+
+What stayed, and why it is not a duplicate:
+
+| Block | Closest official block | Why it is still a new capability |
+| --- | --- | --- |
+| `شغّل / أوقف الميكروفون` | `الضجيج` opens the microphone by itself | the official block opens it *silently*; an explicit on/off is the privacy control |
+| `المسافة إلى الحائط [جهة]` | `المسافة إلى [كائن]` | the official one needs another sprite; nothing reports the distance to the stage edge |
+| `حافظ على مسافة [n] من [كائن]` | `اتجه نحو …` + `تحرك` | it also retreats when the target is too close: sign logic plus a dead band, which two blocks cannot express |
+| `أضف مهمة … بأولوية` · `المهمة الأهم` · `نفّذ …` | lists | the priority stays with each task; no list operation sorts by a second value |
+| `ميل الجهاز` · `عصا اليد` · `زر اليد` · `اهتزّ الجهاز` | keyboard and mouse sensing | the palette has no tilt sensor, no gamepad and no vibration |
+| the whole AI, voice and language half | — | nothing official trains a model, listens for a trained word, reads a feeling or counts the words of a sentence |
 
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
