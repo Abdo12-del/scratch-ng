@@ -41,7 +41,9 @@ readable at 32 px in the menu bar. No circle, no ring, no badge, no frame.
 
 Both earlier attempts were rejected on purpose: a plain crop of the sprite kept
 the artwork exact but could not be simplified for 32 px, and a free AI "owl"
-invented a different bird. The accepted version is an AI redraw *of this owl*.
+invented a different bird. The accepted version is an AI redraw *of this owl*,
+and it sits at **76 % of its square** so no container that clips a little can
+cut the cap or the tassel.
 
 ### Where the artwork lives
 
