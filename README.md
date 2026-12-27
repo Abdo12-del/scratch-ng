@@ -161,6 +161,15 @@ to what the official one never had: colours and faces. A project saved with the
 old category still loads it — projects are never broken, the palette simply
 stops offering two doors to the same room.
 
+**This is a decision, not an oversight.** Five of these blocks exist twice in the
+codebase — once in `scratch-vm`'s `videoSensing`, once here (~40 lines) — because
+a child should not have to add two camera categories to reach one camera. The
+cost is accepted deliberately: the switch, the preview and the motion live here
+so the camera has a single door, and a project saved with the old category still
+loads it, which means such a project can show both categories side by side. The
+palette never rewrites a child's project; it simply stops offering two doors to
+the same room.
+
 #### الصوت والكلام · voice (10)
 
 | Block | What it does |
