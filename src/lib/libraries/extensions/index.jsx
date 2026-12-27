@@ -28,6 +28,9 @@ import ngFilesInsetIconURL from './ng-files/small.svg';
 import ngClipboardIconURL from './ng-clipboard/icon.png';
 import ngClipboardInsetIconURL from './ng-clipboard/small.svg';
 
+import ngArduinoIconURL from './ng-arduino/icon.png';
+import ngArduinoInsetIconURL from './ng-arduino/small.svg';
+
 import text2speechIconURL from './text2speech/text2speech.png';
 import text2speechInsetIconURL from './text2speech/text2speech-small.svg';
 
@@ -191,6 +194,27 @@ export default [
                 defaultMessage="احفظ نصًّا في ملف باسمه، واقرأه أو نزّله على جهازك."
                 description="Description for the Ng files extension"
                 id="ng.extension.files.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="الأردوينو"
+                description="Name for the Ng Arduino extension"
+                id="ng.extension.arduino.name"
+            />
+        ),
+        extensionId: 'ngArduino',
+        iconURL: ngArduinoIconURL,
+        insetIconURL: ngArduinoInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="لوحة أونو افتراضية: مِصباح ومؤازر وجرس وحساسات، وشيفرة أردوينو مكافئة، بلا أسلاك."
+                description="Description for the Ng Arduino extension"
+                id="ng.extension.arduino.description"
             />
         ),
         tags: ['tw'],

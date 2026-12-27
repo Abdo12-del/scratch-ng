@@ -32,6 +32,7 @@
     "@turbowarp/scratch-svg-renderer": "^2.0.0",
     "@turbowarp/startaudiocontext": "^1.0.0",
     "@vladmandic/face-api": "^1.7.15",
+    "@wokwi/elements": "^1.9.2",
     "arraybuffer-loader": "^1.0.6",
     "autoprefixer": "^10.7.1",
     "balance-text": "3.3.1",
