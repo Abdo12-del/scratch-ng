@@ -80,9 +80,9 @@ stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stag
 units tall at 100 %. Details and regeneration notes are in
 [`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
-### The Ng block categories · فئات الكتل السبع
+### The Ng block categories · فئات الكتل الثماني
 
-The editor ships **seven** Ng extensions, 80 blocks in all, and they live in
+The editor ships **eight** Ng extensions, 92 blocks in all, and they live in
 **«الإضافات»** — the same library as القلم والموسيقى وترجمة. Each card adds one
 category, so the palette stays as short as the lesson: a child who is not using
 the camera never sees camera blocks.
@@ -90,10 +90,10 @@ the camera never sees camera blocks.
 They are builtin extensions (registered in `src/reducers/vm.js`), so a card works
 with no internet, no account and no model download, and a saved project stores
 only an extension id, never a URL. The library is the **whole** list of what the
-editor can add: twenty cards, every one of them Arabic, and nothing is fetched
+editor can add: twenty-one cards, every one of them Arabic, and nothing is fetched
 from the internet — see «The library» below.
 
-![The seven Ng cards in the extension library](docs/ng-extension-cards.png)
+![The eight Ng cards in the extension library](docs/ng-extension-cards.png)
 
 The split is by *sense*, not by technology: one category for everything the
 camera sees (faces, colours, motion), one for the microphone, one for Arabic
@@ -109,6 +109,7 @@ who wants «the camera» has exactly one place to look.
 | الروبوت | 11 | `ng-robot.js` | priorities, walls and the devices a classroom owns |
 | الملفات | 8 | `ng-files.js` + `ng-file-store.js` | named text files that stay on the device |
 | الحافظة | 4 | `ng-clipboard.js` | one line of text, carried to the rest of the computer |
+| الأردوينو | 12 | `ng-arduino.js` + `ng-arduino-board.js` | a virtual Uno: pins, parts and the sketch they stand for |
 
 They share one context (`ng-context.js`): one camera, one microphone, one class
 list per VM. Two categories can never open the camera twice or disagree about
@@ -276,6 +277,42 @@ granted. So the reading block answers with the project's own copy; nothing is
 read back from the computer. That keeps the privacy promise and removes a
 dialog from the lesson.
 
+#### الأردوينو · the board (12)
+
+| Block | What it does |
+| --- | --- |
+| `[شغّل] اللوحة` | starts (or stops) the board and opens its window; any write starts it too |
+| `هل اللوحة تعمل؟` | boolean, so a script can wait for the board |
+| `اجعل الطرف [13] [مرتفعًا]` | writes a digital pin, the same pin the LED owns |
+| `الطرف [2] الرقمي` | reads that pin back (1 or 0) |
+| `الطرف [A0] التناظري` | reads an analog pin, 0..1023 — A0 follows the knob in the window |
+| `[أضِئ] المصباح على الطرف [13]` | lights or kills the LED and writes the pin with it |
+| `حرّك المؤازر إلى [90] درجة` | 0..180, clamped, and the horn turns in the window |
+| `شغّل نغمة [523] هرتز على الطرف [8] لـ [0.5] ثانية` | the buzzer shows a note while it sounds, then goes quiet by itself |
+| `المسافة أمام الحساس (سم)` | the sonar's reading; the window's slider is what it measures |
+| `قيمة المقاومة المتغيّرة` | the knob, 0..1023 |
+| `سجّل في المراقب [نص]` | one line in the serial monitor, with the board's clock |
+| `أظهر الشيفرة المكافئة` | the Arduino sketch those blocks stand for |
+
+The window is a modal over the editor, not a fourth tab: «الإضافات» adds a
+category, and a category does not get to steal the stage. It draws the board
+with the real **`@wokwi/elements`** parts — the same MIT components the Wokwi
+simulator uses — and nothing else: the six modules are pulled in with a dynamic
+import the first time the window opens (`js/wokwi-elements.js`, 242 KiB), so a
+project that never touches the category downloads none of it.
+
+There are **no wires**. A part owns its pin (LED 13, servo 9, buzzer 8, knob A0,
+sonar 7 and 6) and the block that moves the part moves the pin, so a beginner
+cannot end up with a lit LED on a pin the code never wrote. The pin of each part
+is shown as a red chip above the board.
+
+The board is **not** cycle-accurate and there is no compiler: the blocks write
+the pin state directly (level A of the feasibility study), which is what keeps
+the category offline, instant and free of a toolchain — the reason level B was
+rejected. «أظهر الشيفرة المكافئة» closes the gap instead: the child reads the
+Arduino sketch the blocks stand for, so the step to a real board is a copy, not
+a rewrite. Nothing is uploaded anywhere, and the sketch is read-only.
+
 ### Design rules · قواعد التصميم
 
 The categories are meant to stay an instrument of thought, not a shelf of magic
@@ -363,7 +400,7 @@ What stayed, and why it is not a duplicate:
 ### The library · «الإضافات»
 
 The library is the whole surface of what can be added to a project, and it is
-closed on purpose: **twenty cards, all in Arabic, none of them on the network.**
+closed on purpose: **twenty-one cards, all in Arabic, none of them on the network.**
 
 | Cards | Blocks | Arabic |
 | --- | --- | --- |

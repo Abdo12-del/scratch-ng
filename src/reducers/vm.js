@@ -8,6 +8,7 @@ import NgArabicBlocks from '../lib/extensions/ng-arabic';
 import NgRobotBlocks from '../lib/extensions/ng-robot';
 import NgFilesBlocks from '../lib/extensions/ng-files';
 import NgClipboardBlocks from '../lib/extensions/ng-clipboard';
+import NgArduinoBlocks from '../lib/extensions/ng-arduino';
 
 const SET_VM = 'scratch-gui/vm/SET_VM';
 const defaultVM = new VM();
@@ -21,8 +22,9 @@ defaultVM.attachStorage(storage);
 // stores only the id. They are not preloaded — the palette stays as short as
 // the lesson — and each card in the library adds one category: the camera
 // (faces, colours, motion), the model, the microphone, Arabic, the robot, the
-// files, the clipboard. The first five share one camera and one class list
-// through ng-context.js; the last two only touch the browser's own storage.
+// files, the clipboard, the board. The first five share one camera and one class
+// list through ng-context.js; the next two only touch the browser's own storage,
+// and the board keeps its pins in ng-arduino-board.js for the window to draw.
 const NG_CATEGORIES = [
     ['ngAI', NgAiBlocks],
     ['ngCamera', NgCameraBlocks],
@@ -30,7 +32,8 @@ const NG_CATEGORIES = [
     ['ngArabic', NgArabicBlocks],
     ['ngRobot', NgRobotBlocks],
     ['ngFiles', NgFilesBlocks],
-    ['ngClipboard', NgClipboardBlocks]
+    ['ngClipboard', NgClipboardBlocks],
+    ['ngArduino', NgArduinoBlocks]
 ];
 for (const [id, extension] of NG_CATEGORIES) {
     defaultVM.extensionManager.addBuiltinExtension(id, extension);

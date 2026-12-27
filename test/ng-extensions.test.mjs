@@ -18,6 +18,7 @@ import NgArabicBlocks from '../src/lib/extensions/ng-arabic';
 import NgRobotBlocks from '../src/lib/extensions/ng-robot';
 import NgFilesBlocks from '../src/lib/extensions/ng-files';
 import NgClipboardBlocks from '../src/lib/extensions/ng-clipboard';
+import NgArduinoBlocks from '../src/lib/extensions/ng-arduino';
 import * as fileStore from '../src/lib/extensions/ng-file-store';
 import addAdditionalTranslations from '../src/lib/tw-translations/index.js';
 
@@ -28,7 +29,8 @@ const expectedBlockCounts = {
     ngArabic: 12,
     ngRobot: 11,
     ngFiles: 8,
-    ngClipboard: 4
+    ngClipboard: 4,
+    ngArduino: 12
 };
 
 const classes = {
@@ -38,7 +40,8 @@ const classes = {
     ngArabic: NgArabicBlocks,
     ngRobot: NgRobotBlocks,
     ngFiles: NgFilesBlocks,
-    ngClipboard: NgClipboardBlocks
+    ngClipboard: NgClipboardBlocks,
+    ngArduino: NgArduinoBlocks
 };
 
 const infoOf = id => new classes[id]({}).getInfo();
@@ -56,14 +59,14 @@ test('every category reports the id it is registered under', () => {
     }
 });
 
-test('the palette holds 80 blocks, spread over seven categories', () => {
+test('the palette holds 92 blocks, spread over eight categories', () => {
     let total = 0;
     for (const [id, expected] of Object.entries(expectedBlockCounts)) {
         const blocks = blocksOf(infoOf(id));
         assert.equal(blocks.length, expected, `${id} block count`);
         total += blocks.length;
     }
-    assert.equal(total, 80);
+    assert.equal(total, 92);
 });
 
 test('no opcode is defined twice anywhere in the palette', () => {
@@ -132,6 +135,49 @@ test('clipboard copies, answers, and forgets', () => {
     clipboard.clear();
     assert.equal(clipboard.paste(), '');
     assert.equal(clipboard.hasText(), false);
+});
+
+test('the board keeps the pin a part owns, and writes the sketch with it', () => {
+    const blocks = new NgArduinoBlocks({});
+    const board = blocks.board;
+    assert.equal(blocks.isRunning(), false);
+    assert.equal(blocks.power({ACTION: 'شغّل'}), true);
+    assert.equal(blocks.isRunning(), true);
+    assert.equal(board.windowOpen, true, 'starting the board opens its window');
+
+    // الطرف 13 مصباح: الكتابة عليه تترك البصلة مضيئة، والقراءة تعيد ما كُتب.
+    assert.equal(blocks.setLed({PIN: '13', ACTION: 'أضِئ'}), true);
+    assert.equal(blocks.readDigital({PIN: '13'}), 1);
+    assert.equal(board.snapshot().ledOn, true);
+    assert.equal(blocks.setLed({PIN: '13', ACTION: 'أطفئ'}), false);
+    assert.equal(blocks.readDigital({PIN: '13'}), 0);
+
+    // المؤازر لا يقبل زاوية خارج 0..180.
+    assert.equal(blocks.setServo({ANGLE: 240}), 180);
+    assert.equal(board.snapshot().servoAngle, 180);
+
+    // المقاومة المتغيّرة تُقرأ على A0، والحساس يعطي المسافة التي ضبطناها.
+    board.setPot(700);
+    assert.equal(blocks.readAnalog({PIN: 'A0'}), 700);
+    board.setDistance(63);
+    assert.equal(blocks.measure(), 63);
+
+    // السجل والمراقب يقيسان الوقت من لحظة التشغيل.
+    blocks.serial({TEXT: 'الطرف 13 مرتفع'});
+    const lines = board.snapshot().log;
+    assert.match(lines[lines.length - 1].clock, /^\d{2}:\d{2}$/);
+    assert.equal(lines[lines.length - 1].text, 'الطرف 13 مرتفع');
+
+    // الشيفرة المكافئة تحمل ما كتبناه، بأسماء أردوينو لا بأسمائنا.
+    const sketch = board.snapshot().code;
+    assert.match(sketch, /void setup\(\)/);
+    assert.match(sketch, /Serial\.begin\(9600\)/);
+    assert.match(sketch, /digitalWrite\(13, LOW\)/);
+    assert.match(sketch, /servo9\.write\(180\)/);
+
+    assert.equal(blocks.power({ACTION: 'أوقف'}), false);
+    assert.equal(blocks.isRunning(), false);
+    assert.equal(blocks.readDigital({PIN: '13'}), 0, 'stopping the board clears its pins');
 });
 
 test('nothing in the extension library is fetched from the internet', () => {
