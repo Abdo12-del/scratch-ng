@@ -231,6 +231,53 @@ well; it does not understand sarcasm («يا سلام، يوم جميل!»), and
 not in the lexicon simply does not count — which is the same lesson the text
 classifier teaches about data: give examples, or write words the computer knows.
 
+### Robot · الروبوت
+
+The last group turns a sprite into a robot: it has modes, it has a task list with
+priorities, it knows where the walls are, and it obeys the devices the classroom
+already owns (`src/lib/extensions/ng-robot.js`).
+
+![The robot blocks in the palette](docs/ng-ai-robot-blocks.png)
+
+| Group | Blocks |
+| --- | --- |
+| الأوضاع | `عندما يدخل الوضع [تقدّم]` (hat) · `بدّل الوضع إلى [بحث]` · `الوضع الحالي` |
+| المهام | `أضف مهمة [توقّف] بأولوية [5]` · `المهمة الأهم` · `نفّذ المهمة الأهم` · `امسح المهام` |
+| التحكّم الذكي | `المسافة إلى الحائط [يمين]` · `حافظ على مسافة [100] من [مؤشر الفأرة]` · `تجنّب الحواف` |
+| الأجهزة | `هل يد التحكّم موصولة؟` · `مقدار عصا اليد [س]` · `هل زر اليد [A] مضغوط؟` · `ميل الجهاز [س]` · `اهتزّ الجهاز [200] مللي ثانية` |
+
+How a real robot thinks, and how these blocks say it:
+
+- **a mode is the whole behaviour**. `بدّل الوضع إلى [بحث]` changes the robot's
+  state, `الوضع الحالي` reports it, and `عندما يدخل الوضع` fires exactly once per
+  entry — the same edge rule as the camera hats, so a script can start its
+  «بحث» routine when the mode changes and never restart it every frame;
+- **a priority list decides**. Tasks are kept sorted by priority, ties run in the
+  order they were added, and `نفّذ المهمة الأهم` returns the winner and removes
+  it — that is how a robot picks «توقّف» over «تقدّم» when the wall is close;
+- **the stage is the world**. `المسافة إلى الحائط` is measured from the sprite to
+  the edge of the stage (it follows any stage size), `تجنّب الحواف` turns away
+  when a wall is closer than 45 units and takes a step back with a small random
+  angle so a robot cannot get stuck in a corner, and `حافظ على مسافة` approaches
+  or retreats six units per call to stay at the wanted distance, facing its
+  target while it moves;
+- **devices**: the gamepad uses the standard mapping (left stick → -100…100 with
+  a 0.15 dead zone, buttons A/B/X/Y/L1/R1/start), the phone or tablet tilt comes
+  from the `deviceorientation` sensor (γ → س, β − 45° → ص, both -100…100), and
+  `اهتزّ الجهاز` uses `navigator.vibrate`. All three are optional: on a desktop
+  with no pad and no sensor the blocks report 0 and false instead of failing.
+
+Honest limits: this is the *brain* of the robot, not a driver for Arduino or
+micro:bit boards — those need Web Serial or Web Bluetooth plus a different
+driver per board, and they would break the offline, one-file project promise.
+The devices here are the ones in a real classroom: a USB gamepad, a tablet's
+tilt, a phone's vibration. A physical robot can still be driven later by sending
+the mode and the decision through a variable.
+
+A five-minute lesson: `شغّل` a forever loop → `حافظ على مسافة [100] من [مؤشر
+الفأرة]` → add a hat `عندما يدخل الوضع [توقّف]` that says «وقفت!» → decide with
+`المسافة إلى الحائط` and `بدّل الوضع إلى`.
+
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
 language picker in Settings still lets anyone switch.

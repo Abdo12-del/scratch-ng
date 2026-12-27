@@ -22,6 +22,7 @@ import NgVision from './ng-vision';
 import FaceTracker from './ng-face';
 import SoundSense from './ng-sound';
 import Language from './ng-language';
+import RobotControl from './ng-robot';
 
 // A whole class of 30 students writing sentences by hand will not go past this.
 // The cap keeps the per-frame cost of the «عندما يُصنَّف» hat negligible.
@@ -104,6 +105,8 @@ class NgAiExtension {
         this.faceTracker = new FaceTracker(runtime);
         // الأوامر الصوتية: ميكروفون + بصمات كلمات يدرّبها الطفل بنفسه.
         this.sound = new SoundSense(runtime);
+        // الروبوت: الأوضاع والمهام والأجهزة (يد التحكّم، ميل الهاتف).
+        this.robot = new RobotControl(runtime);
         this.classes = new Map(); // normalized name -> {name, examples}
         this.examples = []; // {classKey, features}
         this.version = 0; // bumped on every change, used to invalidate the cache
@@ -624,6 +627,154 @@ class NgAiExtension {
                             defaultValue: 'الكتاب'
                         }
                     }
+                },
+                '---',
+                {
+                    opcode: 'whenRobotMode',
+                    blockType: BlockType.HAT,
+                    text: 'عندما يدخل الوضع [MODE]',
+                    arguments: {
+                        MODE: {
+                            type: ArgumentType.STRING,
+                            menu: 'mode',
+                            defaultValue: 'تقدّم'
+                        }
+                    }
+                },
+                {
+                    opcode: 'setRobotMode',
+                    blockType: BlockType.COMMAND,
+                    text: 'بدّل الوضع إلى [MODE]',
+                    arguments: {
+                        MODE: {
+                            type: ArgumentType.STRING,
+                            menu: 'mode',
+                            defaultValue: 'بحث'
+                        }
+                    }
+                },
+                {
+                    opcode: 'robotMode',
+                    blockType: BlockType.REPORTER,
+                    text: 'الوضع الحالي'
+                },
+                '---',
+                {
+                    opcode: 'addTask',
+                    blockType: BlockType.COMMAND,
+                    text: 'أضف مهمة [TASK] بأولوية [PRIORITY]',
+                    arguments: {
+                        TASK: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'توقّف'
+                        },
+                        PRIORITY: {
+                            type: ArgumentType.NUMBER,
+                            defaultValue: '5'
+                        }
+                    }
+                },
+                {
+                    opcode: 'topTask',
+                    blockType: BlockType.REPORTER,
+                    text: 'المهمة الأهم'
+                },
+                {
+                    opcode: 'popTask',
+                    blockType: BlockType.COMMAND,
+                    text: 'نفّذ المهمة الأهم'
+                },
+                {
+                    opcode: 'clearTasks',
+                    blockType: BlockType.COMMAND,
+                    text: 'امسح المهام'
+                },
+                '---',
+                {
+                    opcode: 'wallDistance',
+                    blockType: BlockType.REPORTER,
+                    text: 'المسافة إلى الحائط [SIDE]',
+                    arguments: {
+                        SIDE: {
+                            type: ArgumentType.STRING,
+                            menu: 'side',
+                            defaultValue: 'يمين'
+                        }
+                    }
+                },
+                {
+                    opcode: 'keepDistance',
+                    blockType: BlockType.COMMAND,
+                    text: 'حافظ على مسافة [DISTANCE] من [TARGET]',
+                    arguments: {
+                        DISTANCE: {
+                            type: ArgumentType.NUMBER,
+                            defaultValue: '100'
+                        },
+                        TARGET: {
+                            type: ArgumentType.STRING,
+                            menu: 'target',
+                            defaultValue: 'مؤشر الفأرة'
+                        }
+                    }
+                },
+                {
+                    opcode: 'avoidEdges',
+                    blockType: BlockType.COMMAND,
+                    text: 'تجنّب الحواف'
+                },
+                '---',
+                {
+                    opcode: 'padConnected',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل يد التحكّم موصولة؟'
+                },
+                {
+                    opcode: 'padStick',
+                    blockType: BlockType.REPORTER,
+                    text: 'مقدار عصا اليد [AXIS]',
+                    arguments: {
+                        AXIS: {
+                            type: ArgumentType.STRING,
+                            menu: 'axis',
+                            defaultValue: 'س'
+                        }
+                    }
+                },
+                {
+                    opcode: 'padButton',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'هل زر اليد [BUTTON] مضغوط؟',
+                    arguments: {
+                        BUTTON: {
+                            type: ArgumentType.STRING,
+                            menu: 'button',
+                            defaultValue: 'A'
+                        }
+                    }
+                },
+                {
+                    opcode: 'deviceTilt',
+                    blockType: BlockType.REPORTER,
+                    text: 'ميل الجهاز [AXIS]',
+                    arguments: {
+                        AXIS: {
+                            type: ArgumentType.STRING,
+                            menu: 'axis',
+                            defaultValue: 'س'
+                        }
+                    }
+                },
+                {
+                    opcode: 'vibrateDevice',
+                    blockType: BlockType.COMMAND,
+                    text: 'اهتزّ الجهاز [MILLISECONDS] مللي ثانية',
+                    arguments: {
+                        MILLISECONDS: {
+                            type: ArgumentType.NUMBER,
+                            defaultValue: '200'
+                        }
+                    }
                 }
             ],
             menus: {
@@ -643,6 +794,22 @@ class NgAiExtension {
                 mood: {
                     acceptReporters: false,
                     items: ['إيجابي', 'سلبي', 'محايد']
+                },
+                mode: {
+                    acceptReporters: false,
+                    items: ['تقدّم', 'توقّف', 'بحث', 'عودة', 'هروب']
+                },
+                side: {
+                    acceptReporters: false,
+                    items: ['يمين', 'يسار', 'أعلى', 'أسفل']
+                },
+                button: {
+                    acceptReporters: false,
+                    items: ['A', 'B', 'X', 'Y', 'L1', 'R1', 'بداية']
+                },
+                target: {
+                    acceptReporters: true,
+                    items: 'targetMenu'
                 }
             }
         };
@@ -1056,6 +1223,139 @@ class NgAiExtension {
      */
     textRoot (args) {
         return Language.rootOf(args.WORD);
+    }
+
+    /**
+     * أهداف «حافظ على مسافة»: مؤشر الفأرة وكل كائنات المشروع.
+     * @returns {Array<string>} الأهداف
+     */
+    targetMenu () {
+        const names = ['مؤشر الفأرة'];
+        const targets = (this.runtime && this.runtime.targets) || [];
+        for (const target of targets) {
+            if (target.isOriginal && !target.isStage && target.sprite && target.sprite.name) {
+                names.push(target.sprite.name);
+            }
+        }
+        return names;
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {boolean} هل دخلنا هذا الوضع الآن؟
+     */
+    whenRobotMode (args) {
+        return this.robot.whenMode(args.MODE);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {string} الوضع الحالي
+     */
+    setRobotMode (args) {
+        return this.robot.setMode(args.MODE);
+    }
+
+    /**
+     * @returns {string} الوضع الحالي
+     */
+    robotMode () {
+        return this.robot.currentMode();
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {void}
+     */
+    addTask (args) {
+        this.robot.addTask(args);
+    }
+
+    /**
+     * @returns {string} المهمة الأهم
+     */
+    topTask () {
+        return this.robot.topTask();
+    }
+
+    /**
+     * @returns {string} المهمة المنفّذة
+     */
+    popTask () {
+        return this.robot.popTask();
+    }
+
+    /**
+     * @returns {void}
+     */
+    clearTasks () {
+        this.robot.clearTasks();
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @param {object} util block utility
+     * @returns {number} المسافة إلى الحائط
+     */
+    wallDistance (args, util) {
+        return this.robot.wallDistance(args.SIDE, util);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @param {object} util block utility
+     * @returns {void}
+     */
+    keepDistance (args, util) {
+        this.robot.keepDistance(args, util);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @param {object} util block utility
+     * @returns {void}
+     */
+    avoidEdges (args, util) {
+        this.robot.avoidEdges(util);
+    }
+
+    /**
+     * @returns {boolean} هل يد التحكّم موصولة؟
+     */
+    padConnected () {
+        return this.robot.padConnected();
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} -100..100
+     */
+    padStick (args) {
+        return this.robot.padStick(args.AXIS);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {boolean} هل الزر مضغوط؟
+     */
+    padButton (args) {
+        return this.robot.padButton(args.BUTTON);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} -100..100
+     */
+    deviceTilt (args) {
+        return this.robot.tilt(args.AXIS);
+    }
+
+    /**
+     * @param {object} args block arguments
+     * @returns {number} مدة الاهتزاز
+     */
+    vibrateDevice (args) {
+        return this.robot.vibrate(args);
     }
 
     /**
