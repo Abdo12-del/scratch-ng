@@ -14,6 +14,7 @@
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
+import categoryIconURI from '../libraries/extensions/ng-camera/small.svg';
 import NgCore from './ng-core';
 import NgVision from './ng-vision';
 
@@ -24,6 +25,7 @@ class NgCameraBlocks extends NgCore {
             name: 'الكاميرا',
             color1: '#2E86C1',
             color2: '#2471A3',
+            blockIconURI: categoryIconURI,
             color3: '#1B4F72',
             blocks: [
                 {

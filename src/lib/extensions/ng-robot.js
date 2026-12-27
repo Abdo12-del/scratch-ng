@@ -9,6 +9,7 @@
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
+import categoryIconURI from '../libraries/extensions/ng-robot/small.svg';
 import NgCore from './ng-core';
 
 class NgRobotBlocks extends NgCore {
@@ -18,6 +19,7 @@ class NgRobotBlocks extends NgCore {
             name: 'الروبوت',
             color1: '#546E7A',
             color2: '#435964',
+            blockIconURI: categoryIconURI,
             color3: '#33454D',
             blocks: [
                 {

@@ -11,6 +11,7 @@
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
+import categoryIconURI from '../libraries/extensions/ng-ai/small.svg';
 import NgCore from './ng-core';
 
 class NgAiBlocks extends NgCore {
@@ -20,6 +21,7 @@ class NgAiBlocks extends NgCore {
             name: 'الذكاء الاصطناعي',
             color1: '#00A99D',
             color2: '#00877D',
+            blockIconURI: categoryIconURI,
             color3: '#006F66',
             blocks: [
                 {

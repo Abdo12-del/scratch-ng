@@ -1,37 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" width="96" height="96" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2E86C1"/>
-      <stop offset="1" stop-color="#1B4F72"/>
-    </linearGradient>
-  </defs>
-  <rect width="600" height="372" fill="url(#bg)"/>
-
-  <g>
-    <g fill="#ffffff">
-      <rect x="150" y="120" width="230" height="150" rx="30" opacity="0.95"/>
-      <path d="M370 160 l60 -30 v130 l-60 -30 z" opacity="0.95"/>
-      <circle cx="235" cy="195" r="46" fill="#2E86C1"/>
-      <circle cx="235" cy="195" r="22" fill="#ffffff"/>
-    </g>
-    <g>
-      <circle cx="405" cy="115" r="16" fill="#ffd166"/>
-      <circle cx="452" cy="145" r="13" fill="#ef476f"/>
-      <circle cx="430" cy="90" r="11" fill="#06d6a0"/>
-    </g></g>
-  <g transform="translate(478 250)">
-    <rect width="106" height="106" rx="22" fill="#12232b" opacity="0.92"/>
-    <g transform="translate(53 53) scale(0.42) translate(-53 -53)">
-    <g fill="#ffffff">
-      <rect x="150" y="120" width="230" height="150" rx="30" opacity="0.95"/>
-      <path d="M370 160 l60 -30 v130 l-60 -30 z" opacity="0.95"/>
-      <circle cx="235" cy="195" r="46" fill="#2E86C1"/>
-      <circle cx="235" cy="195" r="22" fill="#ffffff"/>
-    </g>
-    <g>
-      <circle cx="405" cy="115" r="16" fill="#ffd166"/>
-      <circle cx="452" cy="145" r="13" fill="#ef476f"/>
-      <circle cx="430" cy="90" r="11" fill="#06d6a0"/>
-    </g></g>
+<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#FFF" stroke="#575E75" stroke-width="2" stroke-linejoin="round">
+    <rect x="5" y="11" width="24" height="19" rx="4"/>
+    <path d="M29 17 l6 -3 v13 l-6 -3 z"/>
   </g>
+  <circle cx="17" cy="20.5" r="5.5" fill="#4C97FF" stroke="#575E75" stroke-width="2"/>
+  <circle cx="33.5" cy="6" r="2" fill="#FFD166" stroke="#575E75" stroke-width="1.6"/>
 </svg>

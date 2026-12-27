@@ -7,19 +7,19 @@ import musicInsetIconURL from './music/music-small.svg';
 import penIconURL from './pen/pen.png';
 import penInsetIconURL from './pen/pen-small.svg';
 
-import ngCameraIconURL from './ng-camera/icon.svg';
+import ngCameraIconURL from './ng-camera/icon.png';
 import ngCameraInsetIconURL from './ng-camera/small.svg';
 
-import ngAiIconURL from './ng-ai/icon.svg';
+import ngAiIconURL from './ng-ai/icon.png';
 import ngAiInsetIconURL from './ng-ai/small.svg';
 
-import ngVoiceIconURL from './ng-voice/icon.svg';
+import ngVoiceIconURL from './ng-voice/icon.png';
 import ngVoiceInsetIconURL from './ng-voice/small.svg';
 
-import ngArabicIconURL from './ng-arabic/icon.svg';
+import ngArabicIconURL from './ng-arabic/icon.png';
 import ngArabicInsetIconURL from './ng-arabic/small.svg';
 
-import ngRobotIconURL from './ng-robot/icon.svg';
+import ngRobotIconURL from './ng-robot/icon.png';
 import ngRobotInsetIconURL from './ng-robot/small.svg';
 
 import text2speechIconURL from './text2speech/text2speech.png';

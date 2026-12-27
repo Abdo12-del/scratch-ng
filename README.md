@@ -70,6 +70,8 @@ They are builtin extensions (registered in `src/reducers/vm.js`), so a card work
 with no internet, no account and no model download, and a saved project stores
 only an extension id, never a URL.
 
+![The five Ng cards in the extension library](docs/ng-extension-cards.png)
+
 The split is by *sense*, not by technology: one category for everything the
 camera sees (faces, colours, motion), one for the microphone, one for Arabic
 text, one for the robot, and one for the model that learns from examples. A child

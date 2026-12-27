@@ -8,6 +8,7 @@
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
+import categoryIconURI from '../libraries/extensions/ng-arabic/small.svg';
 import NgCore from './ng-core';
 import Language from './ng-language';
 
@@ -18,6 +19,7 @@ class NgArabicBlocks extends NgCore {
             name: 'اللغة العربية',
             color1: '#C0392B',
             color2: '#962D22',
+            blockIconURI: categoryIconURI,
             color3: '#71221A',
             blocks: [
                 {

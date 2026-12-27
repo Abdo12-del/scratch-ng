@@ -14,6 +14,7 @@
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
+import categoryIconURI from '../libraries/extensions/ng-voice/small.svg';
 import NgCore from './ng-core';
 
 class NgVoiceBlocks extends NgCore {
@@ -23,6 +24,7 @@ class NgVoiceBlocks extends NgCore {
             name: 'الصوت والكلام',
             color1: '#D35400',
             color2: '#A84300',
+            blockIconURI: categoryIconURI,
             color3: '#7E3200',
             blocks: [
                 {
