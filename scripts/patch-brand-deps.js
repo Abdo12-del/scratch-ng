@@ -32,6 +32,16 @@ const REPLACEMENTS = [
 
 const PAINT_DIR = path.join(__dirname, '..', 'node_modules', 'scratch-paint', 'src');
 
+// TurboWarp's own category is hardcoded as `name: 'TurboWarp'` inside scratch-vm,
+// with no message id to translate, so it would sit in an Arabic palette under an
+// English brand name. Rename it once, in place; the extension id stays `tw`, so
+// saved projects keep working.
+const TW_EXTENSION = path.join(
+    __dirname, '..', 'node_modules', 'scratch-vm', 'src', 'extensions', 'tw', 'index.js'
+);
+const TW_NAME = /name: 'TurboWarp'/;
+const TW_NAME_NEW = "name: '\u0643\u062a\u0644 Scratch NG'";
+
 const walk = directory => {
     let files = [];
     for (const entry of fs.readdirSync(directory, {withFileTypes: true})) {
@@ -58,7 +68,23 @@ const patchFile = file => {
     return false;
 };
 
+const patchTwExtensionName = () => {
+    if (!fs.existsSync(TW_EXTENSION)) {
+        return;
+    }
+    const original = fs.readFileSync(TW_EXTENSION, 'utf8');
+    const patched = original
+        .replace("name: '\u0643\u062a\u0644 Scratch NG'", 'name: \'TurboWarp\'')
+        .replace(TW_NAME, TW_NAME_NEW);
+    if (patched !== original) {
+        fs.writeFileSync(TW_EXTENSION, patched);
+        console.log('[ng-academy] Renamed the `tw` category to «كتل Scratch NG».');
+    }
+};
+
 const main = () => {
+    patchTwExtensionName();
+
     if (!fs.existsSync(PAINT_DIR)) {
         // Dependencies not installed yet, or a production install without them.
         return;

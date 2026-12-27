@@ -59,18 +59,20 @@ stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stag
 units tall at 100 %. Details and regeneration notes are in
 [`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
-### The Ng block categories · فئات الكتل الخمس
+### The Ng block categories · فئات الكتل السبع
 
-The editor ships **five** Ng extensions, 68 blocks in all, and they live in
+The editor ships **seven** Ng extensions, 80 blocks in all, and they live in
 **«الإضافات»** — the same library as القلم والموسيقى وترجمة. Each card adds one
 category, so the palette stays as short as the lesson: a child who is not using
 the camera never sees camera blocks.
 
 They are builtin extensions (registered in `src/reducers/vm.js`), so a card works
 with no internet, no account and no model download, and a saved project stores
-only an extension id, never a URL.
+only an extension id, never a URL. The library is the **whole** list of what the
+editor can add: twenty cards, every one of them Arabic, and nothing is fetched
+from the internet — see «The library» below.
 
-![The five Ng cards in the extension library](docs/ng-extension-cards.png)
+![The seven Ng cards in the extension library](docs/ng-extension-cards.png)
 
 The split is by *sense*, not by technology: one category for everything the
 camera sees (faces, colours, motion), one for the microphone, one for Arabic
@@ -84,6 +86,8 @@ who wants «the camera» has exactly one place to look.
 | الصوت والكلام | 10 | `ng-voice.js` | the microphone, and words the child teaches by voice |
 | اللغة العربية | 12 | `ng-arabic.js` | the shape of an Arabic sentence, read by rules |
 | الروبوت | 11 | `ng-robot.js` | priorities, walls and the devices a classroom owns |
+| الملفات | 8 | `ng-files.js` + `ng-file-store.js` | named text files that stay on the device |
+| الحافظة | 4 | `ng-clipboard.js` | one line of text, carried to the rest of the computer |
 
 They share one context (`ng-context.js`): one camera, one microphone, one class
 list per VM. Two categories can never open the camera twice or disagree about
@@ -217,6 +221,40 @@ State and events stay with the official blocks: «اجعل [وضع] مساويً
 mode, «بثّ» + «عندما أتلقى» for the behaviour change, «ارتد إذا كنت عند الحافة»
 for bouncing. This category adds only what the palette does not have.
 
+#### الملفات · files (8)
+
+| Block | What it does |
+| --- | --- |
+| `احفظ [نص] في الملف [اسم]` | replaces the body of that file (creates it if needed) |
+| `أضِف [نص] إلى الملف [اسم]` | appends on its own line, so a diary grows by itself |
+| `محتوى الملف [اسم]` | the file body, or empty when the file does not exist |
+| `هل يوجد ملف اسمه [اسم]؟` | boolean, for guarding a read |
+| `قائمة الملفات` | every name the project saved, joined with «،» |
+| `نزّل الملف [اسم] إلى جهازي` | a real `.txt` in the downloads folder |
+| `اقرأ ملفًّا من جهازي باسم [اسم]` | picks a text file and keeps it under that name |
+| `احذف الملف [اسم]` | forgets it |
+
+A file is a **name and a string**, kept by the browser (`localStorage`, prefix
+`ng-files:`), not a path: a child cannot read or delete anything of the family
+computer, and no permission dialog interrupts a lesson. «نزّل» is the one door
+out to the real disk, and «اقرأ من جهازي» is the one door in — both only for
+text the child chose.
+
+#### الحافظة · clipboard (4)
+
+| Block | What it does |
+| --- | --- |
+| `انسخ [نص] إلى الحافظة` | puts the text on the system clipboard **and** keeps a copy in the project |
+| `النص في الحافظة` | the text this project last copied |
+| `هل الحافظة فيها نص؟` | boolean |
+| `امسح الحافظة` | empties both |
+
+Browsers let a page *write* to the clipboard freely but only *read* it after an
+explicit permission prompt, which a child following a script would never see
+granted. So the reading block answers with the project's own copy; nothing is
+read back from the computer. That keeps the privacy promise and removes a
+dialog from the lesson.
+
 ### Design rules · قواعد التصميم
 
 The categories are meant to stay an instrument of thought, not a shelf of magic
@@ -301,6 +339,50 @@ What stayed, and why it is not a duplicate:
 | the face blocks | `faceSensing` (gallery) | that one needs a CDN; ours runs from files that ship with the editor |
 | the model, the voice and the Arabic half | — | nothing official trains a model, listens for a trained word, reads a feeling or counts the words of a sentence |
 
+### The library · «الإضافات»
+
+The library is the whole surface of what can be added to a project, and it is
+closed on purpose: **twenty cards, all in Arabic, none of them on the network.**
+
+| Cards | Blocks | Arabic |
+| --- | --- | --- |
+| 7 Ng categories | 80 | written in Arabic |
+| 10 official extensions (الموسيقى، القلم، النص إلى كلام، الترجمة، مايكي مايكي، micro:bit، EV3، BOOST، WeDo2، gdxfor) | the full official set | 559/559 messages in `@turbowarp/scratch-l10n` |
+| 3 TurboWarp additions (كتل Scratch NG، إضافة مخصّصة، لبنات تُخرج قيمًا) | — | the 12 strings in `src/lib/tw-translations/ng-tw-ar.json` |
+
+Those twelve strings are the only Arabic that upstream does not ship: the card
+names and descriptions of the three TurboWarp entries, the five blocks of the
+`tw` category and «حدّدت المنصة: لبنات قلم أقل» inside the pen extension (that one
+is missing from the English bundle too). They are merged **after** the upstream
+translations, so they win, and `test/ng-extensions.test.mjs` fails if one of them
+disappears.
+
+#### The online gallery was removed — a decision, not an oversight
+
+Upstream TurboWarp offers a second list under the library: hundreds of
+user-contributed extensions fetched from `extensions.turbowarp.org`. It was
+removed here, and the reason is structural rather than editorial:
+
+1. **Its blocks can never be Arabic.** A loaded extension is translated through
+   `scratch-vm/src/extension-support/tw-l10n.js`, which starts with
+   `translate.setup({})` — no translations are handed to it — derives message
+   ids from the English text itself (`_last key pressed`) and keeps the default
+   when nothing matches. Translating one gallery extension therefore means
+   mapping every English string of that file by hand, and any edit by its author
+   silently undoes the mapping.
+2. **It needs the internet for its whole point.** Every card there is a URL; the
+   editor promises to work in a classroom with no connection.
+3. **It duplicates what the palette already has.** The gallery's useful ideas
+   (face sensing, mouse and keys, time) are already in «الكاميرا», in the `tw`
+   blocks or in the official الاستشعار — and the two ideas it had that nothing
+   here replaced (files, clipboard) are now the two Ng categories above.
+
+The removal is enforced: `test/ng-extensions.test.mjs` fails if
+`src/containers/extension-library.jsx` or `src/lib/libraries/extensions/index.jsx`
+reaches the network again. A project that already contains a gallery extension
+still loads its code from its URL exactly as before — the change is to the
+library, not to the loader.
+
 Typography is **Cairo** (Arabic + Latin), self-hosted through `@fontsource/cairo`
 — see `src/lib/fonts.js`. Arabic (`ar`) is the default editor language; the
 language picker in Settings still lets anyone switch.
@@ -319,7 +401,9 @@ npm run build
 
 `npm ci` also runs `scripts/patch-brand-deps.js`, which recolors the hardcoded
 accent icons inside the `scratch-paint` dependency to the academy blue (the rest
-of scratch-paint already follows the GUI's `--paint-*` theme variables).
+of scratch-paint already follows the GUI's `--paint-*` theme variables), and
+renames the hardcoded `TurboWarp` title of the `tw` category (in `scratch-vm`) to
+«كتل Scratch NG». Both patches are idempotent.
 
 ## License
 

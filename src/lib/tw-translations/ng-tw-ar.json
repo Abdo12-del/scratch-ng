@@ -1,0 +1,14 @@
+{
+  "tw.customReporters.name": "لبنات تُخرج قيمًا",
+  "tw.customReporters.description": "تسمح للبناتك المخصّصة بإخراج قيمة واستعمالها كمدخل.",
+  "tw.twExtension.name": "كتل {APP_NAME}",
+  "tw.twExtension.description": "كتل جديدة وغريبة.",
+  "tw.customExtension.name": "إضافة مخصّصة",
+  "tw.customExtension.description": "حمّل إضافةً من رابط أو ملف أو شيفرة جافاسكربت.",
+  "tw.blocks.lastKeyPressed": "آخر زرّ ضُغط",
+  "tw.blocks.buttonIsDown": "زرّ الفأرة [MOUSE_BUTTON] مضغوط؟",
+  "tw.blocks.mouseButton.primary": "يسار (أساسي)",
+  "tw.blocks.mouseButton.middle": "أوسط",
+  "tw.blocks.mouseButton.secondary": "يمين (ثانوي)",
+  "tw.pen.stageSelected": "حدّدت المنصة: لبنات قلم أقل"
+}
