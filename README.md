@@ -43,7 +43,10 @@ Both earlier attempts were rejected on purpose: a plain crop of the sprite kept
 the artwork exact but could not be simplified for 32 px, and a free AI "owl"
 invented a different bird. The accepted version is an AI redraw *of this owl*,
 and it sits at **76 % of its square** so no container that clips a little can
-cut the cap or the tassel.
+cut the cap or the tassel. The AI left one opaque white wedge between the cap
+and the tassel — background that the flood fill could not reach because it was
+enclosed — so every interior white patch above the glasses is cleared on export;
+the lenses and their highlights stay white.
 
 ### Where the artwork lives
 
