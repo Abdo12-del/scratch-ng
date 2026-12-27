@@ -121,6 +121,8 @@ How it works, and why it is cheap enough for a classroom laptop:
   the text blocks: the frame becomes a 4×4 grid of colour shares, so
   «قلم أحمر» and «قلم أزرق» land in different classes without any model file.
 
+![The face blocks, with the camera preview behind the stage](docs/ng-ai-face-blocks.png)
+
 Face detection is the one place that needs a model: the tiny BlazeFace-style
 detector (190 KB) and the 76 KB landmark model ship in `static/vision/`, and the
 1.3 MB library (`@vladmandic/face-api`, tfjs included) is a **separate webpack
