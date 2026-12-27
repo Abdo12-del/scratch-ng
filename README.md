@@ -27,16 +27,37 @@ Scratch Foundation or MIT.
 The theme is defined in `src/lib/themes/accent/brand.js`,
 `src/lib/themes/gui/light.js` and `src/lib/themes/blocks/three.js`.
 
+### The logo is the owl, redrawn
+
+The mark is our own بومة (`src/lib/libraries/ng-academy/owl-icon.png`) **redrawn
+by AI as a logo** — not a new bird and not a crop of the sprite.
+
+What was kept from the character, deliberately: the navy mortarboard with the
+tassel on the right, the two big round glasses with navy frames and blue irises,
+the small orange beak, the sky-blue feathers and the two feather tufts. What
+changed: head only (no scroll, chalk, wings or body), a tidier symmetrical
+silhouette, thicker even outlines and fewer small details, so the mark stays
+readable at 32 px in the menu bar. No circle, no ring, no badge, no frame.
+
+Both earlier attempts were rejected on purpose: a plain crop of the sprite kept
+the artwork exact but could not be simplified for 32 px, and a free AI "owl"
+invented a different bird. The accepted version is an AI redraw *of this owl*,
+and it sits at **76 % of its square** so no container that clips a little can
+cut the cap or the tassel. The AI left one opaque white wedge between the cap
+and the tassel — background that the flood fill could not reach because it was
+enclosed — so every interior white patch above the glasses is cleared on export;
+the lenses and their highlights stay white.
+
 ### Where the artwork lives
 
 Every academy image has one official home — nothing here is decorative or unused:
 
 | Asset | Files | Official placement |
 | --- | --- | --- |
-| Owl badge (transparent, 512×512) | `static/images/ng-academy-logo.png` | menu bar (32 px, next to the wordmark), loading splash (150 px, above the stacked wordmark), credits header (96 px) |
-| Favicon (badge on white) | `static/favicon.svg`, `static/favicon.ico` | browser tab and bookmarks |
-| App icon (badge on sky blue) | `static/images/192.png`, `static/images/512.png`, `static/images/apple-touch-icon.png` | installed app icon (192/512) and iOS home screen |
-| Maskable app icon | `static/images/maskable-512.png` | Android adaptive icon; the badge is kept inside the 80 % safe zone |
+| Owl mark (transparent, 512×512) | `static/images/ng-owl-logo.png` | menu bar (32 px, next to the wordmark), loading splash (168 px, above the stacked wordmark), credits header (96 px) |
+| Favicon (the owl mark) | `static/favicon.svg`, `static/favicon.ico` | browser tab and bookmarks |
+| App icon (owl mark on sky blue) | `static/images/192.png`, `static/images/512.png`, `static/images/apple-touch-icon.png` | installed app icon (192/512) and iOS home screen |
+| Maskable app icon | `static/images/maskable-512.png` | Android adaptive icon; the owl mark is kept inside the 60 % safe zone |
 | Characters | `src/lib/libraries/ng-academy/{girl,boy,owl}.png` | sprite library cards (the three at the top) and, for the owl, the default project sprite |
 | Character poses | `src/lib/libraries/ng-academy/` (see below) | costumes of the corresponding sprite |
 

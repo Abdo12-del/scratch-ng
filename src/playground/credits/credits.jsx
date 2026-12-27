@@ -5,7 +5,7 @@ import render from '../app-target';
 import styles from './credits.css';
 
 import {APP_NAME, APP_NAME_AR} from '../../lib/brand';
-import academyLogo from '../../../static/images/ng-academy-logo.png';
+import owlLogo from '../../../static/images/ng-owl-logo.png';
 import {applyGuiColors} from '../../lib/themes/guiHelpers';
 import {detectTheme} from '../../lib/themes/themePersistance';
 import UserData from './users';
@@ -59,7 +59,7 @@ const Credits = () => (
         <header className={styles.headerContainer}>
             <img
                 className={styles.headerLogo}
-                src={academyLogo}
+                src={owlLogo}
                 alt=""
                 width="96"
                 height="96"

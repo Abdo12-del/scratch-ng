@@ -103,7 +103,7 @@ import sharedMessages from '../../lib/shared-messages';
 import SeeInsideButton from './tw-see-inside.jsx';
 import {notScratchDesktop} from '../../lib/isScratchDesktop.js';
 import {APP_NAME, APP_NAME_AR} from '../../lib/brand.js';
-import ngAcademyLogo from '../../../static/images/ng-academy-logo.png';
+import ngOwlLogo from '../../../static/images/ng-owl-logo.png';
 
 const twMessages = defineMessages({
     compileError: {
@@ -313,7 +313,7 @@ class MenuBar extends React.Component {
             } else if (mode === '220022BC') {
                 document.getElementById('logo_img').src = prehistoricLogo;
             } else {
-                document.getElementById('logo_img').src = ngAcademyLogo;
+                document.getElementById('logo_img').src = ngOwlLogo;
             }
 
             this.props.onSetTimeTravelMode(mode);
@@ -491,7 +491,7 @@ class MenuBar extends React.Component {
                         <img
                             id="logo_img"
                             className={styles.academyLogo}
-                            src={ngAcademyLogo}
+                            src={ngOwlLogo}
                             draggable={false}
                             alt=""
                         />
