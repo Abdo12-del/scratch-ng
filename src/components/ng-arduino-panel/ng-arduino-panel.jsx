@@ -90,14 +90,6 @@ class NgArduinoPanel extends React.Component {
         this.boardElement.ledTX = Boolean(snapshot.tone);
     }
 
-    _onConnect = () => {
-        this.board.connect();
-    };
-
-    _onDisconnect = () => {
-        this.board.disconnect();
-    };
-
     _onClear = () => {
         this.board.clearLog();
     };
@@ -113,18 +105,9 @@ class NgArduinoPanel extends React.Component {
 
         const message = snapshot.error ? MESSAGES[snapshot.error] || MESSAGES.failed : '';
 
-        // الشريط السفلي يقول ما نعرفه فقط: لا «الطرف 13 منخفض» إن لم يصل
-        // سطر من اللوحة، ولا «المؤازر 90°» إن لم نرسل زاوية قط.
-        const facts = [snapshot.connected ? 'اللوحة موصولة' : 'لا لوحة موصولة'];
-        if (snapshot.pins['13'] === 1) facts.push('الطرف 13 مرتفع');
-        if (snapshot.pins['13'] === 0) facts.push('الطرف 13 منخفض');
-        if (snapshot.servoAngle !== null && snapshot.servoAngle !== undefined) {
-            facts.push(`المؤازر ${snapshot.servoAngle}° (أُرسل)`);
-        }
-        if (snapshot.distance !== null && snapshot.distance !== undefined) {
-            facts.push(`المسافة ${snapshot.distance} سم`);
-        }
-        const status = facts.join('  ·  ');
+        // لا سطر حالة في الأسفل: حالة السلك تُقرأ من الأيقونة أعلى المسرح.
+        // ما يبقى هنا هو ما يخصّ التبويب: قراءة السكتش، والمراقب.
+        const status = 'المراقب التسلسلي يعرض ما يرسله السلك';
 
         return (
             <div
@@ -132,26 +115,7 @@ class NgArduinoPanel extends React.Component {
                 dir="rtl"
             >
                 <div className={styles.connectBar}>
-                    <span className={`${styles.statusDot} ${snapshot.connected ? styles.statusOn : ''}`} />
-                    <span className={styles.connectText}>
-                        {snapshot.connected ? 'متصل بلوحة أردوينو' : 'لا لوحة موصولة'}
-                    </span>
-                    {snapshot.connected ? (
-                        <button
-                            className={styles.toolButton}
-                            onClick={this._onDisconnect}
-                        >
-                            {'افصل'}
-                        </button>
-                    ) : (
-                        <button
-                            className={styles.toolButton}
-                            disabled={snapshot.connecting || !snapshot.supported}
-                            onClick={this._onConnect}
-                        >
-                            {snapshot.connecting ? 'ننتظر جهازك…' : 'اختر جهازًا'}
-                        </button>
-                    )}
+                    {/* لا زرّ اتصال هنا: الاتصال من أيقونة الأردوينو أعلى المسرح فقط. */}
                     <button
                         className={`${styles.toolButton} ${styles.codeButton}`}
                         onClick={this._onToggleView}
@@ -160,24 +124,12 @@ class NgArduinoPanel extends React.Component {
                     </button>
                 </div>
 
-                {!snapshot.connected && !snapshot.connecting ? (
-                    <div className={styles.hintBar}>
-                        {'أسرع طريق: اضغط أيقونة الأردوينو أعلى الشاشة، فتصير خضراء بعد اختيار جهازك.'}
-                    </div>
-                ) : null}
-
                 {message ? (
                     <div className={styles.message}>{message}</div>
                 ) : null}
 
                 {snapshot.notice ? (
                     <div className={styles.noticeBar}>{snapshot.notice}</div>
-                ) : null}
-
-                {!snapshot.supported ? (
-                    <div className={styles.message}>
-                        {'الكتل تعمل مع Chrome أو Edge على حاسوب. يمكنك دائمًا قراءة الشيفرة المكافئة بلا لوحة.'}
-                    </div>
                 ) : null}
 
                 {snapshot.view === 'code' ? (

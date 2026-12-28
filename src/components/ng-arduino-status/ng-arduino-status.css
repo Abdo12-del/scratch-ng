@@ -15,8 +15,8 @@
     padding: 2px 3px 2px 12px;
     border: 0;
     border-radius: 18px;
-    background-color: rgba(255, 255, 255, 0.16);
-    color: $menu-bar-foreground;
+    background-color: rgba(15, 32, 56, 0.06);
+    color: $text-primary;
     cursor: pointer;
     font-family: inherit;
     font-size: 0.72rem;
@@ -25,7 +25,7 @@
 }
 
 .chip:hover {
-    background-color: rgba(255, 255, 255, 0.26);
+    background-color: rgba(15, 32, 56, 0.12);
 }
 
 .chip:disabled {
@@ -34,11 +34,12 @@
 }
 
 .chipOn {
-    background-color: rgba(46, 158, 91, 0.28);
+    background-color: rgba(46, 158, 91, 0.16);
+    color: #0b6b4f;
 }
 
 .chipOn:hover {
-    background-color: rgba(46, 158, 91, 0.4);
+    background-color: rgba(46, 158, 91, 0.26);
 }
 
 /* الصورة نفسها بلا إطار ولا دائرة: لوحة من الأعلى على خلفية شفافة. */

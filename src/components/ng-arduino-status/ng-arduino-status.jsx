@@ -38,7 +38,11 @@ class NgArduinoStatus extends React.Component {
     componentDidMount () {
         const {vm} = this.props;
         this.board = boardFor(vm.runtime);
-        this.unsubscribe = this.board.subscribe(snapshot => this.setState({snapshot}));
+        this.unsubscribe = this.board.subscribe(snapshot => {
+            this.setState({snapshot});
+            // المشروع قد يحمّل الإضافة دون حدث: نعيد الفحص مع كل تغيّر.
+            this._syncLoaded();
+        });
         this._onExtensionAdded = categoryInfo => {
             if (categoryInfo && categoryInfo.id === ARDUINO_EXTENSION_ID) {
                 this.setState({loaded: true});
@@ -46,21 +50,37 @@ class NgArduinoStatus extends React.Component {
         };
         vm.on('EXTENSION_ADDED', this._onExtensionAdded);
         this._syncLoaded();
+        // مقاسات المسرح وإعادة تحميل المشروع تُعيد تركيب هذا الشريط؛ فحص متأخر
+        // واحد يضمن ألّا تختفي الأيقونة لأن الحدث سبق التركيب.
+        this._retry = setTimeout(() => this._syncLoaded(), 1200);
         document.addEventListener('mousedown', this._onDocumentDown);
     }
 
     componentWillUnmount () {
+        if (this._retry) clearTimeout(this._retry);
         if (this.unsubscribe) this.unsubscribe();
         this.props.vm.removeListener('EXTENSION_ADDED', this._onExtensionAdded);
         document.removeEventListener('mousedown', this._onDocumentDown);
     }
 
-    /** A project that already carries the blocks shows the chip on load too. */
+    /**
+     * A project that already carries the blocks shows the chip on load too, so
+     * the check is made three ways: the extension manager, the primitives the
+     * category registered, and — for a project that is still loading — a retry.
+     * @returns {boolean} whether the category is in this project
+     */
+    _isLoaded () {
+        const {vm} = this.props;
+        const manager = vm.extensionManager;
+        if (manager && manager.isExtensionLoaded &&
+            manager.isExtensionLoaded(ARDUINO_EXTENSION_ID)) return true;
+        // A saved project can carry the blocks before the manager reports them.
+        const primitives = (vm.runtime && vm.runtime._primitives) || {};
+        return Object.keys(primitives).some(name => name.indexOf(`${ARDUINO_EXTENSION_ID}_`) === 0);
+    }
+
     _syncLoaded () {
-        const manager = this.props.vm.extensionManager;
-        const loaded = Boolean(manager && manager.isExtensionLoaded &&
-            manager.isExtensionLoaded(ARDUINO_EXTENSION_ID));
-        if (loaded && !this.state.loaded) this.setState({loaded: true});
+        if (!this.state.loaded && this._isLoaded()) this.setState({loaded: true});
     }
 
     /** Open the card, and flip it if the chip sits near the window's edge. */
