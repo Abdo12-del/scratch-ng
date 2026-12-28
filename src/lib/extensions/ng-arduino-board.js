@@ -71,9 +71,12 @@ class ArduinoBoard {
         this.error = ''; // 'unsupported' | 'busy' | 'cancelled' | 'unplugged'
         this.pins = new Map(); // digital pin -> last value we know
         this.analog = new Map(); // analog pin -> last value streamed
-        this.servo = {pin: SERVO_PIN, angle: 90};
+        // كل ما تحت هذا السطر يبدأ فارغًا: لا زاوية افتراضية ولا مسافة صفر.
+        // لا تُملأ هذه الحقول إلا بسطر وصل من السلك، أو بأمر خرج إلى اللوحة.
+        this.servo = {pin: SERVO_PIN, angle: null};
         this.tone = null; // {pin, hertz, endsAt}
-        this.distance = 0; // centimetres, last streamed
+        this.distance = null; // centimetres, last streamed
+        this.notice = ''; // جملة محلية للوحة العرض، وليست سطرًا في المراقب
         this.log = []; // {clock, text}
         this.code = {includes: [], setup: [], loop: []};
         // Every request to look at the board bumps this number: the tab strip
@@ -110,6 +113,7 @@ class ArduinoBoard {
             supported: ArduinoLink.supported,
             connecting: this.connecting,
             error: this.error,
+            notice: this.notice,
             pins,
             analog,
             ledOn: Boolean(this.pins.get('13')),
@@ -154,7 +158,7 @@ class ArduinoBoard {
             return false;
         }
         this.error = '';
-        this._say('وُصلت اللوحة');
+        this.notice = '';
         this._requestBoard();
         return true;
     }
@@ -164,24 +168,36 @@ class ArduinoBoard {
         this.pins.clear();
         this.analog.clear();
         this.tone = null;
+        this.servo = {pin: SERVO_PIN, angle: null};
+        this.distance = null;
+        this.notice = '';
         this._clearToneTimer();
-        this._say('فُصلت اللوحة');
+        this._changed();
         return false;
     }
 
     /**
+     * A write is only a write when there is a board to write to. With no cable
+     * the pin keeps the value the board last reported (none), the panel shows
+     * the reason, and only the equivalent sketch is written.
      * @param {string} pin pin name
      * @param {string} level مرتفع or منخفض
-     * @returns {number} the level written (1 or 0)
+     * @returns {number|string} the level sent, or '' when nothing was sent
      */
     setPin (pin, level) {
         const value = String(level).indexOf('مرتفع') !== -1 ? 1 : 0;
         const name = String(pin);
-        this.pins.set(name, value);
-        this._send(digitalWrite(name, value));
         this._setup(`pinMode(${name}, OUTPUT);`);
         this._loop(`digitalWrite(${name}, ${value ? 'HIGH' : 'LOW'});`);
-        this._say(`الطرف ${name}: ${value ? 'مرتفع' : 'منخفض'}`);
+        if (!this.link.connected) {
+            this._refuse(`الكتابة على الطرف ${name}`);
+            return '';
+        }
+        this.notice = '';
+        this._send(digitalWrite(name, value));
+        // بعد الكتابة نطلب من اللوحة أن تبثّ الطرف، فيصل المستوى الحقيقي
+        // من العتاد بدل أن نفترضه نحن.
+        this._send(subscribeDigital(name));
         return value;
     }
 
@@ -193,9 +209,14 @@ class ArduinoBoard {
      */
     readDigital (pin) {
         const name = String(pin);
-        this._send(subscribeDigital(name));
         this._loop(`int value${name} = digitalRead(${name});`);
-        return this.pins.get(name) ? 1 : 0;
+        if (!this.link.connected) {
+            this._refuse(`قراءة الطرف ${name}`);
+            return '';
+        }
+        this.notice = '';
+        this._send(subscribeDigital(name));
+        return this.pins.has(name) ? this.pins.get(name) : '';
     }
 
     /**
@@ -204,9 +225,14 @@ class ArduinoBoard {
      */
     readAnalog (pin) {
         const name = String(pin);
-        this._send(subscribeAnalog(name));
         this._loop(`int value${name} = analogRead(${name});`);
-        return this.analog.get(name) || 0;
+        if (!this.link.connected) {
+            this._refuse(`قراءة الطرف ${name}`);
+            return '';
+        }
+        this.notice = '';
+        this._send(subscribeAnalog(name));
+        return this.analog.has(name) ? this.analog.get(name) : '';
     }
 
     /**
@@ -217,11 +243,13 @@ class ArduinoBoard {
     setLed (pin, action) {
         const on = String(action).indexOf('أطف') === -1;
         const name = String(pin);
-        this.pins.set(name, on ? 1 : 0);
-        this._send(digitalWrite(name, on ? 1 : 0));
         this._setup(`pinMode(${name}, OUTPUT); // مصباح`);
         this._loop(`digitalWrite(${name}, ${on ? 'HIGH' : 'LOW'});`);
-        this._say(on ? `أضأنا المصباح على الطرف ${name}` : `أطفأنا المصباح على الطرف ${name}`);
+        if (!this.link.connected) {
+            this._refuse(`إضاءة المصباح على الطرف ${name}`);
+            return false;
+        }
+        this.setPin(name, on ? 'مرتفعًا' : 'منخفضًا');
         return on;
     }
 
@@ -233,13 +261,19 @@ class ArduinoBoard {
     setServo (pin, angle) {
         const name = String(pin || SERVO_PIN);
         const value = Math.max(0, Math.min(180, Math.round(Number(angle) || 0)));
-        this.servo = {pin: name, angle: value};
-        this._send(servoWrite(name, value));
         this._include('#include <Servo.h>');
         this._setup(`Servo servo${name};`);
         this._setup(`servo${name}.attach(${name});`);
         this._loop(`servo${name}.write(${value});`);
-        this._say(`المؤازر على ${name} تحرّك إلى ${value}°`);
+        if (!this.link.connected) {
+            this._refuse(`تحريك المؤازر إلى ${value}°`);
+            return '';
+        }
+        this.notice = '';
+        this._send(servoWrite(name, value));
+        // الزاوية المعروضة هي ما أرسلناه فعلًا، لا زاوية مخترعة.
+        this.servo = {pin: name, angle: value};
+        this._changed();
         return value;
     }
 
@@ -253,11 +287,15 @@ class ArduinoBoard {
         const name = String(pin);
         const note = Math.max(0, Math.round(Number(hertz) || 0));
         const length = Math.max(0, Number(seconds) || 0);
-        this.tone = {pin: name, hertz: note, endsAt: Date.now() + (length * 1000)};
-        this._send(toneWrite(name, note, length * 1000));
         this._setup(`pinMode(${name}, OUTPUT); // الجرس`);
         this._loop(`tone(${name}, ${note}, ${Math.round(length * 1000)});`);
-        this._say(`نغمة ${note} هرتز على ${name}`);
+        if (!this.link.connected) {
+            this._refuse(`تشغيل النغمة على الطرف ${name}`);
+            return '';
+        }
+        this.notice = '';
+        this.tone = {pin: name, hertz: note, endsAt: Date.now() + (length * 1000)};
+        this._send(toneWrite(name, note, length * 1000));
         this._clearToneTimer();
         if (length > 0) {
             this._toneTimer = setTimeout(() => {
@@ -273,9 +311,14 @@ class ArduinoBoard {
      * @returns {number} the last distance the sonar streamed, in centimetres
      */
     measure () {
-        this._send(subscribeDistance());
         this._loop(`long distance = pingSonar(${SONAR_TRIG}, ${SONAR_ECHO});`);
-        return this.distance;
+        if (!this.link.connected) {
+            this._refuse('قراءة حساس المسافة');
+            return '';
+        }
+        this.notice = '';
+        this._send(subscribeDistance());
+        return this.distance === null ? '' : this.distance;
     }
 
     /**
@@ -294,11 +337,14 @@ class ArduinoBoard {
     serial (text) {
         const line = oneLine(text);
         this._loop(`Serial.println("${line.replace(/"/g, '\\"')}");`);
-        if (this.link.connected) {
-            this._send(printText(line));
-        } else {
-            this._print(line);
+        if (!this.link.connected) {
+            // لا سطر في المراقب: المراقب يعرض ما مشى في السلك فقط.
+            this._refuse('الطباعة في المراقب');
+            return '';
         }
+        this.notice = '';
+        // اللوحة تطبعه وترجعه، فيظهر في المراقب لأنه مرّ في السلك فعلًا.
+        this._send(printText(line));
         return line;
     }
 
@@ -345,7 +391,12 @@ class ArduinoBoard {
             break;
         case 'disconnected':
             this.error = 'unplugged';
-            this._say('انفصل السلك');
+            this.pins.clear();
+            this.analog.clear();
+            this.distance = null;
+            this.servo = {pin: SERVO_PIN, angle: null};
+            this.tone = null;
+            this._notice('انفصل السلك — كل قراءة توقّفت. أوصل اللوحة من جديد.');
             break;
         default:
             break;
@@ -357,8 +408,22 @@ class ArduinoBoard {
         this._changed();
     }
 
-    _say (text) {
-        this._print(text);
+    /**
+     * جملة محلية (سببُ امتناع أو انفصال سلك) تُعرض في شريط فوق المراقب،
+     * ولا تُكتب في سجل المراقب لأنه مخصّص لما جاء من اللوحة.
+     * @param {string} text what to tell the child
+     */
+    _notice (text) {
+        this.notice = oneLine(text);
+        this._changed();
+    }
+
+    /**
+     * Say why a block did nothing, in the panel and not in the monitor.
+     * @param {string} action what the child asked for
+     */
+    _refuse (action) {
+        this._notice(`لا لوحة موصولة — ${action} لم يُرسل. اضغط «اتصل باللوحة» ثم أعد التشغيل.`);
     }
 
     _print (text) {

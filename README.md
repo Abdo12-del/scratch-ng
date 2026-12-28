@@ -279,6 +279,11 @@ dialog from the lesson.
 
 #### الأردوينو · the board (12)
 
+![واجهة تبويب الأردوينو: اللوحة والمراقب التسلسلي بجانب المسرح](docs/ng-arduino-ui.png)
+
+The tab keeps the board on screen next to the stage, exactly like PictoBlox's
+Stage Mode, and the serial monitor underneath reads the real cable.
+
 | Block | What it does |
 | --- | --- |
 | `[اتصل] باللوحة` | opens the browser's port chooser, or lets the board go |
@@ -299,6 +304,22 @@ Serial** (9600 baud), and the panel draws what actually went down the cable: a
 lit LED there means a lit LED here, and with nothing plugged in the panel says so
 instead of playing a video of a board. That was a deliberate removal — a child
 who is shown a fake board and told it is real learns the wrong lesson.
+
+**Nothing is invented, ever.** Three rules keep that true in the code, not just
+in this paragraph:
+
+1. **No cable, no change.** `W`, `S`, `T`, `M` are never sent, no pin state is
+   stored, and no reading is made up. The block does nothing and the panel says
+   why (`لا لوحة موصولة — … لم يُرسل`). Only the equivalent sketch is still
+   written, because that sketch is a description of the program, not a pretend
+   board.
+2. **The monitor is the cable.** «المراقب التسلسلي» shows only lines the board
+   sent (`L …`); «سجّل في المراقب» travels to the board and comes back. With no
+   board it stays empty rather than logging a sentence locally.
+3. **No default values.** The servo has no 90°, the sonar no 0 cm, a pin no LOW:
+   those start as *unknown* (`null`), and a reporter answers empty until the
+   board streams a value. After a write the editor subscribes that pin (`G`) so
+   the lamp on screen follows the real pin instead of our assumption.
 
 **One upload, then blocks forever.** The board runs
 [`static/firmware/ng-arduino.ino`](static/firmware/ng-arduino.ino) — forty lines,
@@ -324,6 +345,18 @@ frame, so a read block asks the sketch to *start streaming* that pin (every
 100 ms) and answers with the last value that arrived — the same trick Firmata and
 mBlock use, and the reason `الطرف [A0]` shows a number a moment after the knob
 turns rather than instantly.
+
+**One icon at the top is the whole connection.** A grey Arduino Uno sits in the
+menu bar — a top-down drawing of the board, made with an image model and kept
+frameless (no badge, no ring), one drawing per state in
+`src/components/ng-arduino-status/`. Clicking it opens the browser's device list
+— the only moment Chrome allows Web Serial — and when a port really opens the
+board turns to its real colours, a soft green light appears around it, and the
+Arduino tab comes up by itself. A green chip
+is therefore never a promise: it is an open port. Clicking the green chip opens
+a small card with «افصل اللوحة» and «افتح تبويب الأردوينو». The chip only exists
+when the category is in the project, so a project without Arduino looks exactly
+as it did before.
 
 **The board is a tab beside the sprites**, not a window on top of the blocks:
 «الكائنات | الأردوينو». The second tab does not exist until the category is

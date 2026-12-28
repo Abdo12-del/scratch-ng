@@ -104,6 +104,7 @@ import SeeInsideButton from './tw-see-inside.jsx';
 import {notScratchDesktop} from '../../lib/isScratchDesktop.js';
 import {APP_NAME, APP_NAME_AR} from '../../lib/brand.js';
 import ngOwlLogo from '../../../static/images/ng-owl-logo.png';
+import NgArduinoStatus from '../ng-arduino-status/ng-arduino-status.jsx';
 
 const twMessages = defineMessages({
     compileError: {
@@ -1034,6 +1035,8 @@ class MenuBar extends React.Component {
                 </div>
 
                 <div className={styles.accountInfoGroup}>
+                    {/* أيقونة الأردوينو: رمادية بلا لوحة، خضراء بعد اختيار الجهاز. */}
+                    <NgArduinoStatus vm={this.props.vm} />
                     <TWSaveStatus
                         showSaveFilePicker={this.props.showSaveFilePicker}
                     />

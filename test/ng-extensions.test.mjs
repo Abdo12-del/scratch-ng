@@ -21,6 +21,7 @@ import NgClipboardBlocks from '../src/lib/extensions/ng-clipboard';
 import NgArduinoBlocks from '../src/lib/extensions/ng-arduino';
 import * as fileStore from '../src/lib/extensions/ng-file-store';
 import {ARDUINO_EXTENSION_ID, FIRMWARE_URL} from '../src/lib/extensions/ng-arduino-board';
+import {statusOf, ARDUINO_MESSAGES} from '../src/lib/extensions/ng-arduino-status';
 import {digitalWrite, servoWrite, toneWrite, subscribeAnalog, subscribeDigital,
     subscribeDistance, printText, parseLine} from '../src/lib/extensions/ng-arduino-link';
 import addAdditionalTranslations from '../src/lib/tw-translations/index.js';
@@ -169,7 +170,7 @@ test('the line protocol is what the sketch on the board expects', () => {
     assert.equal(parseLine('   '), null);
 });
 
-test('without a cable the blocks still tell the truth, and the sketch is written', async () => {
+test('with no cable nothing is invented: no lines, no pins, no angles', async () => {
     const blocks = new NgArduinoBlocks({});
     const board = blocks.board;
     assert.equal(blocks.isConnected(), false, 'nothing is plugged in a test runner');
@@ -180,34 +181,33 @@ test('without a cable the blocks still tell the truth, and the sketch is written
     assert.equal(board.snapshot().supported, false);
     assert.equal(board.snapshot().error, 'unsupported');
 
-    // والكتابة على طرف تبقى مسجّلة، لأنها تصف ما طلبه الطفل لا ما وصل.
-    assert.equal(blocks.setLed({PIN: '13', ACTION: 'أضِئ'}), true);
-    assert.equal(blocks.readDigital({PIN: '13'}), 1);
-    assert.equal(blocks.setLed({PIN: '13', ACTION: 'أطفئ'}), false);
-    assert.equal(blocks.readDigital({PIN: '13'}), 0);
+    // كل كتلة تُرفض بسببها: لا سطر في المراقب، ولا طرف يتغيّر، ولا زاوية.
+    blocks.setLed({PIN: '13', ACTION: 'أضِئ'});
+    blocks.setPin({PIN: '12', LEVEL: 'مرتفعًا'});
+    blocks.setServo({ANGLE: 90});
+    blocks.playTone({NOTE: 523, PIN: '8', SECONDS: 0.5});
+    blocks.serial({TEXT: 'مرحبا'});
 
-    // المؤازر لا يقبل زاوية خارج 0..180.
-    assert.equal(blocks.setServo({ANGLE: 240}), 180);
-    assert.equal(board.snapshot().servoAngle, 180);
+    const snap = board.snapshot();
+    assert.deepEqual(snap.log, [], 'المراقب يعرض ما مشى في السلك فقط');
+    assert.deepEqual(snap.pins, {}, 'لا طرف مرتفع من عندنا');
+    assert.deepEqual(snap.analog, {}, 'no analog value is guessed');
+    assert.equal(snap.servoAngle, null, 'لا زاوية افتراضية للمؤازر');
+    assert.equal(snap.distance, null, 'لا مسافة صفر مخترعة');
+    assert.equal(snap.tone, null);
+    assert.match(snap.notice, /لا لوحة موصولة/);
 
-    // المصدّرات تقرأ آخر قيمة بثّتها اللوحة، لا قيمة مخترعة.
-    assert.equal(blocks.readAnalog({PIN: 'A0'}), 0);
-    board._onLinkEvent({type: 'analog', pin: 'A0', value: 700});
-    assert.equal(blocks.readAnalog({PIN: 'A0'}), 700);
-    board._onLinkEvent({type: 'distance', value: 63});
-    assert.equal(blocks.measure(), 63);
+    // والمصدّرات لا تخترع صفرًا ولا قيمة: تقول «لا قراءة».
+    assert.equal(blocks.readDigital({PIN: '13'}), '');
+    assert.equal(blocks.readAnalog({PIN: 'A0'}), '');
+    assert.equal(blocks.measure(), '');
+    assert.equal(blocks.potValue(), '');
 
-    // بلا اتصال يُسجَّل النص محليًا كي لا يضيع درس المراقب.
-    blocks.serial({TEXT: 'الطرف 13 مرتفع'});
-    const lines = board.snapshot().log;
-    assert.match(lines[lines.length - 1].clock, /^\d{2}:\d{2}$/);
-    assert.equal(lines[lines.length - 1].text, 'الطرف 13 مرتفع');
-
-    // الشيفرة المكافئة تحمل ما كتبناه، بأسماء أردوينو لا بأسمائنا.
+    // الشيفرة المكافئة تبقى تُكتب: هي وصفٌ للبرنامج لا محاكاةٌ للوحة.
     const sketch = board.snapshot().code;
     assert.match(sketch, /void setup\(\)/);
-    assert.match(sketch, /digitalWrite\(13, LOW\)/);
     assert.match(sketch, /Servo servo9;/);
+    assert.match(sketch, /Servo servo12;|digitalWrite\(12, HIGH\)/);
 
     // التبويب يطلب ظهوره من الكتل، لا العكس.
     const beforeCode = board.tabRequest;
@@ -215,6 +215,52 @@ test('without a cable the blocks still tell the truth, and the sketch is written
     assert.equal(board.tabRequest > beforeCode, true);
     assert.equal(board.snapshot().view, 'code');
     board.setView('board');
+});
+
+test('with a cable every number comes back from the board', () => {
+    const blocks = new NgArduinoBlocks({});
+    const board = blocks.board;
+    const sent = [];
+    board.link = {connected: true, send: line => sent.push(line), disconnect: async () => {}};
+
+    // الكتابة تخرج على السلك ثم نطلب بثّ الطرف: المستوى يصل من العتاد.
+    blocks.setLed({PIN: '13', ACTION: 'أضِئ'});
+    assert.deepEqual(sent.slice(0, 2), ['W 13 1', 'G 13']);
+    assert.deepEqual(board.snapshot().pins, {}, 'لم نصل إلى مستوى قبل أن تبثّه اللوحة');
+    board._onLinkEvent({type: 'digital', pin: '13', value: 1});
+    assert.equal(board.snapshot().pins['13'], 1);
+    assert.equal(blocks.readDigital({PIN: '13'}), 1);
+
+    // Analog: السؤال يخرج على السلك، والجواب من البثّ.
+    assert.equal(blocks.readAnalog({PIN: 'A0'}), '', 'no value before the board answers');
+    assert.equal(sent[sent.length - 1], 'V A0');
+    board._onLinkEvent({type: 'analog', pin: 'A0', value: 700});
+    assert.equal(blocks.readAnalog({PIN: 'A0'}), 700);
+
+    // المسافة والمؤازر.
+    assert.equal(blocks.measure(), '');
+    assert.equal(sent[sent.length - 1], 'D');
+    board._onLinkEvent({type: 'distance', value: 63});
+    assert.equal(blocks.measure(), 63);
+    assert.equal(blocks.setServo({ANGLE: 120}), 120);
+    assert.equal(board.snapshot().servoAngle, 120);
+
+    // المراقب لا يكتب سطرًا حتى تعيده اللوحة.
+    blocks.serial({TEXT: 'الطرف 13 مرتفع'});
+    assert.equal(sent[sent.length - 1], 'M الطرف 13 مرتفع');
+    assert.equal(board.snapshot().log.length, 0);
+    board._onLinkEvent({type: 'text', text: 'الطرف 13 مرتفع'});
+    const lines = board.snapshot().log;
+    assert.match(lines[0].clock, /^\d{2}:\d{2}$/);
+    assert.equal(lines[0].text, 'الطرف 13 مرتفع');
+
+    // وعند فصل السلك يُمحى كل شيء: لا حالة قديمة تُعرض كأنها حاضرة.
+    board._onLinkEvent({type: 'disconnected'});
+    const snap = board.snapshot();
+    assert.deepEqual(snap.pins, {});
+    assert.equal(snap.servoAngle, null);
+    assert.equal(snap.distance, null);
+    assert.match(snap.notice, /انفصل السلك/);
 });
 
 test('the firmware the teacher uploads speaks the same protocol', () => {
@@ -273,4 +319,37 @@ test('the TurboWarp additions have Arabic, and the editor has no fallback left',
     for (const id of required) {
         assert.equal(editorMessages.ar[id], arabic[id], `${id} did not survive the merge`);
     }
+});
+
+test('the chip at the top says grey, green, or nothing at all', () => {
+    // لا إضافة ⇒ لا أيقونة: المحرّر يبقى كما هو لمن لا يستعمل الأردوينو.
+    assert.equal(statusOf({connected: false}, false).visible, false);
+
+    // إضافة بلا سلك: رمادية، وإجراءها «اختر جهازًا».
+    const off = statusOf({connected: false, supported: true}, true);
+    assert.equal(off.visible, true);
+    assert.equal(off.tone, 'off');
+    assert.equal(off.action, 'اختر جهازًا');
+    assert.equal(off.canChoose, true);
+    assert.match(off.hint, /تتحوّل الأيقونة إلى الأخضر/);
+
+    // منفذ مفتوح: خضراء، وإجراءها «افصل»، ولا اختيار جهاز جديد فوق اتصال قائم.
+    const on = statusOf({connected: true, supported: true}, true);
+    assert.equal(on.tone, 'on');
+    assert.equal(on.action, 'افصل اللوحة');
+    assert.equal(on.canChoose, false);
+    assert.equal(on.label, 'الأردوينو موصول');
+
+    // متصفّح لا يدعم Web Serial: لا زرّ اختيار، والسبب مكتوب.
+    const unsupported = statusOf({connected: false, supported: false, error: 'unsupported'}, true);
+    assert.equal(unsupported.canChoose, false);
+    assert.equal(unsupported.detail, ARDUINO_MESSAGES.unsupported);
+
+    // أثناء انتظار النافذة: مشغولة، والسبب «ننتظر اختيارك».
+    const waiting = statusOf({connected: false, supported: true, connecting: true}, true);
+    assert.equal(waiting.busy, true);
+    assert.match(waiting.detail, /ننتظر/);
+
+    // الاختيار الملغى له جملة، لا صمت.
+    assert.match(ARDUINO_MESSAGES.cancelled, /لم تختر جهازًا/);
 });
