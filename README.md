@@ -305,6 +305,22 @@ lit LED there means a lit LED here, and with nothing plugged in the panel says s
 instead of playing a video of a board. That was a deliberate removal — a child
 who is shown a fake board and told it is real learns the wrong lesson.
 
+**Nothing is invented, ever.** Three rules keep that true in the code, not just
+in this paragraph:
+
+1. **No cable, no change.** `W`, `S`, `T`, `M` are never sent, no pin state is
+   stored, and no reading is made up. The block does nothing and the panel says
+   why (`لا لوحة موصولة — … لم يُرسل`). Only the equivalent sketch is still
+   written, because that sketch is a description of the program, not a pretend
+   board.
+2. **The monitor is the cable.** «المراقب التسلسلي» shows only lines the board
+   sent (`L …`); «سجّل في المراقب» travels to the board and comes back. With no
+   board it stays empty rather than logging a sentence locally.
+3. **No default values.** The servo has no 90°, the sonar no 0 cm, a pin no LOW:
+   those start as *unknown* (`null`), and a reporter answers empty until the
+   board streams a value. After a write the editor subscribes that pin (`G`) so
+   the lamp on screen follows the real pin instead of our assumption.
+
 **One upload, then blocks forever.** The board runs
 [`static/firmware/ng-arduino.ino`](static/firmware/ng-arduino.ino) — forty lines,
 no library beyond `Servo`, linked from the panel as «سكتش اللوحة (.ino)». A

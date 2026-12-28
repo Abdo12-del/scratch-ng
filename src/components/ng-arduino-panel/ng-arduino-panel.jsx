@@ -88,7 +88,8 @@ class NgArduinoPanel extends React.Component {
     _applySnapshot () {
         const snapshot = this.state.snapshot;
         if (!snapshot || !this.boardElement) return;
-        this.boardElement.led13 = Boolean(snapshot.pins['13']);
+        // لا ضوء إلا من قراءة وصلت من اللوحة: pins لا تُملأ إلا بسطر G من السلك.
+        this.boardElement.led13 = snapshot.pins['13'] === 1;
         this.boardElement.ledPower = snapshot.connected;
         this.boardElement.ledTX = Boolean(snapshot.tone);
     }
@@ -115,11 +116,19 @@ class NgArduinoPanel extends React.Component {
         if (!snapshot) return null;
 
         const message = snapshot.error ? MESSAGES[snapshot.error] || MESSAGES.failed : '';
-        const status = [
-            snapshot.connected ? 'اللوحة موصولة' : 'اللوحة غير موصولة',
-            `الطرف 13 ${snapshot.pins['13'] ? 'مرتفع' : 'منخفض'}`,
-            `المؤازر ${snapshot.servoAngle}°`
-        ].join('  ·  ');
+
+        // الشريط السفلي يقول ما نعرفه فقط: لا «الطرف 13 منخفض» إن لم يصل
+        // سطر من اللوحة، ولا «المؤازر 90°» إن لم نرسل زاوية قط.
+        const facts = [snapshot.connected ? 'اللوحة موصولة' : 'لا لوحة موصولة'];
+        if (snapshot.pins['13'] === 1) facts.push('الطرف 13 مرتفع');
+        if (snapshot.pins['13'] === 0) facts.push('الطرف 13 منخفض');
+        if (snapshot.servoAngle !== null && snapshot.servoAngle !== undefined) {
+            facts.push(`المؤازر ${snapshot.servoAngle}° (أُرسل)`);
+        }
+        if (snapshot.distance !== null && snapshot.distance !== undefined) {
+            facts.push(`المسافة ${snapshot.distance} سم`);
+        }
+        const status = facts.join('  ·  ');
 
         return (
             <div
@@ -159,6 +168,10 @@ class NgArduinoPanel extends React.Component {
                     <div className={styles.message}>{message}</div>
                 ) : null}
 
+                {snapshot.notice ? (
+                    <div className={styles.noticeBar}>{snapshot.notice}</div>
+                ) : null}
+
                 {!snapshot.supported ? (
                     <div className={styles.message}>
                         {'الكتل تعمل مع Chrome أو Edge على حاسوب. يمكنك دائمًا قراءة الشيفرة المكافئة بلا لوحة.'}
@@ -175,6 +188,7 @@ class NgArduinoPanel extends React.Component {
                 ) : (
                     <div className={styles.body}>
                         <div className={styles.boardZone}>
+                            <span className={styles.boardCaption}>{'اللوحة الحقيقية على سلك USB'}</span>
                             {this.state.boardFailed ? (
                                 <div className={styles.notice}>
                                     {'تعذّر تحميل رسم اللوحة. أعد فتح التبويب بعد إعادة الاتصال.'}
@@ -207,7 +221,7 @@ class NgArduinoPanel extends React.Component {
                             <div className={styles.monitorLines}>
                                 {snapshot.log.length === 0 ? (
                                     <div className={styles.monitorEmpty}>
-                                        {'لا أسطر بعد. اتصل باللوحة أو استعمل «سجّل في المراقب».'}
+                                        {'لا أسطر: المراقب يعرض ما يرسله السلك فقط.'}
                                     </div>
                                 ) : null}
                                 {snapshot.log.map((line, index) => (
