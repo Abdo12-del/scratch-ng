@@ -15,7 +15,6 @@ import PropTypes from 'prop-types';
 import VM from 'scratch-vm';
 import styles from './ng-arduino-panel.css';
 import {boardFor} from '../../lib/extensions/ng-arduino-board';
-import {ARDUINO_MESSAGES} from '../../lib/extensions/ng-arduino-status';
 
 // One element is enough now: the parts are on the desk, not on the screen.
 const PARTS = [
@@ -34,9 +33,6 @@ const loadBoard = () => {
     }
     return boardPromise;
 };
-
-// الجملة نفسها في الأيقونة وفي التبويب: مصدر واحد في ng-arduino-status.js.
-const MESSAGES = ARDUINO_MESSAGES;
 
 class NgArduinoPanel extends React.Component {
     constructor (props) {
@@ -103,11 +99,8 @@ class NgArduinoPanel extends React.Component {
         const snapshot = this.state.snapshot;
         if (!snapshot) return null;
 
-        const message = snapshot.error ? MESSAGES[snapshot.error] || MESSAGES.failed : '';
-
-        // لا سطر حالة في الأسفل: حالة السلك تُقرأ من الأيقونة أعلى المسرح.
-        // ما يبقى هنا هو ما يخصّ التبويب: قراءة السكتش، والمراقب.
-        const status = 'المراقب التسلسلي يعرض ما يرسله السلك';
+        // لا جملة اتصال هنا: سببُ الفشل يظهر في بطاقة الأيقونة مرة واحدة،
+        // ويُمحى بعد قراءته. التبويب يعرض المراقب والشيفرة فقط.
 
         return (
             <div
@@ -123,10 +116,6 @@ class NgArduinoPanel extends React.Component {
                         {snapshot.view === 'code' ? 'عرض اللوحة' : 'الشيفرة المكافئة'}
                     </button>
                 </div>
-
-                {message ? (
-                    <div className={styles.message}>{message}</div>
-                ) : null}
 
                 {snapshot.notice ? (
                     <div className={styles.noticeBar}>{snapshot.notice}</div>
@@ -193,7 +182,6 @@ class NgArduinoPanel extends React.Component {
                 )}
 
                 <div className={styles.footer}>
-                    <span className={styles.footerText}>{status}</span>
                     <a
                         className={styles.firmwareLink}
                         download="ng-arduino.ino"

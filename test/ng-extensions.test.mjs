@@ -360,7 +360,11 @@ test('the board tab keeps no connection UI of its own', () => {
         'utf8'
     );
     // لا زرّ اتصال ولا حالة سلك في الأسفل: المكان الوحيد هو الأيقونة أعلى المسرح.
-    for (const forbidden of ['اختر جهازًا', 'لا لوحة موصولة', '_onConnect', 'أيقونة الأردوينو أعلى الشاشة']) {
+    for (const forbidden of [
+        'اختر جهازًا', 'لا لوحة موصولة', '_onConnect', 'أيقونة الأردوينو أعلى الشاشة',
+        // ولا تكرار لسبب الفشل: البطاقة تقوله مرة واحدة
+        'ARDUINO_MESSAGES', 'لم تختر جهازًا', 'footerText'
+    ]) {
         assert.equal(panel.includes(forbidden), false, `the panel still carries «${forbidden}»`);
     }
     // ويبقى ما يخصّ التبويب فعلًا: الشيفرة المكافئة والمراقب والسكتش.
@@ -380,4 +384,21 @@ test('the connection chip lives in the stage header, not in a panel', () => {
     );
     assert.ok(header.includes('<NgArduinoStatus'), 'the chip must be in the stage header');
     assert.equal(menuBar.includes('NgArduinoStatus'), false, 'and only there');
+});
+
+test('a reason is said once, then cleared instead of hanging in the window', () => {
+    const blocks = new NgArduinoBlocks({});
+    const board = blocks.board;
+
+    board.error = 'cancelled';
+    assert.equal(board.snapshot().error, 'cancelled');
+    board.acknowledgeError();
+    assert.equal(board.snapshot().error, '', 'قراءة السبب تمحوه');
+    assert.equal(board.snapshot().log.length, 0, 'ولا تكتب شيئًا في المراقب');
+
+    // ونصّ الامتناع يدلّ على الأيقونة، لا على زرّ «اتصل» لم يبق له وجود.
+    blocks.setPin({PIN: '13', LEVEL: 'مرتفعًا'});
+    const notice = board.snapshot().notice;
+    assert.match(notice, /أيقونة الأردوينو بجانب العلم الأخضر/);
+    assert.equal(notice.includes('«اتصل باللوحة»'), false);
 });
