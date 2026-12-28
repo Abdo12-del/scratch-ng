@@ -20,6 +20,7 @@ import NgFilesBlocks from '../src/lib/extensions/ng-files';
 import NgClipboardBlocks from '../src/lib/extensions/ng-clipboard';
 import NgArduinoBlocks from '../src/lib/extensions/ng-arduino';
 import * as fileStore from '../src/lib/extensions/ng-file-store';
+import {ARDUINO_EXTENSION_ID} from '../src/lib/extensions/ng-arduino-board';
 import addAdditionalTranslations from '../src/lib/tw-translations/index.js';
 
 const expectedBlockCounts = {
@@ -137,13 +138,27 @@ test('clipboard copies, answers, and forgets', () => {
     assert.equal(clipboard.hasText(), false);
 });
 
+test('the Arduino tab watches the id the category actually registers', () => {
+    // The tab strip appears on EXTENSION_ADDED when the id matches this one.
+    assert.equal(ARDUINO_EXTENSION_ID, 'ngArduino');
+    assert.equal(new NgArduinoBlocks({}).getInfo().id, ARDUINO_EXTENSION_ID);
+});
+
 test('the board keeps the pin a part owns, and writes the sketch with it', () => {
     const blocks = new NgArduinoBlocks({});
     const board = blocks.board;
     assert.equal(blocks.isRunning(), false);
+    const before = board.tabRequest;
     assert.equal(blocks.power({ACTION: 'شغّل'}), true);
     assert.equal(blocks.isRunning(), true);
-    assert.equal(board.windowOpen, true, 'starting the board opens its window');
+    assert.equal(board.tabRequest > before, true, 'starting the board brings its tab up');
+
+    // وكتلة «أظهر الشيفرة المكافئة» تطلب اللوح نفسه، على صفحة الشيفرة.
+    const beforeCode = board.tabRequest;
+    blocks.showCode();
+    assert.equal(board.tabRequest > beforeCode, true);
+    assert.equal(board.snapshot().view, 'code');
+    board.setView('board');
 
     // الطرف 13 مصباح: الكتابة عليه تترك البصلة مضيئة، والقراءة تعيد ما كُتب.
     assert.equal(blocks.setLed({PIN: '13', ACTION: 'أضِئ'}), true);
