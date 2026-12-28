@@ -279,6 +279,11 @@ dialog from the lesson.
 
 #### الأردوينو · the board (12)
 
+![واجهة تبويب الأردوينو: اللوحة والمراقب التسلسلي بجانب المسرح](docs/ng-arduino-ui.png)
+
+The tab keeps the board on screen next to the stage, exactly like PictoBlox's
+Stage Mode, and the serial monitor underneath reads the real cable.
+
 | Block | What it does |
 | --- | --- |
 | `[اتصل] باللوحة` | opens the browser's port chooser, or lets the board go |
