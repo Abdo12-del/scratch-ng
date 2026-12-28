@@ -20,7 +20,9 @@ import NgFilesBlocks from '../src/lib/extensions/ng-files';
 import NgClipboardBlocks from '../src/lib/extensions/ng-clipboard';
 import NgArduinoBlocks from '../src/lib/extensions/ng-arduino';
 import * as fileStore from '../src/lib/extensions/ng-file-store';
-import {ARDUINO_EXTENSION_ID} from '../src/lib/extensions/ng-arduino-board';
+import {ARDUINO_EXTENSION_ID, FIRMWARE_URL} from '../src/lib/extensions/ng-arduino-board';
+import {digitalWrite, servoWrite, toneWrite, subscribeAnalog, subscribeDigital,
+    subscribeDistance, printText, parseLine} from '../src/lib/extensions/ng-arduino-link';
 import addAdditionalTranslations from '../src/lib/tw-translations/index.js';
 
 const expectedBlockCounts = {
@@ -142,28 +144,45 @@ test('the Arduino tab watches the id the category actually registers', () => {
     // The tab strip appears on EXTENSION_ADDED when the id matches this one.
     assert.equal(ARDUINO_EXTENSION_ID, 'ngArduino');
     assert.equal(new NgArduinoBlocks({}).getInfo().id, ARDUINO_EXTENSION_ID);
+    // والبورة التي يعطيها اللوح للطفل هي الملف الذي يقرؤه السكتش فعلًا.
+    assert.equal(FIRMWARE_URL, '/firmware/ng-arduino.ino');
+    assert.equal(fs.existsSync(path.join(process.cwd(), 'static', FIRMWARE_URL)), true);
 });
 
-test('the board keeps the pin a part owns, and writes the sketch with it', () => {
+test('the line protocol is what the sketch on the board expects', () => {
+    assert.equal(digitalWrite('13', 1), 'W 13 1');
+    assert.equal(digitalWrite('A0', 0), 'W A0 0');
+    assert.equal(servoWrite('9', 90), 'S 9 90');
+    assert.equal(toneWrite('8', 523, 500), 'T 8 523 500');
+    assert.equal(subscribeAnalog('a0'), 'V A0');
+    assert.equal(subscribeDigital('2'), 'G 2');
+    assert.equal(subscribeDistance(), 'D');
+    assert.equal(printText('مرحبا\nبعالمنا'), 'M مرحبا بعالمنا');
+
+    assert.deepEqual(parseLine('G 13 1'), {type: 'digital', pin: '13', value: 1});
+    assert.deepEqual(parseLine('V A0 512'), {type: 'analog', pin: 'A0', value: 512});
+    assert.deepEqual(parseLine('V A0 4000'), {type: 'analog', pin: 'A0', value: 1023});
+    assert.deepEqual(parseLine('D 63'), {type: 'distance', value: 63});
+    assert.deepEqual(parseLine('L NG Arduino جاهز'), {type: 'text', text: 'NG Arduino جاهز'});
+    // A sketch that prints plainly (not our prefix) still reaches the monitor.
+    assert.deepEqual(parseLine('hello'), {type: 'text', text: 'hello'});
+    assert.equal(parseLine('   '), null);
+});
+
+test('without a cable the blocks still tell the truth, and the sketch is written', async () => {
     const blocks = new NgArduinoBlocks({});
     const board = blocks.board;
-    assert.equal(blocks.isRunning(), false);
-    const before = board.tabRequest;
-    assert.equal(blocks.power({ACTION: 'شغّل'}), true);
-    assert.equal(blocks.isRunning(), true);
-    assert.equal(board.tabRequest > before, true, 'starting the board brings its tab up');
+    assert.equal(blocks.isConnected(), false, 'nothing is plugged in a test runner');
 
-    // وكتلة «أظهر الشيفرة المكافئة» تطلب اللوح نفسه، على صفحة الشيفرة.
-    const beforeCode = board.tabRequest;
-    blocks.showCode();
-    assert.equal(board.tabRequest > beforeCode, true);
-    assert.equal(board.snapshot().view, 'code');
-    board.setView('board');
+    // لا لوحة هنا: الاتصال يفشل بهدوء ويقول السبب بدل أن يتظاهر بالنجاح.
+    const connected = await blocks.power({ACTION: 'اتصل'});
+    assert.equal(connected, false);
+    assert.equal(board.snapshot().supported, false);
+    assert.equal(board.snapshot().error, 'unsupported');
 
-    // الطرف 13 مصباح: الكتابة عليه تترك البصلة مضيئة، والقراءة تعيد ما كُتب.
+    // والكتابة على طرف تبقى مسجّلة، لأنها تصف ما طلبه الطفل لا ما وصل.
     assert.equal(blocks.setLed({PIN: '13', ACTION: 'أضِئ'}), true);
     assert.equal(blocks.readDigital({PIN: '13'}), 1);
-    assert.equal(board.snapshot().ledOn, true);
     assert.equal(blocks.setLed({PIN: '13', ACTION: 'أطفئ'}), false);
     assert.equal(blocks.readDigital({PIN: '13'}), 0);
 
@@ -171,13 +190,14 @@ test('the board keeps the pin a part owns, and writes the sketch with it', () =>
     assert.equal(blocks.setServo({ANGLE: 240}), 180);
     assert.equal(board.snapshot().servoAngle, 180);
 
-    // المقاومة المتغيّرة تُقرأ على A0، والحساس يعطي المسافة التي ضبطناها.
-    board.setPot(700);
+    // المصدّرات تقرأ آخر قيمة بثّتها اللوحة، لا قيمة مخترعة.
+    assert.equal(blocks.readAnalog({PIN: 'A0'}), 0);
+    board._onLinkEvent({type: 'analog', pin: 'A0', value: 700});
     assert.equal(blocks.readAnalog({PIN: 'A0'}), 700);
-    board.setDistance(63);
+    board._onLinkEvent({type: 'distance', value: 63});
     assert.equal(blocks.measure(), 63);
 
-    // السجل والمراقب يقيسان الوقت من لحظة التشغيل.
+    // بلا اتصال يُسجَّل النص محليًا كي لا يضيع درس المراقب.
     blocks.serial({TEXT: 'الطرف 13 مرتفع'});
     const lines = board.snapshot().log;
     assert.match(lines[lines.length - 1].clock, /^\d{2}:\d{2}$/);
@@ -186,13 +206,27 @@ test('the board keeps the pin a part owns, and writes the sketch with it', () =>
     // الشيفرة المكافئة تحمل ما كتبناه، بأسماء أردوينو لا بأسمائنا.
     const sketch = board.snapshot().code;
     assert.match(sketch, /void setup\(\)/);
-    assert.match(sketch, /Serial\.begin\(9600\)/);
     assert.match(sketch, /digitalWrite\(13, LOW\)/);
-    assert.match(sketch, /servo9\.write\(180\)/);
+    assert.match(sketch, /Servo servo9;/);
 
-    assert.equal(blocks.power({ACTION: 'أوقف'}), false);
-    assert.equal(blocks.isRunning(), false);
-    assert.equal(blocks.readDigital({PIN: '13'}), 0, 'stopping the board clears its pins');
+    // التبويب يطلب ظهوره من الكتل، لا العكس.
+    const beforeCode = board.tabRequest;
+    blocks.showCode();
+    assert.equal(board.tabRequest > beforeCode, true);
+    assert.equal(board.snapshot().view, 'code');
+    board.setView('board');
+});
+
+test('the firmware the teacher uploads speaks the same protocol', () => {
+    const ino = fs.readFileSync(
+        path.join(process.cwd(), 'static/firmware/ng-arduino.ino'),
+        'utf8'
+    );
+    for (const command of ['"W"', '"S"', '"T"', '"V"', '"G"', '"D"', '"M"']) {
+        assert.ok(ino.includes(command), `the sketch does not handle ${command}`);
+    }
+    assert.ok(ino.includes('9600'), 'the sketch must use the baud rate the editor opens');
+    assert.ok(ino.includes('Serial.print("V A")'), 'the sketch must stream analog pins');
 });
 
 test('nothing in the extension library is fetched from the internet', () => {

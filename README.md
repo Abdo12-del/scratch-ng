@@ -109,7 +109,7 @@ who wants «the camera» has exactly one place to look.
 | الروبوت | 11 | `ng-robot.js` | priorities, walls and the devices a classroom owns |
 | الملفات | 8 | `ng-files.js` + `ng-file-store.js` | named text files that stay on the device |
 | الحافظة | 4 | `ng-clipboard.js` | one line of text, carried to the rest of the computer |
-| الأردوينو | 12 | `ng-arduino.js` + `ng-arduino-board.js` | a virtual Uno: pins, parts and the sketch they stand for |
+| الأردوينو | 12 | `ng-arduino.js` + `ng-arduino-board.js` + `ng-arduino-link.js` | a real Uno on a USB cable: pins, parts and the sketch they stand for |
 
 They share one context (`ng-context.js`): one camera, one microphone, one class
 list per VM. Two categories can never open the camera twice or disagree about
@@ -281,44 +281,62 @@ dialog from the lesson.
 
 | Block | What it does |
 | --- | --- |
-| `[شغّل] اللوحة` | starts (or stops) the board and brings its tab forward; any write starts it too |
-| `هل اللوحة تعمل؟` | boolean, so a script can wait for the board |
-| `اجعل الطرف [13] [مرتفعًا]` | writes a digital pin, the same pin the LED owns |
-| `الطرف [2] الرقمي` | reads that pin back (1 or 0) |
-| `الطرف [A0] التناظري` | reads an analog pin, 0..1023 — A0 follows the knob in the panel |
-| `[أضِئ] المصباح على الطرف [13]` | lights or kills the LED and writes the pin with it |
-| `حرّك المؤازر إلى [90] درجة` | 0..180, clamped, and the horn turns in the panel |
-| `شغّل نغمة [523] هرتز على الطرف [8] لـ [0.5] ثانية` | the buzzer shows a note while it sounds, then goes quiet by itself |
-| `المسافة أمام الحساس (سم)` | the sonar's reading; the panel's slider is what it measures |
-| `قيمة المقاومة المتغيّرة` | the knob, 0..1023 |
-| `سجّل في المراقب [نص]` | one line in the serial monitor, with the board's clock |
+| `[اتصل] باللوحة` | opens the browser's port chooser, or lets the board go |
+| `هل اللوحة موصولة؟` | boolean, so a script can wait for the cable |
+| `اجعل الطرف [13] [مرتفعًا]` | writes a real digital pin |
+| `الطرف [2] الرقمي` | the last value that pin streamed (1 or 0) |
+| `الطرف [A0] التناظري` | the last value that analog pin streamed, 0..1023 |
+| `[أضِئ] المصباح على الطرف [13]` | lights the LED on the desk |
+| `حرّك المؤازر إلى [90] درجة` | turns a real servo on pin 9, 0..180 |
+| `شغّل نغمة [523] هرتز على الطرف [8] لـ [0.5] ثانية` | a real buzzer on pin 8 |
+| `المسافة أمام الحساس (سم)` | a real HC-SR04 on pins 7 and 6 |
+| `قيمة المقاومة المتغيّرة` | a real potentiometer on A0 |
+| `سجّل في المراقب [نص]` | one line down the cable, printed back by the board |
 | `أظهر الشيفرة المكافئة` | the Arduino sketch those blocks stand for |
 
-The board is **a tab beside the sprites**, not a window on top of the blocks:
-«الكائنات | محاكي الأردوينو», the way PictoBlox shows a board. The second tab
-does not exist until the category is added, and the moment the card is picked it
-becomes the active one, so the child sees the board without learning a step
-first. A project saved with the category opens on its board too. Any block that
-moves a part brings the tab forward, and the stage stays on screen beside it, so
-one glance shows the LED and the sprite together.
+**There is no simulator.** The blocks talk to an Uno on the desk over **Web
+Serial** (9600 baud), and the panel draws what actually went down the cable: a
+lit LED there means a lit LED here, and with nothing plugged in the panel says so
+instead of playing a video of a board. That was a deliberate removal — a child
+who is shown a fake board and told it is real learns the wrong lesson.
 
-It draws the board with the real **`@wokwi/elements`** parts — the same MIT
-components the Wokwi simulator uses — and nothing else: the six modules are
-pulled in with a dynamic import the first time the tab is shown
-(`js/wokwi-elements.js`, 242 KiB), so a project that never touches the category
-downloads none of it.
+**One upload, then blocks forever.** The board runs
+[`static/firmware/ng-arduino.ino`](static/firmware/ng-arduino.ino) — forty lines,
+no library beyond `Servo`, linked from the panel as «سكتش اللوحة (.ino)». A
+teacher uploads it once with the Arduino IDE; after that the editor never needs
+the IDE, a compiler, a toolchain or the internet.
 
-There are **no wires**. A part owns its pin (LED 13, servo 9, buzzer 8, knob A0,
-sonar 7 and 6) and the block that moves the part moves the pin, so a beginner
-cannot end up with a lit LED on a pin the code never wrote. The pin of each part
-is shown as a red chip above the board.
+**The protocol is seven verbs**, one ASCII line each, so the sketch stays
+readable to a twelve-year-old:
 
-The board is **not** cycle-accurate and there is no compiler: the blocks write
-the pin state directly (level A of the feasibility study), which is what keeps
-the category offline, instant and free of a toolchain — the reason level B was
-rejected. «أظهر الشيفرة المكافئة» closes the gap instead: the child reads the
-Arduino sketch the blocks stand for, so the step to a real board is a copy, not
-a rewrite. Nothing is uploaded anywhere, and the sketch is read-only.
+| host → board | board → host |
+| --- | --- |
+| `W <pin> <0\|1>` write a pin | `L <text>` a line the sketch printed |
+| `S <pin> <angle>` move a servo | `G <pin> <0\|1>` a watched digital pin |
+| `T <pin> <hz> <ms>` sound a tone | `V <pin> <0..1023>` a watched analog pin |
+| `V <pin>` watch an analog pin | `D <cm>` the sonar |
+| `G <pin>` watch a digital pin | |
+| `D` watch the sonar | |
+| `M <text>` print a line | |
+
+**Reporters cannot wait for a cable.** A Scratch reporter must answer in the same
+frame, so a read block asks the sketch to *start streaming* that pin (every
+100 ms) and answers with the last value that arrived — the same trick Firmata and
+mBlock use, and the reason `الطرف [A0]` shows a number a moment after the knob
+turns rather than instantly.
+
+**The board is a tab beside the sprites**, not a window on top of the blocks:
+«الكائنات | الأردوينو». The second tab does not exist until the category is
+added, and the moment the card is picked it becomes the active one, so the child
+sees the board without learning a step first. A project saved with the category
+opens on its board too. The drawing is the real `@wokwi/elements` Uno (MIT, the
+same SVG the Wokwi editor uses), pulled in with a dynamic import the first time
+the tab is shown (`js/wokwi-elements.js`), so a project that never touches the
+category downloads none of it.
+
+**Browsers without Web Serial** (Firefox today, Safari) get the board drawing,
+the equivalent sketch and a plain sentence instead of a button that cannot work.
+The category never pretends a connection it does not have.
 
 ### Design rules · قواعد التصميم
 
