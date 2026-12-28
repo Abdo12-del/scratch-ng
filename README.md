@@ -58,6 +58,7 @@ Every academy image has one official home — nothing here is decorative or unus
 | Favicon (the owl mark) | `static/favicon.svg`, `static/favicon.ico` | browser tab and bookmarks |
 | App icon (owl mark on sky blue) | `static/images/192.png`, `static/images/512.png`, `static/images/apple-touch-icon.png` | installed app icon (192/512) and iOS home screen |
 | Maskable app icon | `static/images/maskable-512.png` | Android adaptive icon; the owl mark is kept inside the 60 % safe zone |
+| Desktop icon (the same owl, redrawn bolder) | `static/images/ng-desktop-icon.png` (512, transparent) + `static/images/ng-desktop-icon.ico` (16–256) | a shortcut kept on the desktop, a `.desktop` launcher on Linux, a Windows `.lnk` icon, or a dock icon; no frame and no background shape, so it sits on any wallpaper |
 | Characters | `src/lib/libraries/ng-academy/{girl,boy,owl}.png` | sprite library cards (the three at the top) and, for the owl, the default project sprite |
 | Character poses | `src/lib/libraries/ng-academy/` (see below) | costumes of the corresponding sprite |
 
