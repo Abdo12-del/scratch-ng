@@ -1,10 +1,13 @@
 /**
- * شريط التبويبين فوق منطقة الكائنات: «الكائنات» كما هي، و«محاكي الأردوينو».
+ * شريط التبويبين فوق منطقة الكائنات: «الكائنات» كما هي، و«الأردوينو».
  *
  * The second tab exists only while the Arduino category is loaded, which is the
  * promise made to a child: nothing new appears in the editor until they ask for
  * it. Picking the card is that ask, so the board comes up on its own then — not
  * a third tab that is always there, and never a window on top of the blocks.
+ *
+ * The tab shows a real board on a real cable, so it is named after the board and
+ * not after a simulator.
  */
 import React from 'react';
 import PropTypes from 'prop-types';
@@ -38,7 +41,7 @@ const NgTargetTabs = props => {
                         onClick={props.onSelectArduino}
                         role="tab"
                     >
-                        {'محاكي الأردوينو'}
+                        {'الأردوينو'}
                     </button>
                 </div>
             ) : null}

@@ -212,7 +212,7 @@ export default [
         insetIconURL: ngArduinoInsetIconURL,
         description: (
             <FormattedMessage
-                defaultMessage="لوحة أونو افتراضية: مِصباح ومؤازر وجرس وحساسات، وشيفرة أردوينو مكافئة، بلا أسلاك."
+                defaultMessage="لوحة أردوينو حقيقية على كابل USB: أطراف ومصباح ومؤازر وجرس وحساسات، وشيفرة مكافئة."
                 description="Description for the Ng Arduino extension"
                 id="ng.extension.arduino.description"
             />

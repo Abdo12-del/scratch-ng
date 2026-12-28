@@ -1,16 +1,16 @@
 /**
- * «الأردوينو» — a virtual Uno, driven by blocks, drawn with the real parts.
+ * «الأردوينو» — blocks that drive a board on the desk.
  *
  * The category is deliberately small: a pin, an LED, a servo, a buzzer, a knob
  * and a distance sensor. Everything else an Arduino lesson would need (a
  * variable, a loop, a condition, «بثّ», a timer) already exists in the official
  * palette, so it is not repeated here.
  *
- * The board is not simulated cycle by cycle — there is no AVR core and no
- * compiler, which is what keeps the category offline, instant and small. Each
- * block writes the pin it owns and the window draws the result; «أظهر الشيفرة
- * المكافئة» shows the Arduino sketch those blocks stand for, so a child who
- * moves to a real board finds the same lines waiting.
+ * The blocks talk to a real Uno over Web Serial, through the small sketch in
+ * `static/firmware/ng-arduino.ino`. Reporters answer from the last value the
+ * board streamed, because a Scratch reporter cannot wait for a cable. «أظهر
+ * الشيفرة المكافئة» writes the Arduino code the blocks stand for, so the step
+ * to the real IDE is a copy rather than a rewrite.
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
@@ -44,19 +44,19 @@ class NgArduinoBlocks extends NgCore {
                 {
                     opcode: 'power',
                     blockType: BlockType.COMMAND,
-                    text: '[ACTION] اللوحة',
+                    text: '[ACTION] باللوحة',
                     arguments: {
                         ACTION: {
                             type: ArgumentType.STRING,
                             menu: 'power',
-                            defaultValue: 'شغّل'
+                            defaultValue: 'اتصل'
                         }
                     }
                 },
                 {
-                    opcode: 'isRunning',
+                    opcode: 'isConnected',
                     blockType: BlockType.BOOLEAN,
-                    text: 'هل اللوحة تعمل؟'
+                    text: 'هل اللوحة موصولة؟'
                 },
                 '---',
                 {
@@ -181,7 +181,7 @@ class NgArduinoBlocks extends NgCore {
             menus: {
                 power: {
                     acceptReporters: false,
-                    items: ['شغّل', 'أوقف']
+                    items: ['اتصل', 'افصل']
                 },
                 level: {
                     acceptReporters: false,
@@ -213,18 +213,19 @@ class NgArduinoBlocks extends NgCore {
     }
 
     /**
+     * The browser only allows this on a real click, so the block is the click.
      * @param {object} args block arguments
-     * @returns {boolean} هل اللوحة تعمل؟
+     * @returns {Promise<boolean>} هل وُصلت اللوحة؟
      */
     power (args) {
         return this.board.power(args.ACTION);
     }
 
     /**
-     * @returns {boolean} هل اللوحة تعمل؟
+     * @returns {boolean} هل اللوحة موصولة الآن؟
      */
-    isRunning () {
-        return this.board.running;
+    isConnected () {
+        return this.board.link.connected;
     }
 
     /**

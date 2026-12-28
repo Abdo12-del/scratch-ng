@@ -1,35 +1,38 @@
 /**
- * «الأردوينو» — a virtual Uno that lives in the browser.
+ * «الأردوينو» — اللوحة الحقيقية على الطاولة، لا صورة لها.
  *
- * There is no compiler, no upload and no network here: the blocks drive the
- * board's state directly (what the plan called level A), and the board window
- * draws that state with the real `@wokwi/elements` parts. The child therefore
- * sees a pin light up, a servo turn and a buzzer tick the moment a block runs,
- * on a school machine that never installed a toolchain.
+ * The category talks to a real Uno over Web Serial (see ng-arduino-link.js).
+ * The board sketch the editor hands the teacher is the other half of the
+ * protocol; between them, a block moves a real pin, and a reporter answers with
+ * the last value the board streamed.
  *
- * One board belongs to one VM, and the window and the blocks share it through
- * this module: the window subscribes, the blocks write, and both read the same
- * numbers. Nothing is stored in the project beyond the blocks themselves.
+ * Nothing is simulated: there is no pretend LED and no pretend distance. If
+ * nothing is plugged in, the blocks say so ("اللوحة غير موصولة") instead of
+ * quietly drawing a picture, because a child who is told a fake board is a real
+ * one learns the wrong lesson.
  *
- * Pins are never wired by hand. A part owns a pin (the LED has 13, the servo 9,
- * the buzzer 8, the potentiometer A0, the distance sensor 7 and 6) and the block
- * that moves the part also moves the pin, which is why a beginner cannot end up
- * with a lit LED on a pin the code never wrote.
+ * What stays offline is the *sketch on screen*: «أظهر الشيفرة المكافئة» writes
+ * the Arduino code the blocks stand for, so the step to the real IDE is a copy.
  */
-
-// A lesson can print a lot; the monitor keeps the newest lines only.
-const MAX_LOG = 160;
-// The equivalent sketch is a teaching aid, not a compiler input: it stays short.
-const MAX_CODE = 60;
-const MAX_SERIAL = 120;
+import {ArduinoLink, digitalWrite, servoWrite, subscribeAnalog, subscribeDigital,
+    subscribeDistance, toneWrite, printText} from './ng-arduino-link';
 
 // The id the category registers under, and the one the tab strip watches for.
 const ARDUINO_EXTENSION_ID = 'ngArduino';
 
+// The sketch the teacher uploads once, from the Arduino IDE.
+const FIRMWARE_URL = '/firmware/ng-arduino.ino';
+
+// A lesson can print a lot; the monitor keeps the newest lines only.
+const MAX_LOG = 200;
+// The equivalent sketch is a teaching aid, not a compiler input: it stays short.
+const MAX_CODE = 60;
+const MAX_SERIAL = 120;
+
 const DIGITAL_PINS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 const ANALOG_PINS = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
 
-/** كل طرف يعرف أي جزء يقوده، ليظهر اسمه في نافذة اللوحة. */
+/** كل طرف يعرف أي جزء يقوده، ليظهر اسمه في اللوحة. */
 const PIN_OWNERS = {
     '13': 'المصباح',
     '9': 'المؤازر',
@@ -39,6 +42,10 @@ const PIN_OWNERS = {
     '6': 'حساس المسافة'
 };
 
+const SERVO_PIN = '9';
+const SONAR_TRIG = '7';
+const SONAR_ECHO = '6';
+
 const isAnalogPin = pin => /^A[0-5]$/.test(String(pin));
 
 /**
@@ -46,7 +53,7 @@ const isAnalogPin = pin => /^A[0-5]$/.test(String(pin));
  * @returns {string} a single line of text, safe for the monitor
  */
 const oneLine = value => String(value === undefined || value === null ? '' : value)
-    .replace(/\r/g, '')
+    .replace(/\r?\n+/g, ' ')
     .slice(0, MAX_SERIAL);
 
 /**
@@ -59,23 +66,23 @@ const two = value => (value < 10 ? `0${value}` : String(value));
 class ArduinoBoard {
     constructor (runtime) {
         this.runtime = runtime;
-        this.running = false;
-        this.startedAt = 0;
-        this.pins = new Map(); // digital pin -> 0 | 1
-        this.leds = new Map(); // pin -> is the part lit
-        this.servo = {pin: '9', angle: 90};
+        this.link = new ArduinoLink(event => this._onLinkEvent(event));
+        this.connecting = false;
+        this.error = ''; // 'unsupported' | 'busy' | 'cancelled' | 'unplugged'
+        this.pins = new Map(); // digital pin -> last value we know
+        this.analog = new Map(); // analog pin -> last value streamed
+        this.servo = {pin: SERVO_PIN, angle: 90};
         this.tone = null; // {pin, hertz, endsAt}
-        this.pot = 512; // 0..1023, the knob the child can turn
-        this.distance = 40; // centimetres in front of the sonar
+        this.distance = 0; // centimetres, last streamed
         this.log = []; // {clock, text}
         this.code = {includes: [], setup: [], loop: []};
         // Every request to look at the board bumps this number: the tab strip
-        // listens to it, so a block can bring the board into view without the
-        // blocks having to know that a tab strip exists.
+        // listens to it, so a block can bring the board into view.
         this.tabRequest = 0;
         this.view = 'board'; // 'board' | 'code'
         this.listeners = new Set();
         this._toneTimer = null;
+        this._startedAt = Date.now();
     }
 
     /**
@@ -96,63 +103,69 @@ class ArduinoBoard {
     snapshot () {
         const pins = {};
         for (const [pin, value] of this.pins) pins[pin] = value;
+        const analog = {};
+        for (const [pin, value] of this.analog) analog[pin] = value;
         return {
-            running: this.running,
-            clock: this.running ? this._clock() : '00:00',
+            connected: this.link.connected,
+            supported: ArduinoLink.supported,
+            connecting: this.connecting,
+            error: this.error,
             pins,
-            ledOn: Boolean(this.leds.get('13')),
+            analog,
+            ledOn: Boolean(this.pins.get('13')),
             servoAngle: this.servo.angle,
             servoPin: this.servo.pin,
             tone: this.tone ? {pin: this.tone.pin, hertz: this.tone.hertz} : null,
-            pot: this.pot,
             distance: this.distance,
             log: this.log.slice(-40),
             code: this._sketch(),
             usedPins: this._usedPins(),
             tabRequest: this.tabRequest,
-            view: this.view
+            view: this.view,
+            firmwareURL: FIRMWARE_URL
         };
     }
 
     /**
-     * «شغّل/أوقف اللوحة» — starting opens the window the first time, because
-     * a board nobody can see teaches nothing.
-     * @param {string} action شغّل or أوقف
-     * @returns {boolean} whether the board is running now
+     * «اتصل/افصل» — the browser asks for a port on the click that runs this.
+     * @param {string} action اتصل or افصل
+     * @returns {Promise<boolean>} whether the board ended up connected
      */
-    power (action) {
-        if (String(action).indexOf('أوقف') !== -1 || String(action) === 'stop') {
-            return this.stop();
+    async power (action) {
+        if (String(action).indexOf('افصل') !== -1 || String(action) === 'disconnect') {
+            return this.disconnect();
         }
-        return this.start();
+        return this.connect();
     }
 
-    start () {
-        if (this.running) {
+    async connect () {
+        if (this.link.connected) {
             this._requestBoard();
             return true;
         }
-        this.running = true;
-        this.startedAt = Date.now();
-        this.pins.clear();
-        this.leds.clear();
-        this.tone = null;
-        this._clearToneTimer();
-        this.log = [];
-        this.code = {includes: [], setup: [], loop: []};
-        this._setup('Serial.begin(9600); // المراقب التسلسلي');
-        this._say('اللوحة تعمل');
+        this.connecting = true;
+        this.error = '';
+        this._changed();
+        const result = await this.link.connect();
+        this.connecting = false;
+        if (!result.ok) {
+            this.error = result.error || 'failed';
+            this._changed();
+            return false;
+        }
+        this.error = '';
+        this._say('وُصلت اللوحة');
         this._requestBoard();
         return true;
     }
 
-    stop () {
-        this.running = false;
+    async disconnect () {
+        await this.link.disconnect();
         this.pins.clear();
-        this.leds.clear();
+        this.analog.clear();
         this.tone = null;
         this._clearToneTimer();
-        this._say('أوقفنا اللوحة');
+        this._say('فُصلت اللوحة');
         return false;
     }
 
@@ -163,58 +176,51 @@ class ArduinoBoard {
      */
     setPin (pin, level) {
         const value = String(level).indexOf('مرتفع') !== -1 ? 1 : 0;
-        this._ensureRunning();
-        this.pins.set(String(pin), value);
-        if (String(pin) === '13') this.leds.set('13', value === 1);
-        this._loop(`digitalWrite(${this._pinCode(pin)}, ${value ? 'HIGH' : 'LOW'});`);
-        this._say(`الطرف ${pin}: ${value ? 'مرتفع' : 'منخفض'}`);
+        const name = String(pin);
+        this.pins.set(name, value);
+        this._send(digitalWrite(name, value));
+        this._setup(`pinMode(${name}, OUTPUT);`);
+        this._loop(`digitalWrite(${name}, ${value ? 'HIGH' : 'LOW'});`);
+        this._say(`الطرف ${name}: ${value ? 'مرتفع' : 'منخفض'}`);
         return value;
     }
 
     /**
+     * Reporters answer in the same frame, so they read the last streamed value
+     * and ask the sketch to start streaming that pin.
      * @param {string} pin pin name
      * @returns {number} 1 or 0
      */
     readDigital (pin) {
-        const value = this.pins.get(String(pin)) ? 1 : 0;
-        this._loop(`int ${this._variable(pin)} = digitalRead(${this._pinCode(pin)});`);
-        return value;
+        const name = String(pin);
+        this._send(subscribeDigital(name));
+        this._loop(`int value${name} = digitalRead(${name});`);
+        return this.pins.get(name) ? 1 : 0;
     }
 
     /**
-     * A0 follows the potentiometer the child turns in the window; the other
-     * analog pins answer with what «اجعل الطرف» last wrote, so a project can
-     * still fake a sensor.
      * @param {string} pin pin name
      * @returns {number} 0..1023
      */
     readAnalog (pin) {
         const name = String(pin);
-        let value;
-        if (name === 'A0') {
-            value = this.pot;
-        } else if (isAnalogPin(name)) {
-            value = this.pins.get(name) ? 1023 : 0;
-        } else {
-            value = this.pins.get(name) ? 1023 : 0;
-        }
-        this._loop(`int ${this._variable(name)} = analogRead(${this._pinCode(name)});`);
-        return value;
+        this._send(subscribeAnalog(name));
+        this._loop(`int value${name} = analogRead(${name});`);
+        return this.analog.get(name) || 0;
     }
 
     /**
      * @param {string} pin pin name
      * @param {string} action أضِئ or أطفئ
-     * @returns {boolean} whether the part is lit
+     * @returns {boolean} whether the pin is high now
      */
     setLed (pin, action) {
         const on = String(action).indexOf('أطف') === -1;
         const name = String(pin);
-        this._ensureRunning();
-        this.leds.set(name, on);
         this.pins.set(name, on ? 1 : 0);
-        this._setup(`pinMode(${this._pinCode(name)}, OUTPUT); // مصباح`);
-        this._loop(`digitalWrite(${this._pinCode(name)}, ${on ? 'HIGH' : 'LOW'});`);
+        this._send(digitalWrite(name, on ? 1 : 0));
+        this._setup(`pinMode(${name}, OUTPUT); // مصباح`);
+        this._loop(`digitalWrite(${name}, ${on ? 'HIGH' : 'LOW'});`);
         this._say(on ? `أضأنا المصباح على الطرف ${name}` : `أطفأنا المصباح على الطرف ${name}`);
         return on;
     }
@@ -222,23 +228,22 @@ class ArduinoBoard {
     /**
      * @param {string} pin pin name
      * @param {*} angle 0..180
-     * @returns {number} the angle the horn took
+     * @returns {number} the angle sent
      */
     setServo (pin, angle) {
-        const name = String(pin);
+        const name = String(pin || SERVO_PIN);
         const value = Math.max(0, Math.min(180, Math.round(Number(angle) || 0)));
-        this._ensureRunning();
         this.servo = {pin: name, angle: value};
+        this._send(servoWrite(name, value));
         this._include('#include <Servo.h>');
-        this._setup(`Servo servo${this._pinCode(name)}; // المؤازر`);
-        this._setup(`servo${this._pinCode(name)}.attach(${this._pinCode(name)});`);
-        this._loop(`servo${this._pinCode(name)}.write(${value});`);
+        this._setup(`Servo servo${name};`);
+        this._setup(`servo${name}.attach(${name});`);
+        this._loop(`servo${name}.write(${value});`);
         this._say(`المؤازر على ${name} تحرّك إلى ${value}°`);
         return value;
     }
 
     /**
-     * The buzzer sounds for the given time, then goes quiet on its own.
      * @param {*} hertz the note
      * @param {string} pin pin name
      * @param {*} seconds how long
@@ -248,10 +253,10 @@ class ArduinoBoard {
         const name = String(pin);
         const note = Math.max(0, Math.round(Number(hertz) || 0));
         const length = Math.max(0, Number(seconds) || 0);
-        this._ensureRunning();
         this.tone = {pin: name, hertz: note, endsAt: Date.now() + (length * 1000)};
-        this._setup(`pinMode(${this._pinCode(name)}, OUTPUT); // الجرس`);
-        this._loop(`tone(${this._pinCode(name)}, ${note}, ${Math.round(length * 1000)});`);
+        this._send(toneWrite(name, note, length * 1000));
+        this._setup(`pinMode(${name}, OUTPUT); // الجرس`);
+        this._loop(`tone(${name}, ${note}, ${Math.round(length * 1000)});`);
         this._say(`نغمة ${note} هرتز على ${name}`);
         this._clearToneTimer();
         if (length > 0) {
@@ -265,10 +270,11 @@ class ArduinoBoard {
     }
 
     /**
-     * @returns {number} centimetres in front of the sonar
+     * @returns {number} the last distance the sonar streamed, in centimetres
      */
     measure () {
-        this._loop('long distance = pingSonar(7, 6); // المسافة بالسنتيمتر');
+        this._send(subscribeDistance());
+        this._loop(`long distance = pingSonar(${SONAR_TRIG}, ${SONAR_ECHO});`);
         return this.distance;
     }
 
@@ -276,47 +282,29 @@ class ArduinoBoard {
      * @returns {number} the knob's value, 0..1023
      */
     potValue () {
-        this._loop('int knob = analogRead(A0); // المقاومة المتغيّرة');
-        return this.pot;
+        return this.readAnalog('A0');
     }
 
     /**
-     * «سجّل في المراقب» — the line also lands in the equivalent sketch.
+     * «سجّل في المراقب» — the line goes to the board, which prints it back, so
+     * the monitor shows exactly what the real serial port carried.
      * @param {*} text what to print
      * @returns {string} the printed text
      */
     serial (text) {
         const line = oneLine(text);
-        this._ensureRunning();
         this._loop(`Serial.println("${line.replace(/"/g, '\\"')}");`);
-        this._print(line);
+        if (this.link.connected) {
+            this._send(printText(line));
+        } else {
+            this._print(line);
+        }
         return line;
     }
 
     clearLog () {
         this.log = [];
         this._changed();
-    }
-
-    /**
-     * The knob in the window is the only part a child can turn by hand.
-     * @param {*} value 0..1023
-     * @returns {number} the value kept
-     */
-    setPot (value) {
-        this.pot = Math.max(0, Math.min(1023, Math.round(Number(value) || 0)));
-        this._changed();
-        return this.pot;
-    }
-
-    /**
-     * @param {*} value centimetres, 2..400
-     * @returns {number} the value kept
-     */
-    setDistance (value) {
-        this.distance = Math.max(2, Math.min(400, Math.round(Number(value) || 0)));
-        this._changed();
-        return this.distance;
     }
 
     /**
@@ -333,23 +321,40 @@ class ArduinoBoard {
         this._changed();
     }
 
-    _requestBoard () {
-        this.tabRequest += 1;
-        this._changed();
+    _send (line) {
+        if (!this.link.connected) return;
+        this.link.send(line);
     }
 
-    _ensureRunning () {
-        if (!this.running) {
-            this.running = true;
-            this.startedAt = Date.now();
-            this._setup('Serial.begin(9600); // المراقب التسلسلي');
-            this._print('اللوحة تعمل');
+    _onLinkEvent (event) {
+        switch (event.type) {
+        case 'text':
+            this._print(event.text);
+            break;
+        case 'digital':
+            this.pins.set(event.pin, event.value);
+            this._changed();
+            break;
+        case 'analog':
+            this.analog.set(event.pin, event.value);
+            this._changed();
+            break;
+        case 'distance':
+            this.distance = event.value;
+            this._changed();
+            break;
+        case 'disconnected':
+            this.error = 'unplugged';
+            this._say('انفصل السلك');
+            break;
+        default:
+            break;
         }
     }
 
-    _clock () {
-        const seconds = Math.max(0, Math.floor((Date.now() - this.startedAt) / 1000));
-        return `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`;
+    _requestBoard () {
+        this.tabRequest += 1;
+        this._changed();
     }
 
     _say (text) {
@@ -362,7 +367,8 @@ class ArduinoBoard {
             this._changed();
             return;
         }
-        this.log.push({clock: this._clock(), text: line});
+        const seconds = Math.max(0, Math.floor((Date.now() - this._startedAt) / 1000));
+        this.log.push({clock: `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`, text: line});
         if (this.log.length > MAX_LOG) this.log.splice(0, this.log.length - MAX_LOG);
         this._changed();
     }
@@ -387,18 +393,9 @@ class ArduinoBoard {
         return true;
     }
 
-    _variable (pin) {
-        return `value${String(pin)}`;
-    }
-
-    _pinCode (pin) {
-        // A0 stays A0 in the sketch: Arduino's own names, not ours.
-        return String(pin);
-    }
-
     /**
-     * The parts in the window, each with the pin it owns. They are all plugged
-     * in from the start, which is why a child never drags a wire.
+     * The parts a project can use, each with the pin it owns. They are wired on
+     * the real board by hand; the editor only knows the convention.
      * @returns {Array<{pin: string, part: string}>} the parts and their pins
      */
     _usedPins () {
@@ -459,5 +456,14 @@ const boardFor = runtime => {
     return board;
 };
 
-export {ArduinoBoard, boardFor, ARDUINO_EXTENSION_ID, DIGITAL_PINS, ANALOG_PINS, PIN_OWNERS};
+export {
+    ArduinoBoard,
+    boardFor,
+    ARDUINO_EXTENSION_ID,
+    FIRMWARE_URL,
+    DIGITAL_PINS,
+    ANALOG_PINS,
+    PIN_OWNERS,
+    isAnalogPin
+};
 export default boardFor;
