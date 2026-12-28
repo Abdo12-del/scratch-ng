@@ -93,6 +93,17 @@
     filter: brightness(0.96);
 }
 
+/* تلميح قصير: الطريق الأسرع هو أيقونة الأعلى لا هذا الزر. */
+.hintBar {
+    font-size: 0.7rem;
+    line-height: 1.6;
+    color: #3f5c7a;
+    background-color: #f4f8fd;
+    border-bottom: 1px solid #e3ecf6;
+    padding: 6px 10px;
+    flex-shrink: 0;
+}
+
 /* سببُ امتناع كتلة (لا لوحة) — جملة واحدة، ليست سطرًا في المراقب. */
 .noticeBar {
     font-size: 0.72rem;

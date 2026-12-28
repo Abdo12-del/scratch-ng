@@ -1,0 +1,147 @@
+@import '../../css/colors.css';
+
+/* أيقونة الأردوينو في شريط الأعلى — شريحة صغيرة لا تزاحم قوائم المحرّر. */
+.root {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 2px 3px 2px 12px;
+    border: 0;
+    border-radius: 18px;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: $menu-bar-foreground;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.72rem;
+    line-height: 1;
+    transition: background-color 0.15s ease;
+}
+
+.chip:hover {
+    background-color: rgba(255, 255, 255, 0.26);
+}
+
+.chip:disabled {
+    cursor: progress;
+    opacity: 0.85;
+}
+
+.chipOn {
+    background-color: rgba(46, 158, 91, 0.28);
+}
+
+.chipOn:hover {
+    background-color: rgba(46, 158, 91, 0.4);
+}
+
+.icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: block;
+}
+
+.chipOn .icon {
+    box-shadow: 0 0 0 2px rgba(46, 158, 91, 0.9), 0 0 10px rgba(46, 158, 91, 0.55);
+}
+
+.text {
+    white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+    .text {
+        display: none;
+    }
+
+    .chip {
+        padding: 2px 3px;
+    }
+}
+
+/* البطاقة الصغيرة: الحالة، سببها، وإجراء واحد واضح. */
+.card {
+    position: absolute;
+    top: 42px;
+    z-index: 1000;
+    width: 248px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 20px rgba(15, 32, 56, 0.28);
+    color: $text-primary;
+    font-size: 0.76rem;
+    line-height: 1.7;
+}
+
+.cardRight {
+    right: 0;
+}
+
+.cardLeft {
+    left: 0;
+}
+
+.cardTitle {
+    font-weight: bold;
+    color: #0b6b4f;
+    margin-bottom: 2px;
+}
+
+.cardHint {
+    color: $text-primary;
+}
+
+.cardError {
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background-color: #fff7e6;
+    color: #8a5a12;
+}
+
+.cardActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.cardButton {
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 12px;
+    background-color: #0b6b4f;
+    color: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.74rem;
+}
+
+.cardButton:hover:not(:disabled) {
+    background-color: #095a42;
+}
+
+.cardButton:disabled {
+    background-color: #c3cdd9;
+    cursor: not-allowed;
+}
+
+.cardLink {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #0d6efd;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.72rem;
+    text-decoration: underline;
+}

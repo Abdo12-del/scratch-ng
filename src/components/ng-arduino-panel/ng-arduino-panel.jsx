@@ -15,6 +15,7 @@ import PropTypes from 'prop-types';
 import VM from 'scratch-vm';
 import styles from './ng-arduino-panel.css';
 import {boardFor} from '../../lib/extensions/ng-arduino-board';
+import {ARDUINO_MESSAGES} from '../../lib/extensions/ng-arduino-status';
 
 // One element is enough now: the parts are on the desk, not on the screen.
 const PARTS = [
@@ -34,13 +35,8 @@ const loadBoard = () => {
     return boardPromise;
 };
 
-const MESSAGES = {
-    unsupported: 'هذا المتصفّح لا يستطيع الاتصال باللوحة. استعمل Chrome أو Edge على حاسوب، ثم أعد المحاولة.',
-    busy: 'المنفذ مشغول. أغلق Arduino IDE أو أي برنامج آخر يستعمله، ثم أعد المحاولة.',
-    cancelled: '',
-    unplugged: 'انفصل السلك. أوصل اللوحة من جديد ثم اضغط «اتصل باللوحة».',
-    failed: 'تعذّر الاتصال باللوحة. تأكد من السلك ومن رفع السكتش إلى اللوحة.'
-};
+// الجملة نفسها في الأيقونة وفي التبويب: مصدر واحد في ng-arduino-status.js.
+const MESSAGES = ARDUINO_MESSAGES;
 
 class NgArduinoPanel extends React.Component {
     constructor (props) {
@@ -149,11 +145,11 @@ class NgArduinoPanel extends React.Component {
                         </button>
                     ) : (
                         <button
-                            className={styles.startButton}
+                            className={styles.toolButton}
                             disabled={snapshot.connecting || !snapshot.supported}
                             onClick={this._onConnect}
                         >
-                            {snapshot.connecting ? 'نتصل…' : 'اتصل باللوحة'}
+                            {snapshot.connecting ? 'ننتظر جهازك…' : 'اختر جهازًا'}
                         </button>
                     )}
                     <button
@@ -163,6 +159,12 @@ class NgArduinoPanel extends React.Component {
                         {snapshot.view === 'code' ? 'عرض اللوحة' : 'الشيفرة المكافئة'}
                     </button>
                 </div>
+
+                {!snapshot.connected && !snapshot.connecting ? (
+                    <div className={styles.hintBar}>
+                        {'أسرع طريق: اضغط أيقونة الأردوينو أعلى الشاشة، فتصير خضراء بعد اختيار جهازك.'}
+                    </div>
+                ) : null}
 
                 {message ? (
                     <div className={styles.message}>{message}</div>

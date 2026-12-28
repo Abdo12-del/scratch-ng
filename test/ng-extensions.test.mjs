@@ -21,6 +21,7 @@ import NgClipboardBlocks from '../src/lib/extensions/ng-clipboard';
 import NgArduinoBlocks from '../src/lib/extensions/ng-arduino';
 import * as fileStore from '../src/lib/extensions/ng-file-store';
 import {ARDUINO_EXTENSION_ID, FIRMWARE_URL} from '../src/lib/extensions/ng-arduino-board';
+import {statusOf, ARDUINO_MESSAGES} from '../src/lib/extensions/ng-arduino-status';
 import {digitalWrite, servoWrite, toneWrite, subscribeAnalog, subscribeDigital,
     subscribeDistance, printText, parseLine} from '../src/lib/extensions/ng-arduino-link';
 import addAdditionalTranslations from '../src/lib/tw-translations/index.js';
@@ -318,4 +319,37 @@ test('the TurboWarp additions have Arabic, and the editor has no fallback left',
     for (const id of required) {
         assert.equal(editorMessages.ar[id], arabic[id], `${id} did not survive the merge`);
     }
+});
+
+test('the chip at the top says grey, green, or nothing at all', () => {
+    // لا إضافة ⇒ لا أيقونة: المحرّر يبقى كما هو لمن لا يستعمل الأردوينو.
+    assert.equal(statusOf({connected: false}, false).visible, false);
+
+    // إضافة بلا سلك: رمادية، وإجراءها «اختر جهازًا».
+    const off = statusOf({connected: false, supported: true}, true);
+    assert.equal(off.visible, true);
+    assert.equal(off.tone, 'off');
+    assert.equal(off.action, 'اختر جهازًا');
+    assert.equal(off.canChoose, true);
+    assert.match(off.hint, /تتحوّل الأيقونة إلى الأخضر/);
+
+    // منفذ مفتوح: خضراء، وإجراءها «افصل»، ولا اختيار جهاز جديد فوق اتصال قائم.
+    const on = statusOf({connected: true, supported: true}, true);
+    assert.equal(on.tone, 'on');
+    assert.equal(on.action, 'افصل اللوحة');
+    assert.equal(on.canChoose, false);
+    assert.equal(on.label, 'الأردوينو موصول');
+
+    // متصفّح لا يدعم Web Serial: لا زرّ اختيار، والسبب مكتوب.
+    const unsupported = statusOf({connected: false, supported: false, error: 'unsupported'}, true);
+    assert.equal(unsupported.canChoose, false);
+    assert.equal(unsupported.detail, ARDUINO_MESSAGES.unsupported);
+
+    // أثناء انتظار النافذة: مشغولة، والسبب «ننتظر اختيارك».
+    const waiting = statusOf({connected: false, supported: true, connecting: true}, true);
+    assert.equal(waiting.busy, true);
+    assert.match(waiting.detail, /ننتظر/);
+
+    // الاختيار الملغى له جملة، لا صمت.
+    assert.match(ARDUINO_MESSAGES.cancelled, /لم تختر جهازًا/);
 });
