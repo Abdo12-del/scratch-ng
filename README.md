@@ -58,6 +58,7 @@ Every academy image has one official home — nothing here is decorative or unus
 | Favicon (the owl mark) | `static/favicon.svg`, `static/favicon.ico` | browser tab and bookmarks |
 | App icon (owl mark on sky blue) | `static/images/192.png`, `static/images/512.png`, `static/images/apple-touch-icon.png` | installed app icon (192/512) and iOS home screen |
 | Maskable app icon | `static/images/maskable-512.png` | Android adaptive icon; the owl mark is kept inside the 60 % safe zone |
+| Desktop icon (the same owl, redrawn bolder) | `static/images/ng-desktop-icon.png` (512, transparent) + `static/images/ng-desktop-icon.ico` (16–256) | a shortcut kept on the desktop, a `.desktop` launcher on Linux, a Windows `.lnk` icon, or a dock icon; no frame and no background shape, so it sits on any wallpaper |
 | Characters | `src/lib/libraries/ng-academy/{girl,boy,owl}.png` | sprite library cards (the three at the top) and, for the owl, the default project sprite |
 | Character poses | `src/lib/libraries/ng-academy/` (see below) | costumes of the corresponding sprite |
 
@@ -349,9 +350,12 @@ turns rather than instantly.
 **One icon at the top is the whole connection.** A grey Arduino Uno sits in the
 stage header, right beside the green flag — a top-down drawing of the board, made
 with an image model and kept frameless (no badge, no ring), one drawing per state
-in `src/components/ng-arduino-status/`. The board tab has no connect button and
-no status line of its own any more: it holds the code toggle, the serial monitor
-and the sketch link, and nothing about the cable. Clicking it opens the browser's device list
+in `src/components/ng-arduino-status/`. The board tab has no connect button, no status
+line and no error sentence of its own: it holds the code toggle, the serial
+monitor and the sketch link, and nothing about the cable. The reason a click did
+not open a port («لم تختر جهازًا…», «المنفذ مشغول…») is said **once**, inside the
+chip's card, and cleared the moment the card closes — so no stale sentence can
+sit in the window. Clicking it opens the browser's device list
 — the only moment Chrome allows Web Serial — and when a port really opens the
 board turns to its real colours, a soft green light appears around it, and the
 Arduino tab comes up by itself. A green chip

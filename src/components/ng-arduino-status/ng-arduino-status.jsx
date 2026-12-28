@@ -31,7 +31,7 @@ class NgArduinoStatus extends React.Component {
         this._onDocumentDown = event => {
             if (!this.state.open) return;
             if (this.root && this.root.contains(event.target)) return;
-            this.setState({open: false});
+            this._closeCard();
         };
     }
 
@@ -85,9 +85,19 @@ class NgArduinoStatus extends React.Component {
 
     /** Open the card, and flip it if the chip sits near the window's edge. */
     _openCard (open) {
+        if (!open) {
+            this._closeCard();
+            return;
+        }
         const rect = this.root ? this.root.getBoundingClientRect() : null;
         const align = rect && rect.left < 264 ? 'left' : 'right';
         this.setState({open, align});
+    }
+
+    /** Closing the card means the reason was read: it is cleared, not repeated. */
+    _closeCard () {
+        this.setState({open: false});
+        if (this.board) this.board.acknowledgeError();
     }
 
     _onClick = () => {
@@ -109,12 +119,12 @@ class NgArduinoStatus extends React.Component {
 
     _onDisconnect = () => {
         this.board.disconnect();
-        this.setState({open: false});
+        this._closeCard();
     };
 
     _onOpenTab = () => {
         this.board.open('board');
-        this.setState({open: false});
+        this._closeCard();
     };
 
     render () {

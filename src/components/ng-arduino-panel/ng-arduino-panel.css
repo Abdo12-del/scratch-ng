@@ -67,16 +67,6 @@
     flex-shrink: 0;
 }
 
-.message {
-    font-size: 0.72rem;
-    line-height: 1.7;
-    color: #8a5a12;
-    background-color: #fff7e6;
-    border-bottom: 1px solid #f2e2c4;
-    padding: 6px 10px;
-    flex-shrink: 0;
-}
-
 .body {
     flex: 1;
     display: flex;
@@ -190,16 +180,6 @@
     border-top: 1px solid #e8eef6;
     background-color: #fbfcfe;
     flex-shrink: 0;
-}
-
-.footerText {
-    font-size: 0.66rem;
-    color: #6b7d93;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .firmwareLink {

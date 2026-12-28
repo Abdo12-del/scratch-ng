@@ -354,6 +354,16 @@ class ArduinoBoard {
     }
 
     /**
+     * «قُرئ السبب» — أيقونة الاتصال تنادي هذا حين تُغلق بطاقتها، فلا تبقى جملة
+     * فشلٍ قديمة معلَّقة في الشاشة إلى الأبد (كانت تبقى قبل ذلك حتى نجاحٍ جديد).
+     */
+    acknowledgeError () {
+        if (!this.error) return;
+        this.error = '';
+        this._changed();
+    }
+
+    /**
      * «أظهر الشيفرة المكافئة» and anything else that wants the board on screen.
      * @param {string} [view] 'board' or 'code'
      */
@@ -423,7 +433,7 @@ class ArduinoBoard {
      * @param {string} action what the child asked for
      */
     _refuse (action) {
-        this._notice(`لا لوحة موصولة — ${action} لم يُرسل. اضغط «اتصل باللوحة» ثم أعد التشغيل.`);
+        this._notice(`لا لوحة موصولة — ${action} لم يُرسل. اضغط أيقونة الأردوينو بجانب العلم الأخضر، واختر جهازك، ثم أعد التشغيل.`);
     }
 
     _print (text) {
