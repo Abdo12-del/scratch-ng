@@ -281,25 +281,32 @@ dialog from the lesson.
 
 | Block | What it does |
 | --- | --- |
-| `[شغّل] اللوحة` | starts (or stops) the board and opens its window; any write starts it too |
+| `[شغّل] اللوحة` | starts (or stops) the board and brings its tab forward; any write starts it too |
 | `هل اللوحة تعمل؟` | boolean, so a script can wait for the board |
 | `اجعل الطرف [13] [مرتفعًا]` | writes a digital pin, the same pin the LED owns |
 | `الطرف [2] الرقمي` | reads that pin back (1 or 0) |
-| `الطرف [A0] التناظري` | reads an analog pin, 0..1023 — A0 follows the knob in the window |
+| `الطرف [A0] التناظري` | reads an analog pin, 0..1023 — A0 follows the knob in the panel |
 | `[أضِئ] المصباح على الطرف [13]` | lights or kills the LED and writes the pin with it |
-| `حرّك المؤازر إلى [90] درجة` | 0..180, clamped, and the horn turns in the window |
+| `حرّك المؤازر إلى [90] درجة` | 0..180, clamped, and the horn turns in the panel |
 | `شغّل نغمة [523] هرتز على الطرف [8] لـ [0.5] ثانية` | the buzzer shows a note while it sounds, then goes quiet by itself |
-| `المسافة أمام الحساس (سم)` | the sonar's reading; the window's slider is what it measures |
+| `المسافة أمام الحساس (سم)` | the sonar's reading; the panel's slider is what it measures |
 | `قيمة المقاومة المتغيّرة` | the knob, 0..1023 |
 | `سجّل في المراقب [نص]` | one line in the serial monitor, with the board's clock |
 | `أظهر الشيفرة المكافئة` | the Arduino sketch those blocks stand for |
 
-The window is a modal over the editor, not a fourth tab: «الإضافات» adds a
-category, and a category does not get to steal the stage. It draws the board
-with the real **`@wokwi/elements`** parts — the same MIT components the Wokwi
-simulator uses — and nothing else: the six modules are pulled in with a dynamic
-import the first time the window opens (`js/wokwi-elements.js`, 242 KiB), so a
-project that never touches the category downloads none of it.
+The board is **a tab beside the sprites**, not a window on top of the blocks:
+«الكائنات | محاكي الأردوينو», the way PictoBlox shows a board. The second tab
+does not exist until the category is added, and the moment the card is picked it
+becomes the active one, so the child sees the board without learning a step
+first. A project saved with the category opens on its board too. Any block that
+moves a part brings the tab forward, and the stage stays on screen beside it, so
+one glance shows the LED and the sprite together.
+
+It draws the board with the real **`@wokwi/elements`** parts — the same MIT
+components the Wokwi simulator uses — and nothing else: the six modules are
+pulled in with a dynamic import the first time the tab is shown
+(`js/wokwi-elements.js`, 242 KiB), so a project that never touches the category
+downloads none of it.
 
 There are **no wires**. A part owns its pin (LED 13, servo 9, buzzer 8, knob A0,
 sonar 7 and 6) and the block that moves the part moves the pin, so a beginner

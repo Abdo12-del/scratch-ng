@@ -29,7 +29,7 @@ import Cards from '../../containers/cards.jsx';
 import Alerts from '../../containers/alerts.jsx';
 import DragLayer from '../../containers/drag-layer.jsx';
 import ConnectionModal from '../../containers/connection-modal.jsx';
-import NgArduinoWindow from '../ng-arduino-window/ng-arduino-window.jsx';
+import NgTargetTabs from '../../containers/ng-target-tabs.jsx';
 import TelemetryModal from '../telemetry-modal/telemetry-modal.jsx';
 import TWUsernameModal from '../../containers/tw-username-modal.jsx';
 import TWSettingsModal from '../../containers/tw-settings-modal.jsx';
@@ -443,8 +443,13 @@ const GUIComponent = props => {
                                 vm={vm}
                             />
                             <Box className={styles.targetWrapper}>
-                                <TargetPane
-                                    stageSize={stageSize}
+                                <NgTargetTabs
+                                    objectsPane={(
+                                        <TargetPane
+                                            stageSize={stageSize}
+                                            vm={vm}
+                                        />
+                                    )}
                                     vm={vm}
                                 />
                             </Box>
@@ -452,7 +457,6 @@ const GUIComponent = props => {
                     </Box>
                 </Box>
                 <DragLayer />
-                <NgArduinoWindow vm={vm} />
             </Box>
         );
     }}</MediaQuery>);

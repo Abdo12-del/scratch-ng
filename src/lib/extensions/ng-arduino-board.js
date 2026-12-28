@@ -23,6 +23,9 @@ const MAX_LOG = 160;
 const MAX_CODE = 60;
 const MAX_SERIAL = 120;
 
+// The id the category registers under, and the one the tab strip watches for.
+const ARDUINO_EXTENSION_ID = 'ngArduino';
+
 const DIGITAL_PINS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 const ANALOG_PINS = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
 
@@ -66,7 +69,10 @@ class ArduinoBoard {
         this.distance = 40; // centimetres in front of the sonar
         this.log = []; // {clock, text}
         this.code = {includes: [], setup: [], loop: []};
-        this.windowOpen = false;
+        // Every request to look at the board bumps this number: the tab strip
+        // listens to it, so a block can bring the board into view without the
+        // blocks having to know that a tab strip exists.
+        this.tabRequest = 0;
         this.view = 'board'; // 'board' | 'code'
         this.listeners = new Set();
         this._toneTimer = null;
@@ -103,7 +109,7 @@ class ArduinoBoard {
             log: this.log.slice(-40),
             code: this._sketch(),
             usedPins: this._usedPins(),
-            windowOpen: this.windowOpen,
+            tabRequest: this.tabRequest,
             view: this.view
         };
     }
@@ -123,8 +129,7 @@ class ArduinoBoard {
 
     start () {
         if (this.running) {
-            this.windowOpen = true;
-            this._changed();
+            this._requestBoard();
             return true;
         }
         this.running = true;
@@ -136,8 +141,8 @@ class ArduinoBoard {
         this.log = [];
         this.code = {includes: [], setup: [], loop: []};
         this._setup('Serial.begin(9600); // المراقب التسلسلي');
-        this.windowOpen = true;
         this._say('اللوحة تعمل');
+        this._requestBoard();
         return true;
     }
 
@@ -314,19 +319,22 @@ class ArduinoBoard {
         return this.distance;
     }
 
+    /**
+     * «أظهر الشيفرة المكافئة» and anything else that wants the board on screen.
+     * @param {string} [view] 'board' or 'code'
+     */
     open (view) {
-        this.windowOpen = true;
         if (view) this.view = view;
-        this._changed();
-    }
-
-    close () {
-        this.windowOpen = false;
-        this._changed();
+        this._requestBoard();
     }
 
     setView (view) {
         this.view = view;
+        this._changed();
+    }
+
+    _requestBoard () {
+        this.tabRequest += 1;
         this._changed();
     }
 
@@ -451,5 +459,5 @@ const boardFor = runtime => {
     return board;
 };
 
-export {ArduinoBoard, boardFor, DIGITAL_PINS, ANALOG_PINS, PIN_OWNERS};
+export {ArduinoBoard, boardFor, ARDUINO_EXTENSION_ID, DIGITAL_PINS, ANALOG_PINS, PIN_OWNERS};
 export default boardFor;
