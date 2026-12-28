@@ -353,3 +353,31 @@ test('the chip at the top says grey, green, or nothing at all', () => {
     // الاختيار الملغى له جملة، لا صمت.
     assert.match(ARDUINO_MESSAGES.cancelled, /لم تختر جهازًا/);
 });
+
+test('the board tab keeps no connection UI of its own', () => {
+    const panel = fs.readFileSync(
+        path.join(process.cwd(), 'src/components/ng-arduino-panel/ng-arduino-panel.jsx'),
+        'utf8'
+    );
+    // لا زرّ اتصال ولا حالة سلك في الأسفل: المكان الوحيد هو الأيقونة أعلى المسرح.
+    for (const forbidden of ['اختر جهازًا', 'لا لوحة موصولة', '_onConnect', 'أيقونة الأردوينو أعلى الشاشة']) {
+        assert.equal(panel.includes(forbidden), false, `the panel still carries «${forbidden}»`);
+    }
+    // ويبقى ما يخصّ التبويب فعلًا: الشيفرة المكافئة والمراقب والسكتش.
+    for (const kept of ['الشيفرة المكافئة', 'المراقب التسلسلي', 'ng-arduino.ino']) {
+        assert.ok(panel.includes(kept), `the panel lost «${kept}»`);
+    }
+});
+
+test('the connection chip lives in the stage header, not in a panel', () => {
+    const header = fs.readFileSync(
+        path.join(process.cwd(), 'src/components/stage-header/stage-header.jsx'),
+        'utf8'
+    );
+    const menuBar = fs.readFileSync(
+        path.join(process.cwd(), 'src/components/menu-bar/menu-bar.jsx'),
+        'utf8'
+    );
+    assert.ok(header.includes('<NgArduinoStatus'), 'the chip must be in the stage header');
+    assert.equal(menuBar.includes('NgArduinoStatus'), false, 'and only there');
+});

@@ -347,9 +347,11 @@ mBlock use, and the reason `الطرف [A0]` shows a number a moment after the k
 turns rather than instantly.
 
 **One icon at the top is the whole connection.** A grey Arduino Uno sits in the
-menu bar — a top-down drawing of the board, made with an image model and kept
-frameless (no badge, no ring), one drawing per state in
-`src/components/ng-arduino-status/`. Clicking it opens the browser's device list
+stage header, right beside the green flag — a top-down drawing of the board, made
+with an image model and kept frameless (no badge, no ring), one drawing per state
+in `src/components/ng-arduino-status/`. The board tab has no connect button and
+no status line of its own any more: it holds the code toggle, the serial monitor
+and the sketch link, and nothing about the cable. Clicking it opens the browser's device list
 — the only moment Chrome allows Web Serial — and when a port really opens the
 board turns to its real colours, a soft green light appears around it, and the
 Arduino tab comes up by itself. A green chip

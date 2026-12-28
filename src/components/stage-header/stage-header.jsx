@@ -5,6 +5,8 @@ import React from 'react';
 import {connect} from 'react-redux';
 import VM from 'scratch-vm';
 
+import NgArduinoStatus from '../ng-arduino-status/ng-arduino-status.jsx';
+
 import Box from '../box/box.jsx';
 import Button from '../button/button.jsx';
 import ToggleButtons from '../toggle-buttons/toggle-buttons.jsx';
@@ -202,6 +204,8 @@ const StageHeaderComponent = function (props) {
                         vm={vm}
                         isSmall={stageSizeMode === STAGE_SIZE_MODES.small}
                     />
+                    {/* أيقونة الأردوينو: المكان الوحيد للاتصال — رمادية بلا لوحة، خضراء بعد اختيار الجهاز. */}
+                    <NgArduinoStatus vm={vm} />
                     <div
                         className={styles.stageSizeRow}
                         key="editor" // addons require the HTML element to be not be re-used by in-editor buttons

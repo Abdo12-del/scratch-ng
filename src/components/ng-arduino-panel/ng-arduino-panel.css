@@ -15,6 +15,7 @@
 .connectBar {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 8px;
     padding: 6px 8px;
     background-color: #f4f7fb;
@@ -22,32 +23,7 @@
     flex-shrink: 0;
 }
 
-.statusDot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: #b9c5d4;
-    flex-shrink: 0;
-}
-
-.statusDot.statusOn {
-    background-color: #1f8a4c;
-    box-shadow: 0 0 0 3px rgba(31, 138, 76, 0.18);
-}
-
-.connectText {
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #36516d;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .toolButton,
-.startButton,
 .clearButton {
     font-family: inherit;
     font-size: 0.7rem;
@@ -59,18 +35,6 @@
     color: #36516d;
     cursor: pointer;
     flex-shrink: 0;
-}
-
-.startButton {
-    background-color: #1f8a4c;
-    border-color: #1f8a4c;
-    color: #ffffff;
-}
-
-.startButton:disabled {
-    background-color: #b7c6d6;
-    border-color: #b7c6d6;
-    cursor: not-allowed;
 }
 
 .codeButton {
@@ -88,20 +52,8 @@
 }
 
 .toolButton:hover,
-.startButton:hover:not(:disabled),
 .clearButton:hover {
     filter: brightness(0.96);
-}
-
-/* تلميح قصير: الطريق الأسرع هو أيقونة الأعلى لا هذا الزر. */
-.hintBar {
-    font-size: 0.7rem;
-    line-height: 1.6;
-    color: #3f5c7a;
-    background-color: #f4f8fd;
-    border-bottom: 1px solid #e3ecf6;
-    padding: 6px 10px;
-    flex-shrink: 0;
 }
 
 /* سببُ امتناع كتلة (لا لوحة) — جملة واحدة، ليست سطرًا في المراقب. */
