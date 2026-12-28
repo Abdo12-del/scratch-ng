@@ -346,11 +346,13 @@ frame, so a read block asks the sketch to *start streaming* that pin (every
 mBlock use, and the reason `الطرف [A0]` shows a number a moment after the knob
 turns rather than instantly.
 
-**One icon at the top is the whole connection.** A grey Arduino chip sits in the
-menu bar (drawn with an image model, one drawing per state, in
-`src/components/ng-arduino-status/`). Clicking it opens the browser's device
-list — the only moment Chrome allows Web Serial — and when a port really opens
-the chip turns green, glows, and the Arduino tab comes up by itself. A green chip
+**One icon at the top is the whole connection.** A grey Arduino Uno sits in the
+menu bar — a top-down drawing of the board, made with an image model and kept
+frameless (no badge, no ring), one drawing per state in
+`src/components/ng-arduino-status/`. Clicking it opens the browser's device list
+— the only moment Chrome allows Web Serial — and when a port really opens the
+board turns to its real colours, a soft green light appears around it, and the
+Arduino tab comes up by itself. A green chip
 is therefore never a promise: it is an open port. Clicking the green chip opens
 a small card with «افصل اللوحة» and «افتح تبويب الأردوينو». The chip only exists
 when the category is in the project, so a project without Arduino looks exactly

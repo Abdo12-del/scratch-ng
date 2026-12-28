@@ -41,15 +41,16 @@
     background-color: rgba(46, 158, 91, 0.4);
 }
 
+/* الصورة نفسها بلا إطار ولا دائرة: لوحة من الأعلى على خلفية شفافة. */
 .icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 9px;
+    width: 30px;
+    height: 30px;
     display: block;
 }
 
+/* «متصل» يُقال بضوء أخضر حول اللوحة، لا بإطار حولها. */
 .chipOn .icon {
-    box-shadow: 0 0 0 2px rgba(46, 158, 91, 0.9), 0 0 10px rgba(46, 158, 91, 0.55);
+    filter: drop-shadow(0 0 5px rgba(46, 158, 91, 0.95));
 }
 
 .text {
