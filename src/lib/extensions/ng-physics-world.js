@@ -275,10 +275,13 @@ const addBody = (target, kind, shape) => {
         angularDamping: 0.4
     });
     if (fixed) body.setType('static');
+    // Box2D mixes restitution by taking the larger of the pair, so a floor that
+    // carried its own bounce would overrule a clay ball. The ground therefore
+    // starts with none: the *body's* material decides how it comes back.
     const fixtures = {
         density: fixed ? 0 : 1,
-        friction: 0.5,
-        restitution: 0.2
+        friction: MATERIALS.wood.friction,
+        restitution: fixed ? 0 : MATERIALS.wood.restitution
     };
     const fixture = shape === 'circle'
         ? body.createFixture(new Circle(Math.min(halfWidth, halfHeight)), fixtures)
@@ -289,6 +292,7 @@ const addBody = (target, kind, shape) => {
         fixture,
         kind: fixed ? 'fixed' : 'dynamic',
         home,
+        material: 'wood',
         magnet: null
     };
     records.set(target, record);
@@ -335,19 +339,30 @@ const pull = (target, toward, strength) => {
 };
 
 /**
- * @param {*} target a body
- * @param {string} mode 'ball' bounces, 'clay' barely does
+ * The three materials a child has held in their hands, as Box2D numbers.
+ *
+ * «ارتداد … مثل الكرة / مثل الطين» named the *result*, so choosing it taught
+ * nothing. A material names something the child already knows, so the block
+ * becomes a prediction: rubber must bounce, clay must not — and if the ball does
+ * not do that, the child has to find out why.
  */
-const bounce = (target, mode) => {
+const MATERIALS = {
+    rubber: {restitution: 0.85, friction: 0.35},
+    wood: {restitution: 0.4, friction: 0.5},
+    clay: {restitution: 0.02, friction: 0.9}
+};
+
+/**
+ * @param {*} target a body
+ * @param {string} name 'rubber', 'wood' or 'clay'
+ */
+const material = (target, name) => {
     const record = records.get(target);
     if (!record) return false;
-    if (mode === 'clay') {
-        record.fixture.setRestitution(0.02);
-        record.fixture.setFriction(0.9);
-    } else {
-        record.fixture.setRestitution(0.85);
-        record.fixture.setFriction(0.3);
-    }
+    const chosen = MATERIALS[name] || MATERIALS.rubber;
+    record.fixture.setRestitution(chosen.restitution);
+    record.fixture.setFriction(chosen.friction);
+    record.material = MATERIALS[name] ? name : 'rubber';
     return true;
 };
 
@@ -394,11 +409,12 @@ export {
     addBody,
     advance,
     bodyOf,
-    bounce,
+    MATERIALS,
     count,
     freeze,
     gravityValue,
     isRunning,
+    material,
     pull,
     push,
     reset,

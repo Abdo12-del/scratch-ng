@@ -78,7 +78,7 @@ test('the category is called الفيزياء and holds ten blocks', () => {
     const opcodes = info.blocks.map(block => block.opcode);
     assert.deepEqual(opcodes, [
         'startWorld', 'freezeWorld', 'resetWorld',
-        'addFalling', 'addGround', 'pushBody', 'pullBody', 'setBounce',
+        'addFalling', 'addGround', 'pushBody', 'magnetAttract', 'setMaterial',
         'speedOf', 'touchedBy'
     ]);
 });
@@ -173,7 +173,7 @@ test('a magnet pulls a body toward another body', () => {
     assert.ok(Math.abs(ball.x - settled) < 400, 'the ball teleported when the magnet stopped');
 });
 
-test('«ماذا لمس؟» names the ground, and «مثل الكرة» bounces higher than «مثل الطين»', () => {
+test('«ماذا لمس؟» names the ground, and the material decides how high it comes back', () => {
     const {ball, ground} = runningTable();
     step(3);
     assert.equal(physics.touchedBy(ball), 'الأرض');
@@ -181,7 +181,7 @@ test('«ماذا لمس؟» names the ground, and «مثل الكرة» bounces 
 
     const peak = mode => {
         const dropped = runningTable();
-        physics.bounce(dropped.ball, mode);
+        physics.material(dropped.ball, mode);
         let highest = -Infinity;
         for (let i = 0; i < 120; i++) {
             physics.advance(1 / 60);
@@ -191,9 +191,14 @@ test('«ماذا لمس؟» names the ground, and «مثل الكرة» bounces 
         physics.freeze();
         return highest;
     };
-    const bouncy = peak('ball');
-    const heavy = peak('clay');
-    assert.ok(bouncy > heavy + 20, `ball ${bouncy} vs clay ${heavy}`);
+    // A child's prediction, made checkable: rubber must bounce, clay must not,
+    // and wood has to land between the two.
+    const rubber = peak('rubber');
+    const wood = peak('wood');
+    const clay = peak('clay');
+    assert.ok(rubber > wood + 10, `rubber ${rubber} vs wood ${wood}`);
+    assert.ok(wood > clay + 3, `wood ${wood} vs clay ${clay}`);
+    assert.ok(clay < 62, `clay should barely leave the ground, got ${clay}`);
 });
 
 test('the world takes thirty bodies and no more', () => {
@@ -215,7 +220,7 @@ test('an unknown or empty sprite is ignored instead of throwing', () => {
     assert.equal(physics.addBody(null, 'dynamic', 'circle'), false);
     assert.equal(physics.push(null, 300, 90), false);
     assert.equal(physics.pull(null, null, 600), false);
-    assert.equal(physics.bounce(null, 'ball'), false);
+    assert.equal(physics.material(null, 'rubber'), false);
     assert.equal(physics.speedOf(null), 0);
     assert.equal(physics.touchedBy(null), '');
     assert.equal(physics.count(), 0);
@@ -243,6 +248,8 @@ test('the blocks hand the right sprite to the world', () => {
     assert.ok(ball.y < 100, 'the ball did not fall through the block');
 
     blocks.pushBody({TARGET: 'الكرة', STRENGTH: 300, ANGLE: 90});
+    blocks.setMaterial({TARGET: 'الكرة', MATERIAL: 'rubber'});
+    blocks.magnetAttract({MAGNET: 'الأرض', TARGET: 'الكرة', FORCE: 0});
     assert.equal(typeof blocks.speedOf({TARGET: 'الكرة'}), 'number');
     assert.equal(typeof blocks.touchedBy({TARGET: 'الكرة'}), 'string');
 

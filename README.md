@@ -341,10 +341,30 @@ the gravity menu offers the real numbers: الأرض 9.8، القمر 1.6، بل
 | `أعد العالم إلى البداية` | every sprite back to where it stood when it became a body, and the world emptied |
 | `اجعل [الكرة] يسقط [كرة]` · `اجعل [الأرض] أرضًا ثابتة` | a dynamic body (falls, rolls) or a static one (floor, wall, ramp) |
 | `ادفع [الكرة] بقوة [300] في اتجاه [90]` | an impulse in Scratch's own direction dial: 0 is up, 90 is right |
-| `اجذب [الكرة] نحو [المغناطيس] بقوة [600]` | a magnet: a steady pull toward another body, every step, until the strength is 0 |
-| `ارتداد [الكرة] [مثل الكرة]` | «مثل الكرة» bounces, «مثل الطين» sticks — the same drop, two different worlds |
+| `مغناطيس [المغناطيس] يجذب [الكرة] بقوة [600]` | the actor is a **thing on the stage**, not a nameless force: a steady pull every step, until the strength is 0 |
+| `اجعل مادة [الكرة] [مطّاط]` | مطّاط (0.85) · خشب (0.4) · طين (0.02) — three materials a child has held, so the block is a *prediction* they can check |
 | `سرعة [الكرة]` | steps per second, so a child can plot it |
 | `ماذا لمس [الكرة]؟` | the **name** of what it rests against, or empty |
+
+**Blocks that make the child think, and blocks that only set up.** Of the ten,
+five carry a decision: the gravity menu (predict which falls faster), making a
+ground (design the level), the push (direction + strength — vector thinking, and
+easy to get wrong), `سرعة` (useless unless the child measures and compares) and
+`ماذا لمس؟` (inert alone; it becomes game logic only when the child builds the
+condition, the score and the counter). Three are setup — «يسقط»، «جمّد»، «أعد» —
+necessary, not instructive. The two that used to be the weak spot were rewritten:
+«ارتداد … مثل الكرة / مثل الطين» named the *result*, so picking it taught nothing;
+it is now **a material**, which names something the child knows from their own
+hands and turns the block into a hypothesis. And «اجذب … نحو» hid the cause
+inside a verb; the magnet is now the subject of the sentence.
+
+**Three missions that carry the thinking** (the palette alone cannot):
+
+1. **Predict** — «أيهما يصل أولًا: كرة على الأرض أم على القمر؟ اكتب توقّعك، ثم شغّل.»
+2. **Design a level** — «اجعل الكرة تصل إلى الهدف دون أن تسقط من الحافة» (grounds and
+   walls are geometry, and a child can check it only by building it).
+3. **Measure** — «سجّل سرعة الكرة كل ثانية في جدول» — which is where «الفيزياء»
+   meets «البيانات»: experiment → numbers → chart.
 
 **Why the card says الفيزياء and the blocks do not.** «الفيزياء» is the word a
 parent or a teacher searches for, the same way «الذكاء الاصطناعي» names that card;
@@ -362,6 +382,7 @@ act out with their hands.
 | `هل يلمس [كائن]؟` | official sensing already answers it; ours answers «ماذا لمس؟» with a name |
 | position reporters (`موضع x`، `موضع y`) | official motion reports them |
 | a speed *setter* | you push a body; you do not teleport it |
+| a «bounce 0.85» number | a coefficient is not a concept; the material menu is |
 | pause/resume inside the VM | «جمّد العالم» is one switch, not a second run state |
 
 A body is created from the sprite's **drawn** bounds, so resizing a costume

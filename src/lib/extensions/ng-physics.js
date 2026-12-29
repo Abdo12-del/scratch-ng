@@ -17,7 +17,7 @@
  * - **no speed setting** — you push, you do not teleport.
  *
  * Ten blocks, one picture each: world on / world frozen / back to the start, a
- * body falls / a body is ground, push, a magnet, bounce like a ball or like clay,
+ * body falls / a body is ground, push, a magnet, a material (rubber, wood, clay),
  * how fast, and what did I touch.
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
@@ -73,11 +73,12 @@ class NgPhysicsBlocks {
                         {text: 'صندوق', value: 'box'}
                     ]
                 },
-                BOUNCE: {
+                MATERIAL: {
                     acceptReporters: false,
                     items: [
-                        {text: 'مثل الكرة', value: 'ball'},
-                        {text: 'مثل الطين', value: 'clay'}
+                        {text: 'مطّاط', value: 'rubber'},
+                        {text: 'خشب', value: 'wood'},
+                        {text: 'طين', value: 'clay'}
                     ]
                 }
             },
@@ -151,17 +152,17 @@ class NgPhysicsBlocks {
                     }
                 },
                 {
-                    opcode: 'pullBody',
+                    opcode: 'magnetAttract',
                     blockType: BlockType.COMMAND,
-                    text: 'اجذب [TARGET] نحو [OTHER] بقوة [FORCE]',
+                    text: 'مغناطيس [MAGNET] يجذب [TARGET] بقوة [FORCE]',
                     arguments: {
+                        MAGNET: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'المغناطيس'
+                        },
                         TARGET: {
                             type: ArgumentType.STRING,
                             defaultValue: DEFAULT_TARGET
-                        },
-                        OTHER: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'المغناطيس'
                         },
                         FORCE: {
                             type: ArgumentType.NUMBER,
@@ -170,18 +171,18 @@ class NgPhysicsBlocks {
                     }
                 },
                 {
-                    opcode: 'setBounce',
+                    opcode: 'setMaterial',
                     blockType: BlockType.COMMAND,
-                    text: 'ارتداد [TARGET] [BOUNCE]',
+                    text: 'اجعل مادة [TARGET] [MATERIAL]',
                     arguments: {
                         TARGET: {
                             type: ArgumentType.STRING,
                             defaultValue: DEFAULT_TARGET
                         },
-                        BOUNCE: {
+                        MATERIAL: {
                             type: ArgumentType.STRING,
-                            menu: 'BOUNCE',
-                            defaultValue: 'ball'
+                            menu: 'MATERIAL',
+                            defaultValue: 'rubber'
                         }
                     }
                 },
@@ -235,16 +236,16 @@ class NgPhysicsBlocks {
         physics.push(targetOf(this.runtime, nameOf(args)), args.STRENGTH, args.ANGLE);
     }
 
-    pullBody (args) {
+    magnetAttract (args) {
         physics.pull(
             targetOf(this.runtime, nameOf(args)),
-            targetOf(this.runtime, args.OTHER),
+            targetOf(this.runtime, args.MAGNET),
             args.FORCE
         );
     }
 
-    setBounce (args) {
-        physics.bounce(targetOf(this.runtime, nameOf(args)), args.BOUNCE);
+    setMaterial (args) {
+        physics.material(targetOf(this.runtime, nameOf(args)), args.MATERIAL);
     }
 
     speedOf (args) {
