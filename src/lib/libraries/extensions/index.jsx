@@ -31,6 +31,9 @@ import ngClipboardInsetIconURL from './ng-clipboard/small.svg';
 import ngArduinoIconURL from './ng-arduino/icon.png';
 import ngArduinoInsetIconURL from './ng-arduino/small.svg';
 
+import ngDataIconURL from './ng-data/icon.png';
+import ngDataInsetIconURL from './ng-data/small.svg';
+
 import text2speechIconURL from './text2speech/text2speech.png';
 import text2speechInsetIconURL from './text2speech/text2speech-small.svg';
 
@@ -194,6 +197,27 @@ export default [
                 defaultMessage="احفظ نصًّا في ملف باسمه، واقرأه أو نزّله على جهازك."
                 description="Description for the Ng files extension"
                 id="ng.extension.files.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="البيانات"
+                description="Name for the Ng data extension"
+                id="ng.extension.data.name"
+            />
+        ),
+        extensionId: 'ngData',
+        iconURL: ngDataIconURL,
+        insetIconURL: ngDataInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="احفظ قيمة بمفتاح، أو أنشئ جدولًا من سجلات وحقول، وابحث فيه ورتّبه."
+                description="Description for the Ng data extension"
+                id="ng.extension.data.description"
             />
         ),
         tags: ['tw'],

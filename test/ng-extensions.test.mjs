@@ -19,6 +19,7 @@ import NgRobotBlocks from '../src/lib/extensions/ng-robot';
 import NgFilesBlocks from '../src/lib/extensions/ng-files';
 import NgClipboardBlocks from '../src/lib/extensions/ng-clipboard';
 import NgArduinoBlocks from '../src/lib/extensions/ng-arduino';
+import NgDataBlocks from '../src/lib/extensions/ng-data';
 import * as fileStore from '../src/lib/extensions/ng-file-store';
 import {ARDUINO_EXTENSION_ID, FIRMWARE_URL} from '../src/lib/extensions/ng-arduino-board';
 import {statusOf, ARDUINO_MESSAGES} from '../src/lib/extensions/ng-arduino-status';
@@ -34,7 +35,8 @@ const expectedBlockCounts = {
     ngRobot: 11,
     ngFiles: 8,
     ngClipboard: 4,
-    ngArduino: 12
+    ngArduino: 12,
+    ngData: 17
 };
 
 const classes = {
@@ -45,7 +47,8 @@ const classes = {
     ngRobot: NgRobotBlocks,
     ngFiles: NgFilesBlocks,
     ngClipboard: NgClipboardBlocks,
-    ngArduino: NgArduinoBlocks
+    ngArduino: NgArduinoBlocks,
+    ngData: NgDataBlocks
 };
 
 const infoOf = id => new classes[id]({}).getInfo();
@@ -63,14 +66,14 @@ test('every category reports the id it is registered under', () => {
     }
 });
 
-test('the palette holds 92 blocks, spread over eight categories', () => {
+test('the palette holds 109 blocks, spread over nine categories', () => {
     let total = 0;
     for (const [id, expected] of Object.entries(expectedBlockCounts)) {
         const blocks = blocksOf(infoOf(id));
         assert.equal(blocks.length, expected, `${id} block count`);
         total += blocks.length;
     }
-    assert.equal(total, 92);
+    assert.equal(total, 109);
 });
 
 test('no opcode is defined twice anywhere in the palette', () => {

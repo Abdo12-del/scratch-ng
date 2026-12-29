@@ -81,9 +81,9 @@ stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stag
 units tall at 100 %. Details and regeneration notes are in
 [`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
-### The Ng block categories · فئات الكتل الثماني
+### The Ng block categories · فئات الكتل التسع
 
-The editor ships **eight** Ng extensions, 92 blocks in all, and they live in
+The editor ships **nine** Ng extensions, 109 blocks in all, and they live in
 **«الإضافات»** — the same library as القلم والموسيقى وترجمة. Each card adds one
 category, so the palette stays as short as the lesson: a child who is not using
 the camera never sees camera blocks.
@@ -91,10 +91,10 @@ the camera never sees camera blocks.
 They are builtin extensions (registered in `src/reducers/vm.js`), so a card works
 with no internet, no account and no model download, and a saved project stores
 only an extension id, never a URL. The library is the **whole** list of what the
-editor can add: twenty-one cards, every one of them Arabic, and nothing is fetched
+editor can add: twenty-two cards, every one of them Arabic, and nothing is fetched
 from the internet — see «The library» below.
 
-![The eight Ng cards in the extension library](docs/ng-extension-cards.png)
+![The Ng cards in the extension library](docs/ng-extension-cards.png)
 
 The split is by *sense*, not by technology: one category for everything the
 camera sees (faces, colours, motion), one for the microphone, one for Arabic
@@ -109,11 +109,13 @@ who wants «the camera» has exactly one place to look.
 | اللغة العربية | 12 | `ng-arabic.js` | the shape of an Arabic sentence, read by rules |
 | الروبوت | 11 | `ng-robot.js` | priorities, walls and the devices a classroom owns |
 | الملفات | 8 | `ng-files.js` + `ng-file-store.js` | named text files that stay on the device |
+| البيانات | 17 | `ng-data.js` + `ng-data-store.js` | keys, and tables of records and fields: save, search, sort |
 | الحافظة | 4 | `ng-clipboard.js` | one line of text, carried to the rest of the computer |
 | الأردوينو | 12 | `ng-arduino.js` + `ng-arduino-board.js` + `ng-arduino-link.js` | a real Uno on a USB cable: pins, parts and the sketch they stand for |
 
-They share one context (`ng-context.js`): one camera, one microphone, one class
-list per VM. Two categories can never open the camera twice or disagree about
+The data tables and the files are the two categories that only touch the
+browser's own storage; the rest share one context (`ng-context.js`): one camera,
+one microphone, one class list per VM. Two categories can never open the camera twice or disagree about
 what it sees, and «درّب على» (text) and «التقط مثالًا» (pictures) feed the same
 classifier.
 
@@ -277,6 +279,39 @@ explicit permission prompt, which a child following a script would never see
 granted. So the reading block answers with the project's own copy; nothing is
 read back from the computer. That keeps the privacy promise and removes a
 dialog from the lesson.
+
+#### البيانات · data (17)
+
+A key remembers one value by name; a table keeps records with fields. Two layers,
+because they teach two different ideas: «ما أعلى نتيجة؟» is one value, «من نجح،
+مرتّبًا حسب الدرجة؟» is a record, a field and a query.
+
+| Block | What it does |
+| --- | --- |
+| `احفظ [قيمة] في المفتاح [اسم]` · `قيمة المفتاح [اسم] وإلّا [افتراضي]` | one value remembered across runs; the fallback answers on the first run |
+| `المفتاح [اسم] موجود؟` · `احذف المفتاح [اسم]` · `كل المفاتيح` | guard, forget, and list what the project saved |
+| `أنشئ جدول [جدول] بحقول [حقول]` | creates the table, or adds the fields it was missing — running the green flag twice never wipes a class' records |
+| `أضف إلى [جدول] سجلًّا بالقيم [قيم]` | `ليلى، 9` fills the fields in order |
+| `سجلات [جدول]` · `عمود [حقل] من [جدول]` | every record as a list, or one field as a flat list |
+| `سجلات [جدول] حيث [حقل] [يساوي] [قيمة]` | the six comparisons a child needs: يساوي، لا يساوي، أكبر من، أصغر من، يحتوي، يبدأ بـ |
+| `سجلات [جدول] مرتّبة حسب [حقل] [تنازليًّا]` | numbers as numbers, text by Arabic collation |
+| `عدد سجلات [جدول]` | how many records |
+| `الحقل [حقل] من السجل [رقم] في [جدول]` · `اجعل الحقل [حقل] للسجل [رقم] في [جدول] = [قيمة]` | read and change one cell; records are counted from **1**, like a Scratch list |
+| `احذف السجل [رقم] من [جدول]` | removes one record, and the rest move up |
+| `بطاقة السجل [رقم] من [جدول]` | `الاسم: ليلى · الدرجة: 9`, ready for «قُل» |
+
+**Every read is a Scratch list**, which is the point: `عمود [الدرجة] من [طلاب]`
+drops straight into a list variable, a list monitor on the stage, «عنصر ١ من» or
+a loop the child already knows. The category adds no display blocks, no loop
+blocks and no list blocks — those already exist, and two ways to do the same
+thing is how a palette stops being teachable.
+
+**The rules that keep it honest.** Digits are normalised on the way in (`٦` is
+stored as `6`, and `١٠ أكبر من 9` is true), `Intl.Collator('ar')` orders names,
+and nothing throws: an unknown table is an empty list, an unknown field an empty
+cell, a record number past the end an empty card. Tables live in `localStorage`
+(prefix `ng-data:`) with a quiet cap of 12 tables × 500 records × 12 fields, so a
+runaway loop cannot fill the browser and break the other projects on the device.
 
 #### الأردوينو · the board (12)
 
@@ -464,11 +499,11 @@ What stayed, and why it is not a duplicate:
 ### The library · «الإضافات»
 
 The library is the whole surface of what can be added to a project, and it is
-closed on purpose: **twenty-one cards, all in Arabic, none of them on the network.**
+closed on purpose: **twenty-two cards, all in Arabic, none of them on the network.**
 
 | Cards | Blocks | Arabic |
 | --- | --- | --- |
-| 7 Ng categories | 80 | written in Arabic |
+| 9 Ng categories | 109 | written in Arabic |
 | 10 official extensions (الموسيقى، القلم، النص إلى كلام، الترجمة، مايكي مايكي، micro:bit، EV3، BOOST، WeDo2، gdxfor) | the full official set | 559/559 messages in `@turbowarp/scratch-l10n` |
 | 3 TurboWarp additions (كتل Scratch NG، إضافة مخصّصة، لبنات تُخرج قيمًا) | — | the 12 strings in `src/lib/tw-translations/ng-tw-ar.json` |
 
