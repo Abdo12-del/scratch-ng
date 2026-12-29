@@ -20,6 +20,7 @@ import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
 import categoryIconURI from '../libraries/extensions/ng-data/small.svg';
 import * as data from './ng-data-store';
+import {openPanel} from './ng-data-panel-store';
 
 const DEFAULT_TABLE = 'طلاب';
 const DEFAULT_FIELD = 'الدرجة';
@@ -314,6 +315,17 @@ class NgDataBlocks {
                     }
                 },
                 {
+                    opcode: 'showTable',
+                    blockType: BlockType.COMMAND,
+                    text: 'اعرض جدول [TABLE]',
+                    arguments: {
+                        TABLE: {
+                            type: ArgumentType.STRING,
+                            defaultValue: DEFAULT_TABLE
+                        }
+                    }
+                },
+                {
                     opcode: 'recordCard',
                     blockType: BlockType.REPORTER,
                     text: 'بطاقة السجل [ROW] من [TABLE]',
@@ -400,6 +412,10 @@ class NgDataBlocks {
 
     recordCard (args) {
         return data.card(tableOf(args), rowOf(args));
+    }
+
+    showTable (args) {
+        openPanel(tableOf(args));
     }
 }
 

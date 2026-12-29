@@ -14,9 +14,12 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import NgDataBlocks from '../src/lib/extensions/ng-data';
 import * as data from '../src/lib/extensions/ng-data-store';
+import * as panel from '../src/lib/extensions/ng-data-panel-store';
 
 const fresh = () => {
     data.reset();
@@ -30,13 +33,13 @@ const seed = blocks => {
     blocks.addRecord({TABLE: 'طلاب', VALUES: 'نور، 8'});
 };
 
-test('the category is called البيانات and holds seventeen blocks', () => {
+test('the category is called البيانات and holds eighteen blocks', () => {
     const info = fresh().getInfo();
     assert.equal(info.id, 'ngData');
     assert.equal(info.name, 'البيانات');
     assert.match(info.color1, /^#[0-9A-F]{6}$/i);
     const blocks = info.blocks.filter(block => typeof block === 'object');
-    assert.equal(blocks.length, 17);
+    assert.equal(blocks.length, 18);
     for (const block of blocks) {
         assert.match(block.text, /[\u0600-\u06FF]/, `${block.opcode} is not Arabic`);
         assert.equal(typeof new NgDataBlocks()[block.opcode], 'function', `${block.opcode} has no method`);
@@ -238,4 +241,42 @@ test('a table and a key can be dropped without touching their neighbours', () =>
     blocks.deleteKey({KEY: 'أ'});
     assert.deepEqual(blocks.keyList(), ['ب']);
     data.reset();
+});
+
+test('«اعرض جدول» opens the window on the table the block names', () => {
+    const blocks = fresh();
+    assert.equal(panel.isOpen(), false);
+    blocks.showTable({TABLE: 'نتائج'});
+    assert.deepEqual(panel.snapshot(), {open: true, table: 'نتائج'});
+    panel.closePanel();
+    assert.equal(panel.isOpen(), false);
+    // An emptied name field falls back to the default table, like every other
+    // block in the category.
+    blocks.showTable({TABLE: '  '});
+    assert.equal(panel.snapshot().table, 'طلاب');
+    panel.closePanel();
+    assert.deepEqual(panel.snapshot(), {open: false, table: ''});
+});
+
+test('the window wakes the editor once per change, and stops when asked', () => {
+    const seen = [];
+    const stop = panel.subscribe(next => seen.push(next.open));
+    panel.openPanel('طلاب');
+    panel.closePanel();
+    panel.closePanel();
+    stop();
+    panel.openPanel('طلاب');
+    panel.closePanel();
+    assert.deepEqual(seen, [true, false]);
+});
+
+test('the window is mounted over the editor, in the project\'s own modal style', () => {
+    const gui = fs.readFileSync(path.join(process.cwd(), 'src/components/gui/gui.jsx'), 'utf8');
+    assert.match(gui, /import NgDataPanel from '\.\.\/ng-data-panel\/ng-data-panel\.jsx'/);
+    assert.match(gui, /<NgDataPanel \/>/);
+    const component = fs.readFileSync(
+        path.join(process.cwd(), 'src/components/ng-data-panel/ng-data-panel.jsx'), 'utf8');
+    assert.match(component, /from '\.\.\/modal\/modal\.jsx'/, 'the window reuses the project modal');
+    assert.match(component, /dir="rtl"/);
+    assert.match(component, /subscribe\(/);
 });

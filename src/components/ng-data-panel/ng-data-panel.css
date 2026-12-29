@@ -1,0 +1,230 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+
+/* النافذة تُفتح فوق المسرح بنفس ورقة الستايل: أبيض، حدود فاتحة، وخط المشروع. */
+.modal {
+    width: 46rem;
+    max-width: 94vw;
+    margin: 3.5rem auto;
+    background-color: $ui-white;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.9rem 1.1rem 1rem;
+    font-family: "Cairo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: $text-primary;
+    user-select: text;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tablesLabel {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: $looks-secondary;
+}
+
+.tables {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+}
+
+.tableChip,
+.tableChipActive {
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 999px;
+    border: 2px solid #cdd8e6;
+    background-color: #ffffff;
+    color: #36516d;
+    cursor: pointer;
+}
+
+.tableChipActive {
+    background-color: $motion-primary;
+    border-color: $motion-primary;
+    color: #ffffff;
+}
+
+.muted {
+    font-size: 0.74rem;
+    color: $looks-secondary;
+}
+
+.search {
+    font-family: inherit;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 2px solid #cdd8e6;
+    background-color: #f4f7fb;
+    color: $text-primary;
+    width: 10rem;
+}
+
+.search:focus {
+    outline: 2px solid $motion-primary;
+    outline-offset: 1px;
+}
+
+.gridWrap {
+    overflow: auto;
+    max-height: 22rem;
+    border: 2px solid #e2e9f2;
+    border-radius: 10px;
+    background-color: #ffffff;
+}
+
+.grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+}
+
+.grid thead th {
+    position: sticky;
+    top: 0;
+    background-color: #eef4fb;
+    border-bottom: 2px solid #dfe8f3;
+    padding: 0;
+    text-align: start;
+    white-space: nowrap;
+}
+
+.grid td {
+    border-bottom: 1px solid #eef1f6;
+    padding: 0;
+}
+
+.sortButton {
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1458a0;
+    background: none;
+    border: none;
+    padding: 6px 10px;
+    width: 100%;
+    text-align: start;
+    cursor: pointer;
+}
+
+.sortMark {
+    margin-inline-start: 4px;
+    font-size: 0.6rem;
+    color: $motion-primary;
+}
+
+.numberCell {
+    width: 2.2rem;
+    text-align: center;
+    color: $looks-secondary;
+    font-size: 0.72rem;
+    padding: 0 4px;
+}
+
+.cell {
+    font-family: inherit;
+    font-size: 0.78rem;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: $text-primary;
+    padding: 5px 10px;
+}
+
+.cell:focus {
+    outline: 2px solid $motion-primary;
+    outline-offset: -2px;
+    border-radius: 4px;
+    background-color: #f7fbff;
+}
+
+.deleteButton {
+    font-family: inherit;
+    font-size: 0.7rem;
+    line-height: 1;
+    border: none;
+    background: none;
+    color: #b23b3b;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+
+.deleteButton:hover {
+    background-color: #fdecec;
+}
+
+.emptyCell {
+    text-align: center;
+    color: $looks-secondary;
+    font-size: 0.75rem;
+    padding: 1rem 0;
+}
+
+.empty {
+    margin: 0;
+    padding: 1.2rem 0.4rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: $looks-secondary;
+    background-color: #f7fafd;
+    border: 2px dashed #dbe5f0;
+    border-radius: 10px;
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 2px;
+}
+
+.count {
+    flex: 1;
+    font-size: 0.74rem;
+    color: $looks-secondary;
+}
+
+.primaryButton,
+.secondaryButton {
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.primaryButton {
+    background-color: $motion-primary;
+    border-color: $motion-primary;
+    color: #ffffff;
+}
+
+.primaryButton:disabled {
+    background-color: #c9d6e3;
+    border-color: #c9d6e3;
+    cursor: default;
+}
+
+.secondaryButton {
+    background-color: #ffffff;
+    border-color: #cdd8e6;
+    color: #36516d;
+}

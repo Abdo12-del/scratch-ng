@@ -503,6 +503,7 @@ export {
     hasKey,
     deleteKey,
     tables,
+    table,
     createTable,
     dropTable,
     addRecord,
