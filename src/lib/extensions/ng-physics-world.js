@@ -29,6 +29,15 @@ const STEP = 1 / 60;
 const MAX_STEPS_PER_FRAME = 8;
 const MAX_BODIES = 30;
 
+/**
+ * How heavy a body is, as a multiplier on its density. A child says «ثقيلة» and
+ * «خفيفة», never 3.5; the point is that the two fall at the same speed, which is
+ * the misconception every one of them brings to the first lesson.
+ */
+const WEIGHTS = {light: 0.35, normal: 1, heavy: 3.5};
+
+const DAMPING = 0.02;
+
 /** The gravity a child can name, in m/s². */
 const GRAVITY = {
     earth: 9.8,
@@ -106,6 +115,14 @@ const watchContacts = w => {
         unlink(b, a);
     });
 };
+
+/**
+ * Space is not «gravity off»: in a vacuum there is nothing to slow a body down
+ * either. Without this, a ball pushed in «بلا جاذبية» drifts to a stop, and the
+ * editor would be teaching the Aristotelian idea that a force has to be spent to
+ * keep something moving. Zero damping is Newton's first law, visible.
+ */
+const damping = () => (gravityKey === 'none' ? 0 : DAMPING);
 
 const ensureWorld = () => {
     if (!world) {
@@ -212,6 +229,10 @@ const start = key => {
     gravityKey = Object.prototype.hasOwnProperty.call(GRAVITY, key) ? key : 'earth';
     const w = ensureWorld();
     w.setGravity(new Vec2(0, -GRAVITY[gravityKey]));
+    // Damping follows gravity: outer space has neither.
+    for (const record of records.values()) {
+        if (record.kind !== 'fixed') record.body.setLinearDamping(damping());
+    }
     if (!running) {
         running = true;
         lastTime = now();
@@ -271,7 +292,7 @@ const addBody = (target, kind, shape) => {
     const body = w.createDynamicBody({
         position: new Vec2(home.x / PIXELS_PER_METER, home.y / PIXELS_PER_METER),
         bullet: true,
-        linearDamping: fixed ? 0 : 0.02,
+        linearDamping: fixed ? 0 : damping(),
         angularDamping: 0.4
     });
     if (fixed) body.setType('static');
@@ -293,6 +314,7 @@ const addBody = (target, kind, shape) => {
         kind: fixed ? 'fixed' : 'dynamic',
         home,
         material: 'wood',
+        weight: 'normal',
         magnet: null
     };
     records.set(target, record);
@@ -368,6 +390,44 @@ const material = (target, name) => {
 
 /**
  * @param {*} target a body
+ * @param {string} kind 'light', 'normal' or 'heavy'
+ */
+const setWeight = (target, kind) => {
+    const record = records.get(target);
+    if (!record || record.kind === 'fixed') return false;
+    const factor = Object.prototype.hasOwnProperty.call(WEIGHTS, kind) ? WEIGHTS[kind] : 1;
+    record.fixture.setDensity(factor);
+    record.body.resetMassData();
+    record.weight = factor === WEIGHTS.light ? 'light' : (factor === WEIGHTS.heavy ? 'heavy' : 'normal');
+    return true;
+};
+
+/**
+ * A spin, in degrees per second added to whatever it is already doing — a wheel,
+ * a fan, a catapult arm.
+ * @param {*} target a body
+ * @param {number} strength degrees per second
+ */
+const spin = (target, strength) => {
+    const record = records.get(target);
+    if (!record || record.kind === 'fixed') return false;
+    const radians = (toNumber(strength) || 0) * Math.PI / 180;
+    record.body.applyAngularImpulse(record.body.getInertia() * radians, true);
+    return true;
+};
+
+/**
+ * @param {*} target a body
+ * @returns {number} how fast it turns, in degrees per second
+ */
+const spinOf = target => {
+    const record = records.get(target);
+    if (!record) return 0;
+    return Math.round(record.body.getAngularVelocity() * 180 / Math.PI);
+};
+
+/**
+ * @param {*} target a body
  * @returns {number} how fast it moves, in steps per second
  */
 const speedOf = target => {
@@ -410,6 +470,7 @@ export {
     advance,
     bodyOf,
     MATERIALS,
+    WEIGHTS,
     count,
     freeze,
     gravityValue,
@@ -418,7 +479,10 @@ export {
     pull,
     push,
     reset,
+    setWeight,
     speedOf,
+    spin,
+    spinOf,
     start,
     touchedBy
 };

@@ -83,7 +83,7 @@ units tall at 100 %. Details and regeneration notes are in
 
 ### The Ng block categories · فئات الكتل العشر
 
-The editor ships **ten** Ng extensions, 120 blocks in all, and they live in
+The editor ships **ten** Ng extensions, 123 blocks in all, and they live in
 **«الإضافات»** — the same library as القلم والموسيقى وترجمة. Each card adds one
 category, so the palette stays as short as the lesson: a child who is not using
 the camera never sees camera blocks.
@@ -112,7 +112,7 @@ who wants «the camera» has exactly one place to look.
 | البيانات | 18 | `ng-data.js` + `ng-data-store.js` | keys, and tables of records and fields: save, search, sort, and a window that shows them |
 | الحافظة | 4 | `ng-clipboard.js` | one line of text, carried to the rest of the computer |
 | الأردوينو | 12 | `ng-arduino.js` + `ng-arduino-board.js` + `ng-arduino-link.js` | a real Uno on a USB cable: pins, parts and the sketch they stand for |
-| الفيزياء | 10 | `ng-physics.js` + `ng-physics-world.js` | a Box2D world: things fall, bump, bounce, pile up, get pushed or pulled |
+| الفيزياء | 13 | `ng-physics.js` + `ng-physics-world.js` | a Box2D world: things fall, bump, bounce, pile up, get pushed, spun or pulled |
 
 The data tables and the files are the two categories that only touch the
 browser's own storage; the rest share one context (`ng-context.js`): one camera,
@@ -326,7 +326,7 @@ cell, a record number past the end an empty card. Tables live in `localStorage`
 (prefix `ng-data:`) with a quiet cap of 12 tables × 500 records × 12 fields, so a
 runaway loop cannot fill the browser and break the other projects on the device.
 
-#### الفيزياء · physics (10)
+#### الفيزياء · physics (13)
 
 Real Box2D through **planck.js** (the MIT port to JavaScript, bundled — no
 network), because a fake gravity that adds a constant to y cannot stack boxes,
@@ -340,18 +340,38 @@ the gravity menu offers the real numbers: الأرض 9.8، القمر 1.6، بل
 | `جمّد العالم` | stops everything where it stands — a ball stays in mid-air |
 | `أعد العالم إلى البداية` | every sprite back to where it stood when it became a body, and the world emptied |
 | `اجعل [الكرة] يسقط [كرة]` · `اجعل [الأرض] أرضًا ثابتة` | a dynamic body (falls, rolls) or a static one (floor, wall, ramp) |
+| `اجعل [الكرة] [ثقيلة]` | خفيفة · عادية · ثقيلة — a multiplier on density, so the child can run the oldest experiment in physics |
 | `ادفع [الكرة] بقوة [300] في اتجاه [90]` | an impulse in Scratch's own direction dial: 0 is up, 90 is right |
+| `لفّ [الكرة] بقوة [200]` · `دوران [الكرة]` | a spin in degrees per second, and what it is doing now: wheels, fans, a catapult arm |
 | `مغناطيس [المغناطيس] يجذب [الكرة] بقوة [600]` | the actor is a **thing on the stage**, not a nameless force: a steady pull every step, until the strength is 0 |
 | `اجعل مادة [الكرة] [مطّاط]` | مطّاط (0.85) · خشب (0.4) · طين (0.02) — three materials a child has held, so the block is a *prediction* they can check |
 | `سرعة [الكرة]` | steps per second, so a child can plot it |
 | `ماذا لمس [الكرة]؟` | the **name** of what it rests against, or empty |
 
-**Blocks that make the child think, and blocks that only set up.** Of the ten,
-five carry a decision: the gravity menu (predict which falls faster), making a
+**Three things the research forced us to fix.** Children arrive with the physics
+of Aristotle and Buridan — force is proportional to speed, motion needs a
+constant force, a resting body feels nothing, the heavier falls faster, and the
+Moon has no gravity because it has no air [1](https://stm.bookpi.org/MPLLE-V5/article/view/1632)
+[7](https://repository.lsu.edu/cgi/viewcontent.cgi?article=3461&context=gradschool_theses).
+A sandbox can *confirm* those ideas if it is careless, so:
+
+1. **«بلا جاذبية» is space, not «gravity off».** Damping falls to zero with the
+   gravity, so one push and the body keeps going — Newton's first law, visible.
+   Without that the editor would be teaching that a push *wears out*.
+2. **«اجعل [الكرة] [ثقيلة]» exists** so the heavy ball and the light one can be
+   dropped side by side and land together. That is the misconception, broken by
+   experiment rather than by a sentence.
+3. **«لفّ» is not decoration.** It is what turns a shape into a wheel, a fan, a
+   catapult arm — and it is the one thing the automatics of the engine could
+   never teach, because the child decides the spin.
+
+**Blocks that make the child think, and blocks that only set up.** Of the
+thirteen, eight carry a decision: the gravity menu (predict which falls faster), making a
 ground (design the level), the push (direction + strength — vector thinking, and
 easy to get wrong), `سرعة` (useless unless the child measures and compares) and
 `ماذا لمس؟` (inert alone; it becomes game logic only when the child builds the
-condition, the score and the counter). Three are setup — «يسقط»، «جمّد»، «أعد» —
+condition, the score and the counter), the weight (a prediction about falling)
+and the spin (the child's hand on the wheel). Three are setup — «يسقط»، «جمّد»، «أعد» —
 necessary, not instructive. The two that used to be the weak spot were rewritten:
 «ارتداد … مثل الكرة / مثل الطين» named the *result*, so picking it taught nothing;
 it is now **a material**, which names something the child knows from their own
@@ -583,7 +603,7 @@ closed on purpose: **twenty-three cards, all in Arabic, none of them on the netw
 
 | Cards | Blocks | Arabic |
 | --- | --- | --- |
-| 10 Ng categories | 120 | written in Arabic |
+| 10 Ng categories | 123 | written in Arabic |
 | 10 official extensions (الموسيقى، القلم، النص إلى كلام، الترجمة، مايكي مايكي، micro:bit، EV3، BOOST، WeDo2، gdxfor) | the full official set | 559/559 messages in `@turbowarp/scratch-l10n` |
 | 3 TurboWarp additions (كتل Scratch NG، إضافة مخصّصة، لبنات تُخرج قيمًا) | — | the 12 strings in `src/lib/tw-translations/ng-tw-ar.json` |
 

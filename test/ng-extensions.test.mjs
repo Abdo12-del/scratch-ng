@@ -38,7 +38,7 @@ const expectedBlockCounts = {
     ngClipboard: 4,
     ngArduino: 12,
     ngData: 18,
-    ngPhysics: 10
+    ngPhysics: 13
 };
 
 const classes = {
@@ -69,14 +69,14 @@ test('every category reports the id it is registered under', () => {
     }
 });
 
-test('the palette holds 120 blocks, spread over ten categories', () => {
+test('the palette holds 123 blocks, spread over ten categories', () => {
     let total = 0;
     for (const [id, expected] of Object.entries(expectedBlockCounts)) {
         const blocks = blocksOf(infoOf(id));
         assert.equal(blocks.length, expected, `${id} block count`);
         total += blocks.length;
     }
-    assert.equal(total, 120);
+    assert.equal(total, 123);
 });
 
 test('no opcode is defined twice anywhere in the palette', () => {

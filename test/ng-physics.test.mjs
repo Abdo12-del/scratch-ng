@@ -70,16 +70,16 @@ const runningTable = () => {
     return bodies;
 };
 
-test('the category is called الفيزياء and holds ten blocks', () => {
+test('the category is called الفيزياء and holds thirteen blocks', () => {
     const info = new NgPhysicsBlocks({}).getInfo();
     assert.equal(info.id, 'ngPhysics');
     assert.equal(info.name, 'الفيزياء');
-    assert.equal(info.blocks.length, 10);
+    assert.equal(info.blocks.length, 13);
     const opcodes = info.blocks.map(block => block.opcode);
     assert.deepEqual(opcodes, [
         'startWorld', 'freezeWorld', 'resetWorld',
-        'addFalling', 'addGround', 'pushBody', 'magnetAttract', 'setMaterial',
-        'speedOf', 'touchedBy'
+        'addFalling', 'addGround', 'setWeight', 'pushBody', 'spinBody',
+        'magnetAttract', 'setMaterial', 'speedOf', 'spinOf', 'touchedBy'
     ]);
 });
 
@@ -201,6 +201,59 @@ test('«ماذا لمس؟» names the ground, and the material decides how high 
     assert.ok(clay < 62, `clay should barely leave the ground, got ${clay}`);
 });
 
+test('a heavy ball and a light one land together — the oldest misconception, broken', () => {
+    physics.reset();
+    const ground = sprite('الأرض', 0, -160, 400);
+    const heavy = sprite('الثقيلة', -60, 100, 40);
+    const light = sprite('الخفيفة', 60, 100, 40);
+    physics.addBody(ground, 'fixed', 'box');
+    physics.addBody(heavy, 'dynamic', 'circle');
+    physics.addBody(light, 'dynamic', 'circle');
+    physics.setWeight(heavy, 'heavy');
+    physics.setWeight(light, 'light');
+    physics.start('earth');
+    step(1);
+    assert.ok(Math.abs(heavy.y - light.y) < 1, `heavy ${heavy.y} vs light ${light.y} mid-fall`);
+    step(3);
+    assert.ok(Math.abs(heavy.y - light.y) < 0.5, `heavy ${heavy.y} vs light ${light.y} at rest`);
+    physics.freeze();
+});
+
+test('«بلا جاذبية» is space: one push and the body keeps going', () => {
+    // A box, so the floor can bite: a circle would simply roll, in space or not.
+    const slide = key => {
+        physics.reset();
+        const ground = sprite('الأرض', 0, -160, 400);
+        const box = sprite('الصندوق', 0, 100, 60);
+        physics.addBody(ground, 'fixed', 'box');
+        physics.addBody(box, 'dynamic', 'box');
+        physics.start(key);
+        physics.push(box, 300, 90);
+        step(0.2);
+        const launch = physics.speedOf(box);
+        step(3);
+        physics.freeze();
+        return {launch, later: physics.speedOf(box)};
+    };
+    const space = slide('none');
+    assert.ok(space.launch > 200, `the push did not take: ${space.launch}`);
+    assert.ok(space.later > space.launch * 0.95,
+        `space has friction: ${space.launch} became ${space.later}`);
+
+    const air = slide('earth');
+    assert.ok(air.later < air.launch * 0.5,
+        `a box on the ground kept its speed: ${air.launch} then ${air.later}`);
+});
+
+test('«لفّ» spins a body, and «دوران» reads it back', () => {
+    const {ball} = runningTable();
+    assert.equal(physics.spinOf(ball), 0);
+    assert.equal(physics.spin(ball, 200), true);
+    step(0.3);
+    assert.ok(physics.spinOf(ball) > 20, `spin was ${physics.spinOf(ball)}`);
+    physics.freeze();
+});
+
 test('the world takes thirty bodies and no more', () => {
     physics.reset();
     physics.start('earth');
@@ -221,6 +274,9 @@ test('an unknown or empty sprite is ignored instead of throwing', () => {
     assert.equal(physics.push(null, 300, 90), false);
     assert.equal(physics.pull(null, null, 600), false);
     assert.equal(physics.material(null, 'rubber'), false);
+    assert.equal(physics.setWeight(null, 'heavy'), false);
+    assert.equal(physics.spin(null, 200), false);
+    assert.equal(physics.spinOf(null), 0);
     assert.equal(physics.speedOf(null), 0);
     assert.equal(physics.touchedBy(null), '');
     assert.equal(physics.count(), 0);
@@ -249,6 +305,9 @@ test('the blocks hand the right sprite to the world', () => {
 
     blocks.pushBody({TARGET: 'الكرة', STRENGTH: 300, ANGLE: 90});
     blocks.setMaterial({TARGET: 'الكرة', MATERIAL: 'rubber'});
+    blocks.setWeight({TARGET: 'الكرة', WEIGHT: 'heavy'});
+    blocks.spinBody({TARGET: 'الكرة', STRENGTH: 200});
+    assert.equal(typeof blocks.spinOf({TARGET: 'الكرة'}), 'number');
     blocks.magnetAttract({MAGNET: 'الأرض', TARGET: 'الكرة', FORCE: 0});
     assert.equal(typeof blocks.speedOf({TARGET: 'الكرة'}), 'number');
     assert.equal(typeof blocks.touchedBy({TARGET: 'الكرة'}), 'string');

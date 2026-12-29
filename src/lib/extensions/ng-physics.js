@@ -17,8 +17,8 @@
  * - **no speed setting** — you push, you do not teleport.
  *
  * Ten blocks, one picture each: world on / world frozen / back to the start, a
- * body falls / a body is ground, push, a magnet, a material (rubber, wood, clay),
- * how fast, and what did I touch.
+ * body falls / a body is ground, how heavy, what it is made of, push, spin, a
+ * magnet, how fast, how fast it turns, and what did I touch.
  */
 import BlockType from 'scratch-vm/src/extension-support/block-type';
 import ArgumentType from 'scratch-vm/src/extension-support/argument-type';
@@ -71,6 +71,14 @@ class NgPhysicsBlocks {
                     items: [
                         {text: 'كرة', value: 'circle'},
                         {text: 'صندوق', value: 'box'}
+                    ]
+                },
+                WEIGHT: {
+                    acceptReporters: false,
+                    items: [
+                        {text: 'خفيفة', value: 'light'},
+                        {text: 'عادية', value: 'normal'},
+                        {text: 'ثقيلة', value: 'heavy'}
                     ]
                 },
                 MATERIAL: {
@@ -133,6 +141,22 @@ class NgPhysicsBlocks {
                     }
                 },
                 {
+                    opcode: 'setWeight',
+                    blockType: BlockType.COMMAND,
+                    text: 'اجعل [TARGET] [WEIGHT]',
+                    arguments: {
+                        TARGET: {
+                            type: ArgumentType.STRING,
+                            defaultValue: DEFAULT_TARGET
+                        },
+                        WEIGHT: {
+                            type: ArgumentType.STRING,
+                            menu: 'WEIGHT',
+                            defaultValue: 'heavy'
+                        }
+                    }
+                },
+                {
                     opcode: 'pushBody',
                     blockType: BlockType.COMMAND,
                     text: 'ادفع [TARGET] بقوة [STRENGTH] في اتجاه [ANGLE]',
@@ -148,6 +172,21 @@ class NgPhysicsBlocks {
                         ANGLE: {
                             type: ArgumentType.ANGLE,
                             defaultValue: 90
+                        }
+                    }
+                },
+                {
+                    opcode: 'spinBody',
+                    blockType: BlockType.COMMAND,
+                    text: 'لفّ [TARGET] بقوة [STRENGTH]',
+                    arguments: {
+                        TARGET: {
+                            type: ArgumentType.STRING,
+                            defaultValue: DEFAULT_TARGET
+                        },
+                        STRENGTH: {
+                            type: ArgumentType.NUMBER,
+                            defaultValue: 200
                         }
                     }
                 },
@@ -179,7 +218,15 @@ class NgPhysicsBlocks {
                             type: ArgumentType.STRING,
                             defaultValue: DEFAULT_TARGET
                         },
-                        MATERIAL: {
+                        WEIGHT: {
+                    acceptReporters: false,
+                    items: [
+                        {text: 'خفيفة', value: 'light'},
+                        {text: 'عادية', value: 'normal'},
+                        {text: 'ثقيلة', value: 'heavy'}
+                    ]
+                },
+                MATERIAL: {
                             type: ArgumentType.STRING,
                             menu: 'MATERIAL',
                             defaultValue: 'rubber'
@@ -190,6 +237,17 @@ class NgPhysicsBlocks {
                     opcode: 'speedOf',
                     blockType: BlockType.REPORTER,
                     text: 'سرعة [TARGET]',
+                    arguments: {
+                        TARGET: {
+                            type: ArgumentType.STRING,
+                            defaultValue: DEFAULT_TARGET
+                        }
+                    }
+                },
+                {
+                    opcode: 'spinOf',
+                    blockType: BlockType.REPORTER,
+                    text: 'دوران [TARGET]',
                     arguments: {
                         TARGET: {
                             type: ArgumentType.STRING,
@@ -232,8 +290,16 @@ class NgPhysicsBlocks {
         physics.addBody(targetOf(this.runtime, nameOf(args)), 'fixed', 'box');
     }
 
+    setWeight (args) {
+        physics.setWeight(targetOf(this.runtime, nameOf(args)), args.WEIGHT);
+    }
+
     pushBody (args) {
         physics.push(targetOf(this.runtime, nameOf(args)), args.STRENGTH, args.ANGLE);
+    }
+
+    spinBody (args) {
+        physics.spin(targetOf(this.runtime, nameOf(args)), args.STRENGTH);
     }
 
     magnetAttract (args) {
@@ -250,6 +316,10 @@ class NgPhysicsBlocks {
 
     speedOf (args) {
         return physics.speedOf(targetOf(this.runtime, nameOf(args)));
+    }
+
+    spinOf (args) {
+        return physics.spinOf(targetOf(this.runtime, nameOf(args)));
     }
 
     touchedBy (args) {
