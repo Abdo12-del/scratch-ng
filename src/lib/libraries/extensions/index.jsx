@@ -33,6 +33,8 @@ import ngArduinoInsetIconURL from './ng-arduino/small.svg';
 
 import ngDataIconURL from './ng-data/icon.png';
 import ngDataInsetIconURL from './ng-data/small.svg';
+import ngPhysicsIconURL from './ng-physics/icon.png';
+import ngPhysicsInsetIconURL from './ng-physics/small.svg';
 
 import text2speechIconURL from './text2speech/text2speech.png';
 import text2speechInsetIconURL from './text2speech/text2speech-small.svg';
@@ -197,6 +199,27 @@ export default [
                 defaultMessage="احفظ نصًّا في ملف باسمه، واقرأه أو نزّله على جهازك."
                 description="Description for the Ng files extension"
                 id="ng.extension.files.description"
+            />
+        ),
+        tags: ['tw'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="الفيزياء"
+                description="Name for the Ng physics extension"
+                id="ng.extension.physics.name"
+            />
+        ),
+        extensionId: 'ngPhysics',
+        iconURL: ngPhysicsIconURL,
+        insetIconURL: ngPhysicsInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="الكرات تسقط وتتصادم وترتد وتتكوّم: جاذبية حقيقية بقوانين Box2D."
+                description="Description for the Ng physics extension"
+                id="ng.extension.physics.description"
             />
         ),
         tags: ['tw'],

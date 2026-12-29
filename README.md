@@ -81,9 +81,9 @@ stored at 2x resolution (`bitmapResolution: 2`), so a 400 px costume is 200 stag
 units tall at 100 %. Details and regeneration notes are in
 [`src/lib/libraries/ng-academy/README.md`](src/lib/libraries/ng-academy/README.md).
 
-### The Ng block categories · فئات الكتل التسع
+### The Ng block categories · فئات الكتل العشر
 
-The editor ships **nine** Ng extensions, 110 blocks in all, and they live in
+The editor ships **ten** Ng extensions, 120 blocks in all, and they live in
 **«الإضافات»** — the same library as القلم والموسيقى وترجمة. Each card adds one
 category, so the palette stays as short as the lesson: a child who is not using
 the camera never sees camera blocks.
@@ -112,6 +112,7 @@ who wants «the camera» has exactly one place to look.
 | البيانات | 18 | `ng-data.js` + `ng-data-store.js` | keys, and tables of records and fields: save, search, sort, and a window that shows them |
 | الحافظة | 4 | `ng-clipboard.js` | one line of text, carried to the rest of the computer |
 | الأردوينو | 12 | `ng-arduino.js` + `ng-arduino-board.js` + `ng-arduino-link.js` | a real Uno on a USB cable: pins, parts and the sketch they stand for |
+| الفيزياء | 10 | `ng-physics.js` + `ng-physics-world.js` | a Box2D world: things fall, bump, bounce, pile up, get pushed or pulled |
 
 The data tables and the files are the two categories that only touch the
 browser's own storage; the rest share one context (`ng-context.js`): one camera,
@@ -325,6 +326,51 @@ cell, a record number past the end an empty card. Tables live in `localStorage`
 (prefix `ng-data:`) with a quiet cap of 12 tables × 500 records × 12 fields, so a
 runaway loop cannot fill the browser and break the other projects on the device.
 
+#### الفيزياء · physics (10)
+
+Real Box2D through **planck.js** (the MIT port to JavaScript, bundled — no
+network), because a fake gravity that adds a constant to y cannot stack boxes,
+cannot let a ball roll into a corner and has no answer for «ماذا لمس؟». One metre
+is **60 steps**, so the stage is 8 m by 6 m, a 40-step sprite is 0.66 m wide, and
+the gravity menu offers the real numbers: الأرض 9.8، القمر 1.6، بلا جاذبية 0.
+
+| Block | What it does |
+| --- | --- |
+| `شغّل العالم بجاذبية [الأرض]` | starts the ticker and sets gravity; running it again just changes the gravity |
+| `جمّد العالم` | stops everything where it stands — a ball stays in mid-air |
+| `أعد العالم إلى البداية` | every sprite back to where it stood when it became a body, and the world emptied |
+| `اجعل [الكرة] يسقط [كرة]` · `اجعل [الأرض] أرضًا ثابتة` | a dynamic body (falls, rolls) or a static one (floor, wall, ramp) |
+| `ادفع [الكرة] بقوة [300] في اتجاه [90]` | an impulse in Scratch's own direction dial: 0 is up, 90 is right |
+| `اجذب [الكرة] نحو [المغناطيس] بقوة [600]` | a magnet: a steady pull toward another body, every step, until the strength is 0 |
+| `ارتداد [الكرة] [مثل الكرة]` | «مثل الكرة» bounces, «مثل الطين» sticks — the same drop, two different worlds |
+| `سرعة [الكرة]` | steps per second, so a child can plot it |
+| `ماذا لمس [الكرة]؟` | the **name** of what it rests against, or empty |
+
+**Why the card says الفيزياء and the blocks do not.** «الفيزياء» is the word a
+parent or a teacher searches for, the same way «الذكاء الاصطناعي» names that card;
+but nobody can watch physics. A child can watch a ball fall, hit the floor and
+stop, so every block is a picture a nine-year-old already has: «يسقط»، «جمّد
+العالم»، «ادفع»، «ماذا لمس؟». «أوقف الفيزياء» would have named the lesson instead
+of the thing, and the pair «جمّد العالم» / «شغّل العالم» is the pair a child can
+act out with their hands.
+
+**What is deliberately absent**, so the category never repeats the editor:
+
+| Not added | Because |
+| --- | --- |
+| any movement block (`تحرّك`، `اذهب إلى`، `انزلق`) | they exist, and while a sprite is a body the engine owns its place |
+| `هل يلمس [كائن]؟` | official sensing already answers it; ours answers «ماذا لمس؟» with a name |
+| position reporters (`موضع x`، `موضع y`) | official motion reports them |
+| a speed *setter* | you push a body; you do not teleport it |
+| pause/resume inside the VM | «جمّد العالم» is one switch, not a second run state |
+
+A body is created from the sprite's **drawn** bounds, so resizing a costume
+resizes the collider; `sync` writes x, y and direction every frame, which means a
+script that tries to move a body is overruled — one owner per sprite, no fight.
+The ticker is the browser's own frame clock (`requestAnimationFrame`), it stops
+with the project and with «جمّد العالم», and off the browser nothing is scheduled
+at all, which is why the test suite can step the world deterministically.
+
 #### الأردوينو · the board (12)
 
 ![واجهة تبويب الأردوينو: اللوحة والمراقب التسلسلي بجانب المسرح](docs/ng-arduino-ui.png)
@@ -507,15 +553,16 @@ What stayed, and why it is not a duplicate:
 | `رؤية الكاميرا` (colours, colour position, motion position) | `حركة [الكائن]` | the official category has no colour sensing and no position |
 | the face blocks | `faceSensing` (gallery) | that one needs a CDN; ours runs from files that ship with the editor |
 | the model, the voice and the Arabic half | — | nothing official trains a model, listens for a trained word, reads a feeling or counts the words of a sentence |
+| the physics bodies (falling, pushing, magnets, bouncing) | `تحرّك` / `انزلق` / `هل يلمس` | those move a sprite by hand; none of them has gravity, a collision response, a stack of boxes or a body that stays put when the script ends |
 
 ### The library · «الإضافات»
 
 The library is the whole surface of what can be added to a project, and it is
-closed on purpose: **twenty-two cards, all in Arabic, none of them on the network.**
+closed on purpose: **twenty-three cards, all in Arabic, none of them on the network.**
 
 | Cards | Blocks | Arabic |
 | --- | --- | --- |
-| 9 Ng categories | 110 | written in Arabic |
+| 10 Ng categories | 120 | written in Arabic |
 | 10 official extensions (الموسيقى، القلم، النص إلى كلام، الترجمة، مايكي مايكي، micro:bit، EV3، BOOST، WeDo2، gdxfor) | the full official set | 559/559 messages in `@turbowarp/scratch-l10n` |
 | 3 TurboWarp additions (كتل Scratch NG، إضافة مخصّصة، لبنات تُخرج قيمًا) | — | the 12 strings in `src/lib/tw-translations/ng-tw-ar.json` |
 
